@@ -1403,7 +1403,28 @@
 		}
 		hsDraw();
 
-		var bucket = { tanaan: [tnw], yleinen: [wtw, info, sd, mw, psw, hA], ohjelmat: [pw, quick, add], yleiso: [hB, gw, cw, rqw, jbw], juontaja: [hC, ow, aw, fw, bktw], yhteiso: [hD, scw], lista: [upw, tgw, bw, tw], kanavat: [chw, clw], tarve: [nw], levy: [dkw], ihmiset: [hsw], mainokset: [adw], peli: [pgw, rkgw], sivusto: [sow, bkw] };
+		/* Soittotilasto (11.3) */
+		var plw = el('div', { style: 'margin:6px 0 14px;padding:12px;border:1px solid #363d4a;border-radius:12px;background:#151922;color:#e8ecf3' });
+		(function () {
+			function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+			function tbl(rows) { return rows.length ? '<table style="width:100%;border-collapse:collapse;font-size:13px">' + rows.map(function (r) { return '<tr style="border-top:1px solid #272d3a"><td style="padding:3px 6px;width:48px;text-align:right;color:#ffc933">' + (r.n != null ? r.n + '×' : r.time) + '</td><td style="padding:3px 6px">' + esc(r.t) + (r.a ? ' <span style="color:#8b93a1">– ' + esc(r.a) + '</span>' : '') + '</td></tr>'; }).join('') + '</table>' : '<p style="color:#8b93a1;margin:4px 0">Ei vielä kirjauksia.</p>'; }
+			function load() {
+				plw.innerHTML = '<h3 style="margin:0 0 8px">📊 Mitä on soinut</h3><p style="color:#8b93a1;margin:0">Haetaan…</p>';
+				api('GET', D.urls.plays).then(function (r) {
+					var since = new Date(r.since * 1000).toLocaleDateString('fi-FI');
+					var rec = (r.recent || []).map(function (x) { var d = new Date(x.at * 1000); return { time: d.toLocaleDateString('fi-FI', { day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' }), t: x.t, a: x.a }; });
+					plw.innerHTML = '<h3 style="margin:0 0 4px">📊 Mitä on soinut</h3><p style="color:#8b93a1;margin:0 0 10px;font-size:12px">Kirjaus alkoi ' + esc(since) + '. Kappale kirjataan, kun joku kuuntelee sitä; ilman kuuntelijoita ei soi mitään.</p>' +
+						'<h4 style="margin:8px 0 4px">Tänään</h4>' + tbl(r.today || []) +
+						'<h4 style="margin:12px 0 4px">7 päivää, eniten soineet</h4>' + tbl(r.week || []) +
+						'<h4 style="margin:12px 0 4px">Ei soinut 7 päivään (' + (r.nnever || 0) + ' kpl)</h4>' + ((r.never || []).length ? '<div style="font-size:13px;max-height:260px;overflow:auto">' + r.never.map(function (x) { return '<div style="padding:2px 6px;border-top:1px solid #272d3a">' + esc(x.t) + (x.a ? ' <span style="color:#8b93a1">– ' + esc(x.a) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '<p style="color:#8b93a1;margin:4px 0">Kaikki kappaleet ovat soineet.</p>') +
+						'<h4 style="margin:12px 0 4px">Viimeksi soineet (100)</h4><div style="max-height:300px;overflow:auto">' + tbl(rec) + '</div>' +
+						'<p style="margin:10px 0 0"><button type="button" data-plr class="button">Päivitä</button></p>';
+					var b = plw.querySelector('[data-plr]'); if (b) { b.addEventListener('click', load); }
+				}).catch(function (e) { plw.innerHTML = '<h3 style="margin:0 0 8px">📊 Mitä on soinut</h3><p style="color:#ff8a8a">' + esc(e.message) + '</p>'; });
+			}
+			load();
+		})();
+		var bucket = { tanaan: [tnw], yleinen: [wtw, info, sd, mw, psw, hA], ohjelmat: [pw, quick, add], yleiso: [hB, gw, cw, rqw, jbw], juontaja: [hC, ow, aw, fw, bktw], yhteiso: [hD, scw], lista: [plw, upw, tgw, bw, tw], kanavat: [chw, clw], tarve: [nw], levy: [dkw], ihmiset: [hsw], mainokset: [adw], peli: [pgw, rkgw], sivusto: [sow, bkw] };
 		var used = [];
 		Object.keys(bucket).forEach(function (k) { bucket[k].forEach(function (n) { used.push(n); }); });
 		loose.forEach(function (n) { if (used.indexOf(n) < 0 && n !== save && n !== msg) { bucket.yleinen.unshift(n); } });
