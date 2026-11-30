@@ -469,7 +469,7 @@ document.querySelectorAll('.sp:not([data-ok])').forEach(function(root){
 		withBreak('🎙 Juontaja',function(done){runDj(ids,done)});
 	}
 	/* Mainokset: soitetaan mainos kappaleen jälkeen X–Y kappaleen välein */
-	var adIdx=0,songCount=0,nextAt=0,afterAd=null,adMode=false;
+	var adIdx=0,songCount=0,nextAt=0,afterAd=null,adMode=false,lastAdAt=0;
 	function adList(){return T.filter(function(t){return t.ad&&!t.ann})}
 	function rollNext(){
 		var lo=Math.max(1,AD.min|0),hi=Math.max(lo,AD.max|0);
@@ -486,8 +486,8 @@ document.querySelectorAll('.sp:not([data-ok])').forEach(function(root){
 		songCount++;
 		var ads=adList();
 		var nx;
-		if(AD.on&&ads.length&&songCount>=nextAt){
-			var ad=ads[adIdx%ads.length];adIdx++;
+		if(AD.on&&ads.length&&songCount>=nextAt&&Date.now()-lastAdAt>180000){
+			var ad=ads[adIdx%ads.length];adIdx++;lastAdAt=Date.now();
 			nx=pick(1);rollNext();
 			q('[data-n]').textContent='📢 Mainos: '+ad.title+' – '+ad.artist;
 			playAux(ad,function(){startNext(nx)});
