@@ -12,7 +12,7 @@ function suorni_hist_note( $items, $now ) {
 		foreach ( array_slice( $h, -3 ) as $x ) { if ( isset( $x['k'] ) && $x['k'] === $k ) { return; } }
 		$h[] = array( 'k' => $k, 'id' => $it['id'], 'sub' => ! empty( $it['sub'] ) ? 1 : 0, 't' => (string) $it['title'], 'a' => (string) $it['artist'], 'at' => (int) $it['start'] );
 		update_option( 'suorni_hist' . suorni_ch_sfx(), array_slice( $h, -40 ), false );
-		if ( function_exists( 'suorni_plays_note' ) ) { suorni_plays_note( $it ); }
+		if ( function_exists( 'suorni_pst_note' ) ) { suorni_pst_note( $it ); }
 		return;
 	}
 }
