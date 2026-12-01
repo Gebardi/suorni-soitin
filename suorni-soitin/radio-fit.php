@@ -26,15 +26,22 @@ function suorni_radio_anchor( $cfg, $end ) {
 	if ( $st_ && ( ! $best || $st_ < $best ) ) { $best = $st_; }
 	return $best;
 }
+/* Sovituksen täytteeksi kelpaavat vain vähintään 30 s kappaleet (lyhyet pätkät, esim. 8-11 s mainostiedostot, eivät saa täyttää aukkoa ja toistua peräkkäin). Jos muuta ei ole, käytetään kaikkia. */
+function suorni_radio_fit_cands( $cand ) {
+	$o = array();
+	foreach ( (array) $cand as $t ) { if ( (int) $t['dur'] >= 30 ) { $o[] = $t; } }
+	return $o ? $o : (array) $cand;
+}
 function suorni_radio_min_dur( $pool ) {
 	$m = 0;
-	foreach ( $pool as $t ) { $d = (int) $t['dur']; if ( $d > 0 && ( ! $m || $d < $m ) ) { $m = $d; } }
+	foreach ( suorni_radio_fit_cands( $pool ) as $t ) { $d = (int) $t['dur']; if ( $d > 0 && ( ! $m || $d < $m ) ) { $m = $d; } }
 	return $m;
 }
 /* Päättyykö kappaleen jälkeen jäljelle jäävä aika $x hyväksyttävästi? (enintään 6 s ylitys, joka häivytetään, tai enintään 1 s vajaa) */
 function suorni_radio_fit_end( $x ) { return $x >= -6 && $x <= 1; }
 /* good[r] = jäljellä olevat r sekuntia voidaan täyttää kappaleilla niin, että loppu osuu tasalle */
 function suorni_radio_fit_table( $cand, $R ) {
+	$cand = suorni_radio_fit_cands( $cand );
 	$ds = array();
 	foreach ( $cand as $t ) { $d = (int) $t['dur']; if ( $d > 0 ) { $ds[ $d ] = true; } }
 	$ds   = array_keys( $ds );
@@ -52,6 +59,7 @@ function suorni_radio_fit_table( $cand, $R ) {
 /* Valitsee seuraavan kappaleen niin, että jäljelle jäävä aika on täytettävissä. Palauttaa kappaleen tai null (ei sovitusta). */
 function suorni_radio_fit_choose( $cand, $R ) {
 	$Ri = (int) round( $R );
+	$cand = suorni_radio_fit_cands( $cand );
 	if ( $Ri < 2 || ! $cand ) { return null; }
 	$good = suorni_radio_fit_table( $cand, $Ri );
 	$ok   = array();
@@ -65,6 +73,7 @@ function suorni_radio_fit_choose( $cand, $R ) {
 }
 /* Varavalinta kun sopivaa yhdistelmää ei löydy: pienin ylitys (kappale häivytetään tasalla), muuten pisin kappale */
 function suorni_radio_fit_fallback( $cand, $R ) {
+	$cand = suorni_radio_fit_cands( $cand );
 	$best = null; $bx = 0; $long = null;
 	foreach ( $cand as $t ) {
 		$d = (int) $t['dur'];
