@@ -529,7 +529,7 @@ function suorni_radio_pick_track( &$st, $pool, $fit = null ) {
 		$id = array_shift( $st['queue'] );
 		if ( isset( $by[ $id ] ) ) { $pick = $by[ $id ]; break; }
 	}
-	if ( ! $pick && function_exists( 'suorni_req_pick' ) ) { $pick = suorni_req_pick( $by ); }
+	if ( ! $pick && function_exists( 'suorni_req_pick' ) ) { $pick = suorni_req_pick( $by, $fit ); }
 	if ( ! $pick && '' === suorni_ch_cur() ) { $pick = suorni_comm_pick( $st ); }
 	if ( ! $pick ) { $pick = suorni_boost_pick( $st, $pool ); }
 	if ( ! $pick ) {
@@ -2122,6 +2122,7 @@ function suorni_chat_post( $req ) {
 	set_transient( $k1, 1, 8 );
 	set_transient( $k2, $n + 1, HOUR_IN_SECONDS );
 	suorni_chat_add( $name, $msg, false );
+	if ( function_exists( 'suorni_req_from_chat' ) ) { suorni_req_from_chat( $name, $msg ); }
 	if ( $cfg['chat_ai'] && suorni_chat_ai_ready() ) {
 		$prog = suorni_radio_prog_at( $cfg, time() );
 		set_transient( 'suorni_chat_thinking', ( '' !== $prog['host'] ) ? $prog['host'] : 'Juontaja', 25 );

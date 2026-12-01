@@ -55,12 +55,55 @@ function suorni_req_post( $req ) {
 	return suorni_json( array( 'ok' => true, 'message' => $c['auto'] ? 'Toive otettu vastaan! Kappale soi pian: ' . $title : 'Toive lähetetty! Se soi, kun se on hyväksytty: ' . $title ) );
 }
 /* Soittovalinta: vanhin hyväksytty toive, jonka kappale kelpaa nykyiseen ohjelmaan */
-function suorni_req_pick( $by ) {
+function suorni_req_pick( $by, $fit = null ) {
 	$r = suorni_reqs();
 	foreach ( $r as $x ) {
-		if ( 'ok' === $x['st'] && ( isset( $x['ch'] ) ? $x['ch'] : '' ) === suorni_ch_cur() && isset( $by[ $x['tid'] ] ) && time() - (int) $x['at'] < 6 * HOUR_IN_SECONDS ) { return $by[ $x['tid'] ]; }
+		if ( 'ok' === $x['st'] && ( isset( $x['ch'] ) ? $x['ch'] : '' ) === suorni_ch_cur() && isset( $by[ $x['tid'] ] ) && time() - (int) $x['at'] < 6 * HOUR_IN_SECONDS ) {
+			/* Aikaikkuna (11.7): jos tasalle sovitus on käynnissä, toive soi vasta kun se mahtuu tasalle; muuten se odottaa seuraavaa sopivaa paikkaa */
+			if ( $fit && ! empty( $fit['R'] ) && function_exists( 'suorni_radio_fit_choose' ) && ! suorni_radio_fit_choose( array( $by[ $x['tid'] ] ), $fit['R'] ) ) { continue; }
+			return $by[ $x['tid'] ];
+		}
 	}
 	return null;
+}
+/* ---------- Toive chatista (11.7): "toivon kappaleen X" -> toive jonoon ---------- */
+function suorni_req_norm( $s ) {
+	$s = mb_strtolower( (string) $s );
+	$s = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $s );
+	return trim( preg_replace( '/\s+/u', ' ', $s ) );
+}
+function suorni_req_from_chat( $name, $msg ) {
+	$c = suorni_reqcfg();
+	if ( ! $c['on'] || ! suorni_radio_on() ) { return; }
+	$mn = suorni_req_norm( $msg );
+	if ( ! preg_match( '/(toiv|soita|soitat|soittai|soitto|laita|pistä|pista|haluan kuul|haluaisin kuul|haluisin kuul|saisko|saisiko|voisitko|voitko|pyyd)/u', $mn ) ) { return; }
+	$list = get_transient( 'suorni_reqlist' . suorni_ch_sfx() );
+	if ( ! is_array( $list ) ) { $list = suorni_req_tracks(); set_transient( 'suorni_reqlist' . suorni_ch_sfx(), $list, 5 * MINUTE_IN_SECONDS ); }
+	$hay = ' ' . $mn . ' ';
+	$best = null; $bs = 0; $tie = false;
+	foreach ( $list as $t ) {
+		$tn = suorni_req_norm( $t['t'] );
+		if ( mb_strlen( $tn ) < 4 || false === strpos( $hay, ' ' . $tn . ' ' ) ) { continue; }
+		$an = suorni_req_norm( $t['a'] );
+		$sc = mb_strlen( $tn ) + ( ( '' !== $an && false !== strpos( $hay, ' ' . $an . ' ' ) ) ? 5 : 0 );
+		if ( $sc > $bs ) { $best = $t; $bs = $sc; $tie = false; } elseif ( $sc === $bs && $best && $t['id'] !== $best['id'] ) { $tie = true; }
+	}
+	if ( ! $best || $tie ) { return; }
+	$h = suorni_comm_vhash();
+	if ( get_transient( 'suorni_rq_' . $h ) ) { suorni_chat_add( 'Suorni', 'Voit toivoa yhden kappaleen kymmenessä minuutissa.', true ); return; }
+	$tid = (int) $best['id'];
+	$r = suorni_reqs(); $act = 0; $n = 1;
+	foreach ( $r as $x ) {
+		$n = max( $n, (int) $x['n'] + 1 );
+		if ( in_array( $x['st'], array( 'pending', 'ok' ), true ) ) { $act++; if ( (int) $x['tid'] === $tid ) { suorni_chat_add( 'Suorni', 'Kappale "' . $best['t'] . '" on jo toivottu ja odottaa vuoroaan.', true ); return; } }
+	}
+	if ( $act >= 8 ) { suorni_chat_add( 'Suorni', 'Toivejono on täynnä, yritä hetken kuluttua.', true ); return; }
+	$nm = function_exists( 'suorni_comm_clean' ) ? suorni_comm_clean( (string) $name, 20 ) : (string) $name;
+	if ( '' === $nm ) { $nm = 'Kuuntelija'; }
+	$r[] = array( 'ch' => suorni_ch_cur(), 'n' => $n, 'tid' => $tid, 'name' => $nm, 'at' => time(), 'st' => $c['auto'] ? 'ok' : 'pending', 'ann' => 0, 'pat' => 0 );
+	suorni_reqs_save( $r );
+	set_transient( 'suorni_rq_' . $h, 1, 10 * MINUTE_IN_SECONDS );
+	suorni_chat_add( 'Suorni', $c['auto'] ? '🎵 Toive otettu: ' . $best['t'] . ' soi pian, kun aikataulu sallii.' : '🎵 Toive lähetetty: ' . $best['t'] . '. Se soi, kun se on hyväksytty.', true );
 }
 function suorni_req_mark_played( $tid ) {
 	$r = suorni_reqs(); $ch = false;
