@@ -459,6 +459,15 @@ function suorni_radio_pool( $list, $ids = array(), $pid = '' ) {
 	}
 	return $out;
 }
+/* Soittolistan kappalemäärä etusivun otsikon alle (sama joukko, josta radio soittaa) */
+function suorni_pl_count() {
+	$n = count( suorni_radio_pool( '', array(), '' ) );
+	return (int) $n;
+}
+function suorni_pl_text( $n ) {
+	$n = (int) $n;
+	return $n > 0 ? $n . ( 1 === $n ? ' kappale' : ' kappaletta' ) . ' soittolistalla' : '';
+}
 function suorni_radio_state_default() {
 	return array( 'recent' => array(), 'since' => 0, 'next' => 0, 'slot' => '', 'prog' => '', 'tipi' => 0, 'queue' => array(), 'news_at' => 0, 'sport_at' => 0, 'nhl_at' => 0, 'adn' => 0, 'adat' => 0, 'adi' => 0 );
 }
@@ -1354,6 +1363,7 @@ function suorni_radio_now( $req ) {
 	if ( $cfg['chat'] ) { $out['chat'] = suorni_chat_out(); $out['typing'] = suorni_chat_typing(); $out['guests'] = $cfg['guests']; if ( $req->get_param( 'l' ) ) { suorni_guest_tick( $cfg ); } }
 	if ( $cfg['comm'] ) { $out['comm'] = suorni_comm_public( $items ); }
 	$out['tv'] = suorni_tvotes_public( $items );
+	$out['pln'] = suorni_pl_count();
 	if ( $cfg['showcount'] ) { $out['listeners'] = suorni_radio_live_count(); $out['chl'] = '' === $ch ? $out['listeners'] : suorni_radio_live_count( $ch ); }
 	if ( ! $items ) { if ( $listening ) { $out['empty'] = true; } else { $out['idle'] = true; } }
 	return suorni_json( $out );
@@ -1424,6 +1434,7 @@ add_shortcode( 'suorni_radio', function ( $atts = array() ) {
 .sr .rin{padding:0 22px}
 .sr h2{margin:10px 0 2px;font-size:22px;letter-spacing:4px;text-transform:uppercase;color:#e9e1cf;text-shadow:0 1px 0 #000,0 0 12px rgba(var(--ar),.25)}
 .sr .rs{color:#b9b09c;font-size:14px;margin:0 0 14px}
+.sr .rpl{margin:-8px 0 14px;font-size:13px}.sr .rpl:empty{display:none}
 .sr .rb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;background:linear-gradient(180deg,#43474f 0%,#2a2c32 50%,#202227 100%);border:1px solid #14161a;border-radius:14px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 #000,0 3px 8px rgba(0,0,0,.5)}
 .sr .rp{flex:none;width:72px;height:72px;border-radius:50%;border:2px solid #15171b;background:conic-gradient(from 20deg,#e9ecf0,#8d939c,#f4f6f8,#6f757e,#dfe3e8,#8d939c,#e9ecf0);color:#15171b;font-size:28px;cursor:pointer;box-shadow:0 0 0 4px #17181c,0 6px 10px rgba(0,0,0,.6),inset 0 2px 3px rgba(255,255,255,.8)}.sr .rp:active{transform:translateY(1px)}
 .sr .rn{flex:1;min-width:0;background:#1c1204;border:2px solid #0a0a0a;border-radius:8px;padding:8px 12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.15);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -1523,7 +1534,7 @@ html.srbar-on body{padding-bottom:72px}
 .sr .rteject{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid #0e0f12;background:linear-gradient(180deg,#5a5e68,#32353c 55%,#25272c);color:#f2ead7;font-size:20px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px rgba(0,0,0,.5)}
 @keyframes srsp{to{transform:rotate(360deg)}}
 .sr .rwx{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#1c1204;border:2px solid #0a0a0a;box-shadow:inset 0 3px 8px rgba(0,0,0,.9);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--a);text-shadow:0 0 6px rgba(var(--ar),.5)}.sr .rwx b{font-size:18px}.sr .rwx span{white-space:nowrap;margin-right:12px;display:inline-block}
-.sr.shop [data-chat],.sr.shop details,.sr.shop .rpre,.sr.shop .rvt,.sr.shop [data-cq],.sr.shop [data-inst],.sr.shop [data-count]{display:none !important}
+.sr.shop [data-chat],.sr.shop details,.sr.shop .rpre,.sr.shop .rvt,.sr.shop [data-cq],.sr.shop [data-inst],.sr.shop [data-count],.sr.shop [data-pln]{display:none !important}
 .sr .rvt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px}.sr .rvt .rg{margin-top:0;padding:6px 14px}.sr .rvt .on{box-shadow:0 0 0 2px var(--a),0 0 12px rgba(var(--ar),.6)}.sr .cqr{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .sr .rf{text-align:center;font-size:13px;color:#8b8472;margin-top:14px;letter-spacing:1px}
 @media(prefers-reduced-motion:no-preference){.sr .au{animation:sra 9s ease-in-out infinite alternate}.sr .au2{animation:sra 13s ease-in-out infinite alternate-reverse}}
@@ -1636,6 +1647,7 @@ html.sch-on body.home .hero h1{text-shadow:0 0 18px rgba(var(--sch-ar),.35)}
 	<?php if ( ! $shop ) { echo suorni_station_nav( $cfg ); } ?>
 	<h2><?php echo esc_html( $cfg['name'] ); ?></h2>
 	<p class="rs" data-prog>Suora lähetys</p>
+	<p class="rs rpl" data-pln><?php echo esc_html( suorni_pl_text( suorni_pl_count() ) ); ?></p>
 	<?php if ( $cfg['wx_show'] ) : ?><div class="rwx" data-wxbox hidden></div><?php endif; ?>
 	<div class="rgrid" id="sr-kuuntele">
 	<aside class="rcol1">

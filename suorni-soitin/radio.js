@@ -163,6 +163,7 @@
 				shift = j.shift || null;
 				if (j.chat) { drawChat(j.chat); setTyping(j.typing || ''); if (j.typing) { fastPoll(); } var gn = chatEl && chatEl.querySelector('[data-gnote]'); if (gn) { gn.hidden = !j.guests; } }
 				if (j.name) { var h = root.querySelector('h2'); if (h) { h.textContent = j.name; } }
+				if (typeof j.pln === 'number') { var plEl = root.querySelector('[data-pln]'); if (plEl) { plEl.textContent = j.pln > 0 ? j.pln + (j.pln === 1 ? ' kappale' : ' kappaletta') + ' soittolistalla' : ''; } }
 				if (typeof j.listeners === 'number') { elCount.innerHTML = j.listeners > 0 ? ic('users') + ' ' + j.listeners + (j.listeners === 1 ? ' kuuntelija nyt' : ' kuuntelijaa nyt') : ''; }
 				if (j.idle) { elTitle.textContent = 'Paina play, niin radio käynnistyy'; elArtist.textContent = ''; }
 				if (j.empty) { elTitle.textContent = 'Lähetys alkaa pian'; elArtist.textContent = 'Radiolla ei ole vielä soitettavia kappaleita'; }
