@@ -31,6 +31,7 @@ function suorni_reqlist_get( $req ) {
 function suorni_req_post( $req ) {
 	$c = suorni_reqcfg();
 	if ( ! $c['on'] || ! suorni_radio_on() ) { return new WP_Error( 'suorni_off', 'Toiveet eivät ole käytössä.', array( 'status' => 403 ) ); }
+	if ( function_exists( 'suorni_ev_note' ) ) { suorni_ev_note( 'req' ); }
 	if ( '' !== (string) $req->get_param( 'hp' ) ) { return suorni_json( array( 'ok' => true, 'message' => 'Kiitos!' ) ); }
 	$h = suorni_comm_vhash();
 	if ( get_transient( 'suorni_rq_' . $h ) ) { return new WP_Error( 'suorni_rate', 'Voit toivoa yhden kappaleen kymmenessä minuutissa.', array( 'status' => 429 ) ); }

@@ -123,9 +123,14 @@
 			chn.appendChild(b);
 		});
 	}
+	var tzStr = '', lgStr = '';
+	try { tzStr = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+	try { lgStr = navigator.language || ''; } catch (e) {}
+	function evt(n) { try { fetch(q(U.now, 'ev=' + n + '&r=' + Date.now()), { cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {} }
 	function setCh(id, quiet) {
 		if (id === ch || shopUrl) { return; }
 		ch = id;
+		if (!quiet) { evt('chsw'); }
 		root.setAttribute('data-curch', ch);
 		try { localStorage.setItem('suorni_ch', ch); } catch (e) {}
 		try { var u = new URL(location.href); if (ch) { u.searchParams.set('kanava', ch); } else { u.searchParams.delete('kanava'); } history.replaceState(null, '', u.toString()); } catch (e) {}
@@ -148,7 +153,7 @@
 		if (busy) { return; }
 		busy = true;
 		var t0 = Date.now(), fch = ch;
-		fetch(q(U.now, 'r=' + t0 + (ch ? '&ch=' + encodeURIComponent(ch) : '') + (listen ? '&l=1&cid=' + cid + (srcLbl ? '&src=' + encodeURIComponent(srcLbl) : '') + (shopUrl ? '&shop=1' : '') : '') + (lag > 0 ? '&back=' + Math.ceil(lag + 5) : '')), { cache: 'no-store' })
+		fetch(q(U.now, 'r=' + t0 + (ch ? '&ch=' + encodeURIComponent(ch) : '') + (listen ? '&l=1&cid=' + cid + (srcLbl ? '&src=' + encodeURIComponent(srcLbl) : '') + (tzStr ? '&tz=' + encodeURIComponent(tzStr) : '') + (lgStr ? '&lg=' + encodeURIComponent(lgStr) : '') + (shopUrl ? '&shop=1' : '') : '') + (lag > 0 ? '&back=' + Math.ceil(lag + 5) : '')), { cache: 'no-store' })
 			.then(function (r) { return r.json(); })
 			.then(function (j) {
 				busy = false;
@@ -653,6 +658,7 @@
 		if (shopUrl && !playing && shopOpen === false) { return; }
 		if (playing) { au.pause(); try { rg.pause(); } catch (e) {} rgKey = ''; tailEnd = 0; setUi(false); curKey = ''; if (shopUrl && !autoStop) { userStop = true; } return; }
 		setUi(true);
+		if (!shopUrl) { evt('play'); }
 		/* Toinen ääniraita vapautetaan käyttäjän napautuksella (Safari) */
 		if (ringOK()) { try { rg.muted = true; rgUrl = ''; rg.src = SILENT; var up = rg.play(); var un = function () { try { rg.pause(); } catch (e) {} rg.muted = false; rgUrl = ''; }; if (up && up.then) { up.then(un).catch(function () { rg.muted = false; }); } else { un(); } } catch (e) {} }
 		welPrepare();
@@ -669,6 +675,7 @@
 			sb.addEventListener('click', function () {
 				var c = current(), it = c && c.it;
 				if (!it || it.type !== 'track' || !it.id || it.sub) { say('Tätä ei voi jakaa juuri nyt.'); return; }
+				evt('share');
 				var u = location.origin + location.pathname + '?biisi=' + it.id + '&src=jako';
 				var data = { title: (it.title || '') + (it.artist ? ' – ' + it.artist : ''), text: 'Kuuntele Radio Suornissa: ' + (it.title || ''), url: u };
 				if (navigator.share) { navigator.share(data).catch(function () {}); return; }

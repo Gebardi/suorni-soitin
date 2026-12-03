@@ -159,6 +159,7 @@ function suorni_tvote( $req, $id, $v ) {
 	return suorni_json( array( 'ok' => true, 'u' => $up, 'd' => $dn, 'mine' => isset( $vv[ $h ] ) ? (int) $vv[ $h ] : 0 ) );
 }
 function suorni_comm_vote( $req ) {
+	if ( function_exists( 'suorni_ev_note' ) ) { suorni_ev_note( 'vote' ); }
 	$kk = (string) $req->get_param( 'k' );
 	if ( 't' === $kk ) {
 		$v = (int) $req->get_param( 'v' );
@@ -198,6 +199,7 @@ function suorni_comm_clean( $t, $max ) {
 }
 function suorni_comm_submit( $req ) {
 	if ( ! suorni_comm_on() ) { return new WP_Error( 'suorni_off', 'Kappaleiden lähetys ei ole käytössä.', array( 'status' => 403 ) ); }
+	if ( function_exists( 'suorni_ev_note' ) ) { suorni_ev_note( 'sub' ); }
 	if ( '' !== trim( (string) $req->get_param( 'hp' ) ) ) { return suorni_json( array( 'ok' => true ) ); }
 	$cfg    = suorni_radio_cfg();
 	$artist = suorni_comm_clean( $req->get_param( 'artist' ), 40 );

@@ -13,6 +13,7 @@ require_once plugin_dir_path( __FILE__ ) . 'radio-queue.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-lib.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-hist.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-plays.php';
+require_once plugin_dir_path( __FILE__ ) . 'radio-statsev.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-channels.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-need.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-push.php';
@@ -353,6 +354,7 @@ function suorni_client_hash() {
 }
 function suorni_radio_greet_post( $req ) {
 	if ( ! suorni_radio_on() ) { return new WP_Error( 'suorni_off', 'Radio ei ole käytössä.', array( 'status' => 403 ) ); }
+	suorni_ev_note( 'greet' );
 	if ( '' !== trim( (string) $req->get_param( 'hp' ) ) ) { return suorni_json( array( 'ok' => true ) ); }
 	$name = mb_substr( trim( sanitize_text_field( (string) $req->get_param( 'name' ) ) ), 0, 30 );
 	$msg  = mb_substr( trim( sanitize_text_field( (string) $req->get_param( 'msg' ) ) ), 0, 140 );
@@ -1164,6 +1166,7 @@ function suorni_radio_ping( $ch = '' ) {
 		$pk = 0;
 		foreach ( $live as $t ) { if ( $t >= $now - 75 ) { $pk++; } }
 		if ( $pk > (int) ( isset( $d['pk'] ) ? $d['pk'] : 0 ) ) { $d['pk'] = $pk; }
+		if ( ! isset( $d['u'][ $h ] ) ) { suorni_ev_geo( $d ); }
 		$d['u'][ $h ] = (int) ( isset( $d['u'][ $h ] ) ? $d['u'][ $h ] : 0 ) + 1;
 		if ( empty( $d['c'] ) || ! is_array( $d['c'] ) ) { $d['c'] = array(); }
 		$ck = '' === $ch ? '_' : $ch;
@@ -1233,7 +1236,7 @@ function suorni_radio_stats_get() {
 	arsort( $srcs );
 	$srcl = array();
 	foreach ( $srcs as $k => $v ) { $srcl[] = array( (string) $k, (int) $v ); }
-	return array( 'live' => suorni_radio_live_count(), 'days' => $days, 'week_sum' => $week, 'peak_hour' => max( $hours ) > 0 ? (int) $peak : -1, 'hours14' => array_map( function ( $v ) { return (int) round( $v * 0.5 ); }, $h14 ), 'src' => $srcl, 'peak_live' => $pk7, 'chs' => $chl );
+	return array( 'live' => suorni_radio_live_count(), 'days' => $days, 'week_sum' => $week, 'peak_hour' => max( $hours ) > 0 ? (int) $peak : -1, 'hours14' => array_map( function ( $v ) { return (int) round( $v * 0.5 ); }, $h14 ), 'src' => $srcl, 'peak_live' => $pk7, 'chs' => $chl, 'geo' => suorni_ev_summary() );
 }
 
 /* ---------- REST ---------- */
@@ -1298,6 +1301,7 @@ function suorni_radio_shift( $cfg ) {
 	return $out;
 }
 function suorni_radio_now( $req ) {
+	if ( $req->get_param( 'ev' ) ) { suorni_ev_note( $req->get_param( 'ev' ) ); return suorni_json( array( 'ok' => true ) ); }
 	if ( $req->get_param( 'bad' ) ) { suorni_radio_badtrack( $req->get_param( 'bad' ) ); }
 	$cfg = suorni_radio_cfg();
 	if ( ! $cfg['on'] ) { return suorni_json( array( 'off' => true, 'now' => microtime( true ) ) ); }
@@ -2120,6 +2124,7 @@ function suorni_chat_post( $req ) {
 	suorni_ch_set( suorni_ch_clean( $req->get_param( 'ch' ) ) );
 	$cfg = suorni_radio_cfg();
 	if ( ! $cfg['on'] || ! $cfg['chat'] ) { return new WP_Error( 'suorni_off', 'Chat ei ole käytössä.', array( 'status' => 403 ) ); }
+	suorni_ev_note( 'chat' );
 	if ( '' !== trim( (string) $req->get_param( 'hp' ) ) ) { return suorni_json( array( 'chat' => suorni_chat_out() ) ); }
 	$name = mb_substr( trim( sanitize_text_field( (string) $req->get_param( 'name' ) ) ), 0, 20 );
 	$msg  = mb_substr( trim( sanitize_text_field( (string) $req->get_param( 'msg' ) ) ), 0, 140 );
