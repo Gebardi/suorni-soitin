@@ -1193,7 +1193,7 @@
 					'<p style="font-size:13px;opacity:.8;margin:0 0 4px">Linkit näkyvät soittimen alla pienenä nauhana. Tyhjä kenttä piilottaa linkin.</p>' +
 					f('📸 Instagram-osoite', 'ig', 'https://www.instagram.com/tilisi/') + f('🎵 TikTok-osoite', 'tt', 'https://www.tiktok.com/@tilisi') +
 					'<h4 style="margin:14px 0 2px">📣 Mainospaikka-nauha</h4><label><input type="checkbox" data-so-on' + (S.promo_on ? ' checked' : '') + '> Näytä nauha soittimen alla</label>' +
-					f('Teksti (enintään 80 merkkiä)', 'promo_text', 'Mainospaikka vapaana – ota haltuun!') + f('Mihin nauha vie', 'promo_url', 'mailto:noreply@suorni.fi', 'Sähköposti muodossa mailto:osoite@esimerkki.fi tai www-osoite.') +
+					f('Teksti (enintään 80 merkkiä)', 'promo_text', 'Mainospaikka vapaana – ota haltuun!') + f('Mihin nauha vie', 'promo_url', 'mailto:radio@suorni.fi', 'Sähköposti muodossa mailto:osoite@esimerkki.fi tai www-osoite.') +
 					'<h4 style="margin:14px 0 2px">🔗 Jaettavan linkin esikatselu</h4><p style="font-size:12px;opacity:.7;margin:0">Kun radion, kanavan tai kappaleen linkki jaetaan (WhatsApp, Facebook, Instagram, Messenger), näkyy tämä kuva ja kuvaus.</p>' +
 					f('Kuvan osoite (tyhjä = oletuskuva)', 'og_img', 'https://…/kuva.jpg', 'Sopiva koko 1200 × 630.') + f('Lyhyt kuvaus', 'desc', 'Suorni – suomalaista radiota ympäri vuorokauden') +
 					'<h4 style="margin:14px 0 2px">🎨 Sivuston teema</h4><label>Teema <select data-so-theme><option value=""' + (!S.theme ? ' selected' : '') + '>Oletus (vanha ilme)</option><option value="neon"' + (S.theme === 'neon' ? ' selected' : '') + '>Neon-auringonlasku (Miami)</option></select></label><p style="font-size:12px;opacity:.7;margin:0">Neon ohittaa kanavien omat värit ja soittimen kansikuvan. Vanhaan ilmeeseen palaa valitsemalla Oletus. Esikatselu vain sinulle: lisää etusivun osoitteeseen ?teema=neon</p>' +
@@ -1202,7 +1202,7 @@
 					'<h4 style="margin:14px 0 2px">🔎 Google Search Console</h4><p style="font-size:12px;opacity:.7;margin:0">Vahvistus HTML-tunnisteella: liitä tähän Googlen antama koodi (tai koko meta-tagi). Koodi lisätään etusivun otsikkotietoihin.</p>' +
 					f('Vahvistuskoodi', 'gsc', 'google-site-verification-koodi') +
 					'<h4 style="margin:14px 0 2px">🏁 Sivun alatunniste</h4><p style="font-size:12px;opacity:.7;margin:0">Näkyy soittimen alla Yhteystiedot-osiossa yhdessä some-linkkien kanssa.</p>' +
-					f('Tietoa asemasta (enintään 600 merkkiä)', 'about', 'Suorni on suomalainen nettiradio…') + f('Yhteystietona näkyvä sähköposti', 'contact', 'noreply@suorni.fi') +
+					f('Tietoa asemasta (enintään 600 merkkiä)', 'about', 'Suorni on suomalainen nettiradio…') + f('Yhteystietona näkyvä sähköposti', 'contact', 'radio@suorni.fi') +
 					'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" data-sosv>💾 Tallenna</button><span data-somsg style="font-size:13px">' + (msg || '') + '</span></div>' +
 					'<h4 style="margin:16px 0 4px">🔎 Hakukoneet</h4><div style="font-size:14px">' + (S.seo && S.seo.public === false ? '🛑 Hakukoneet on estetty (WordPressin asetus). <button type="button" data-soidx>Salli hakukoneet</button>' : '✅ Hakukoneet saavat indeksoida sivuston.') + '</div>';
 				var g = function (k) { return sow.querySelector(k); };
