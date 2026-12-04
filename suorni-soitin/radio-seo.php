@@ -22,11 +22,11 @@ function suorni_social_cfg() {
 		'tt'         => isset( $c['tt'] ) ? $ok( $c['tt'] ) : '',
 		'promo_on'   => ! isset( $c['promo_on'] ) || ! empty( $c['promo_on'] ),
 		'promo_text' => ( isset( $c['promo_text'] ) && '' !== trim( $c['promo_text'] ) ) ? mb_substr( sanitize_text_field( $c['promo_text'] ), 0, 80 ) : 'Mainospaikka vapaana – ota haltuun!',
-		'promo_url'  => ( isset( $c['promo_url'] ) && '' !== trim( $c['promo_url'] ) ) ? $ok( $c['promo_url'], true ) : 'mailto:noreply@suorni.fi',
+		'promo_url'  => ( isset( $c['promo_url'] ) && '' !== trim( $c['promo_url'] ) ) ? $ok( $c['promo_url'], true ) : 'mailto:radio@suorni.fi',
 		'og_img'     => isset( $c['og_img'] ) ? $ok( $c['og_img'] ) : '',
 		'desc'       => ( isset( $c['desc'] ) && '' !== trim( $c['desc'] ) ) ? mb_substr( sanitize_text_field( $c['desc'] ), 0, 200 ) : 'Teostovapaa suomalainen nettiradio: ilmaista musiikkia ympäri vuorokauden, ilman kirjautumista. Kuuntele missä vain – kotona, töissä tai kaupassa.',
 		'about'      => ( isset( $c['about'] ) && '' !== trim( $c['about'] ) ) ? mb_substr( sanitize_textarea_field( $c['about'] ), 0, 600 ) : 'Suorni on suomalainen nettiradio, jossa soi oma musiikki ympäri vuorokauden. Ohjelmia juontavat Aino, Sanni, Eino ja Unto, ja kuuntelijat voivat toivoa kappaleita, peukuttaa suosikkejaan ja keskustella chatissa.',
-		'contact'    => isset( $c['contact'] ) ? sanitize_email( (string) $c['contact'] ) : 'noreply@suorni.fi',
+		'contact'    => isset( $c['contact'] ) ? sanitize_email( (string) $c['contact'] ) : 'radio@suorni.fi',
 	);
 }
 function suorni_seo_status() {
