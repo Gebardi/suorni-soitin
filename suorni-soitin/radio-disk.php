@@ -35,7 +35,7 @@ function suorni_plays_note( $id ) {
 	update_option( suorni_plays_opt(), $p, false );
 	suorni_fair_mult( null );
 }
-/* Tasaava kerroin: jäljessä oleva kappale saa suuremman painon, edellä oleva pienemmän (0,2 … 5) */
+/* Tasaava kerroin: jäljessä oleva kappale saa suuremman painon, edellä oleva pienemmän (0,5 … 2) */
 function suorni_fair_mult( $id ) {
 	static $cache = null;
 	if ( null === $id ) { $cache = null; return 1.0; }
@@ -49,7 +49,7 @@ function suorni_fair_mult( $id ) {
 	}
 	$c = isset( $cache['m'][ (int) $id ] ) ? (int) $cache['m'][ (int) $id ] : 0;
 	$f = pow( ( $cache['avg'] + 1 ) / ( $c + 1 ), 1.5 );
-	return max( 0.2, min( 5.0, $f ) );
+	return max( 0.5, min( 2.0, $f ) ); /* 12.6: lievempi tasaus (aiemmin 0,2 … 5) */
 }
 function suorni_plays_report() {
 	$p   = suorni_plays_get();
