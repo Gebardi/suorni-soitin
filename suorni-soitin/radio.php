@@ -1236,7 +1236,7 @@ function suorni_radio_stats_get() {
 	arsort( $srcs );
 	$srcl = array();
 	foreach ( $srcs as $k => $v ) { $srcl[] = array( (string) $k, (int) $v ); }
-	return array( 'live' => suorni_radio_live_count(), 'days' => $days, 'week_sum' => $week, 'peak_hour' => max( $hours ) > 0 ? (int) $peak : -1, 'hours14' => array_map( function ( $v ) { return (int) round( $v * 0.5 ); }, $h14 ), 'src' => $srcl, 'peak_live' => $pk7, 'chs' => $chl, 'geo' => suorni_ev_summary() );
+	return array( 'live' => suorni_radio_live_count(), 'days' => $days, 'week_sum' => $week, 'peak_hour' => max( $hours ) > 0 ? (int) $peak : -1, 'hours14' => array_map( function ( $v ) { return (int) round( $v * 0.5 ); }, $h14 ), 'src' => $srcl, 'peak_live' => $pk7, 'chs' => $chl, 'geo' => suorni_ev_summary(), 'tv' => suorni_tvtop_summary() );
 }
 
 /* ---------- REST ---------- */

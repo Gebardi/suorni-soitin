@@ -69,3 +69,23 @@ function suorni_ev_summary() {
 	$conv = function ( $a ) { $o = array(); foreach ( array_slice( $a, 0, 10, true ) as $k => $v ) { $o[] = array( (string) $k, (int) $v ); } return $o; };
 	return array( 'tz' => $conv( $tz ), 'lg' => $conv( $lg ), 'ev' => $evl );
 }
+/* 12.4: kuuntelijoiden peukut kappaleittain ohjaamon tilastoon (ei äänestäjien tiivisteitä) */
+function suorni_tvtop_summary() {
+	$m = get_option( 'suorni_tvotes', array() );
+	if ( ! is_array( $m ) || ! $m ) { return array( 'up' => array(), 'down' => array(), 'n' => 0, 'tot_u' => 0, 'tot_d' => 0 ); }
+	$info = array();
+	foreach ( suorni_tracks() as $t ) { $info[ (int) $t['id'] ] = array( (string) $t['artist'], (string) $t['title'] ); }
+	$rows = array(); $tu = 0; $td = 0;
+	foreach ( $m as $id => $x ) {
+		if ( ! is_array( $x ) || ! isset( $info[ (int) $id ] ) ) { continue; }
+		$u = (int) $x['u']; $d = (int) $x['d'];
+		if ( $u + $d < 1 ) { continue; }
+		$tu += $u; $td += $d;
+		$rows[] = array( 'a' => $info[ (int) $id ][0], 't' => $info[ (int) $id ][1], 'u' => $u, 'd' => $d, 'net' => $u - $d );
+	}
+	$up = $rows; usort( $up, function ( $a, $b ) { return $b['net'] <=> $a['net'] ?: $b['u'] <=> $a['u']; } );
+	$dn = $rows; usort( $dn, function ( $a, $b ) { return $a['net'] <=> $b['net'] ?: $b['d'] <=> $a['d']; } );
+	$up = array_values( array_filter( array_slice( $up, 0, 10 ), function ( $r ) { return $r['u'] > 0; } ) );
+	$dn = array_values( array_filter( array_slice( $dn, 0, 5 ), function ( $r ) { return $r['d'] > 0 && $r['net'] < 0; } ) );
+	return array( 'up' => $up, 'down' => $dn, 'n' => count( $rows ), 'tot_u' => $tu, 'tot_d' => $td );
+}
