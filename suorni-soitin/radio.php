@@ -2328,8 +2328,7 @@ function suorni_gs_due( $cfg ) {
 	return $w[3];
 }
 function suorni_guest_tick( $cfg ) {
-	/* Juontajat pois päältä = ei tekoälykuluja: myöskään tekoälyvieraat eivät kirjoita (11.5) */
-	if ( ! suorni_radio_speak_on() ) { return; }
+	/* 12.1: tekstichat ei riipu Juontajat-kytkimestä (puhe on kallista, teksti halpaa); vieraat omalla kytkimellään */
 	if ( ! $cfg['guests'] || ! $cfg['chat'] || get_transient( 'suorni_guest_wait' ) ) { return; }
 	if ( (int) $cfg['guests_off'] > 0 ) {
 		$best = 0;
