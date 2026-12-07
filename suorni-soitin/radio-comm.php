@@ -123,12 +123,42 @@ function suorni_vote_weight( $id ) {
 	return function_exists( 'apply_filters' ) ? (float) apply_filters( 'suorni_vote_weight', $w, (int) $id ) : $w;
 }
 /* Painotettu arvonta listasta kappaleita */
+/* 12.7: tasaus päiväkohtaisena "kappalepussina": jokainen päivä alkaa tasasta, ja jo useammin soinut kappale saa pienemmän painon kuin vähiten soinut
+   (vertailu vain tähän ehdokasjoukkoon, joten ohjelmakohtaisesti rajatut kappaleet eivät vääristä). Käsin nostettu ja yhteisön kappale eivät kuulu tasaukseen. */
+function suorni_recent_counts() {
+	static $c = null;
+	static $day = '';
+	$today = wp_date( 'Y-m-d' );
+	if ( null !== $c && $day === $today ) { return $c; }
+	$day = $today;
+	$c   = array();
+	if ( ! function_exists( 'suorni_pst_get' ) ) { return $c; }
+	$p = suorni_pst_get();
+	if ( isset( $p['d'][ $today ] ) && is_array( $p['d'][ $today ] ) ) { foreach ( $p['d'][ $today ] as $k => $n ) { $c[ $k ] = (int) $n; } }
+	return $c;
+}
 function suorni_vote_pick( $list ) {
 	if ( ! $list ) { return null; }
 	$list = array_values( $list );
+	$cnt  = suorni_recent_counts();
+	$min  = null;
+	foreach ( $list as $t ) {
+		if ( ! empty( $t['sub'] ) || ( isset( $t['boost'] ) && 'on' === $t['boost'] ) ) { continue; }
+		$c = isset( $cnt[ 't' . (int) $t['id'] ] ) ? (int) $cnt[ 't' . (int) $t['id'] ] : 0;
+		if ( null === $min || $c < $min ) { $min = $c; }
+	}
+	$gw  = array( 1.0, 0.4, 0.1, 0.02, 0.01 );
 	$ws = array(); $sum = 0;
-	foreach ( $list as $t ) { $w = (int) round( suorni_vote_weight( $t['id'] ) * ( ( function_exists( 'suorni_fair_mult' ) && empty( $t['sub'] ) && ( ! isset( $t['boost'] ) || 'on' !== $t['boost'] ) ) ? suorni_fair_mult( $t['id'] ) : 1 ) * 100 ); $ws[] = $w; $sum += $w; }
-	if ( $sum < 1 ) { return $list[ wp_rand( 0, count( $list ) - 1 ) ]; }
+	foreach ( $list as $t ) {
+		$f = 1.0;
+		if ( null !== $min && empty( $t['sub'] ) && ( ! isset( $t['boost'] ) || 'on' !== $t['boost'] ) ) {
+			$c = isset( $cnt[ 't' . (int) $t['id'] ] ) ? (int) $cnt[ 't' . (int) $t['id'] ] : 0;
+			$f = $gw[ min( count( $gw ) - 1, max( 0, $c - $min ) ) ];
+		}
+		$w = (int) round( suorni_vote_weight( $t['id'] ) * $f * 100 );
+		$w = max( 1, $w );
+		$ws[] = $w; $sum += $w;
+	}
 	$r = wp_rand( 1, $sum );
 	foreach ( $list as $i => $t ) { $r -= $ws[ $i ]; if ( $r <= 0 ) { return $t; } }
 	return $list[ count( $list ) - 1 ];
