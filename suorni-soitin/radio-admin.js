@@ -545,7 +545,7 @@
 		var sc = document.querySelector('[data-sb-clock]');
 		if (sc) { if (window.__suorniClk) { clearInterval(window.__suorniClk); } var tickc = function () { var d = new Date(); sc.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }; tickc(); window.__suorniClk = setInterval(tickc, 1000); }
 		var loose = [].slice.call(box.children);
-		var TABS = [['tanaan', '📌 Tänään'], ['yleinen', '🏠 Yleiskatsaus'], ['ohjelmat', '🗓️ Ohjelmat'], ['yleiso', '💬 Yleisö'], ['juontaja', '🎙️ Juontaja'], ['yhteiso', '🎵 Uudet artistit'], ['lista', '📀 Soittolista'], ['kanavat', '📻 Kanavat'], ['tarve', '🎯 Kappaletarve'], ['levy', '🗄️ Levytila'], ['ihmiset', '🎤 Ihmisjuontajat'], ['mainokset', '📢 Mainokset'], ['peli', '🎮 Peli'], ['sivusto', '🌐 Sivusto']];
+		var TABS = [['tanaan', '📌 Tänään'], ['yleinen', '🏠 Yleiskatsaus'], ['ohjelmat', '🗓️ Ohjelmat'], ['yleiso', '💬 Yleisö'], ['juontaja', '🎙️ Juontaja'], ['yhteiso', '🎵 Uudet artistit'], ['lista', '📀 Soittolista'], ['kanavat', '📻 Kanavat'], ['tarve', '🎯 Kappaletarve'], ['levy', '🗄️ Levytila'], ['ihmiset', '🎤 Ihmisjuontajat'], ['mainokset', '📢 Mainokset'], ['peli', '🎮 Peli'], ['asiakkaat', '🤝 Asiakkaat'], ['sivusto', '🌐 Sivusto']];
 
 		/* Massalisäys + päivittäinen tarkistus */
 		var upw = el('div', { style: 'margin:6px 0 14px;padding:10px;border:1px solid #363d4a;border-radius:12px;background:#151922;color:#e8ecf3' });
@@ -1429,7 +1429,8 @@
 			}
 			load();
 		})();
-		var bucket = { tanaan: [tnw], yleinen: [wtw, info, sd, mw, psw, hA], ohjelmat: [pw, quick, add], yleiso: [hB, gw, cw, rqw, jbw], juontaja: [hC, ow, aw, fw, bktw], yhteiso: [hD, scw], lista: [plw, upw, tgw, bw, tw], kanavat: [chw, clw], tarve: [nw], levy: [dkw], ihmiset: [hsw], mainokset: [adw], peli: [pgw, rkgw], sivusto: [sow, bkw] };
+		var crmw = el('div', { style: 'margin:6px 0 14px' });
+		var bucket = { tanaan: [tnw], yleinen: [wtw, info, sd, mw, psw, hA], ohjelmat: [pw, quick, add], yleiso: [hB, gw, cw, rqw, jbw], juontaja: [hC, ow, aw, fw, bktw], yhteiso: [hD, scw], lista: [plw, upw, tgw, bw, tw], kanavat: [chw, clw], tarve: [nw], levy: [dkw], ihmiset: [hsw], mainokset: [adw], peli: [pgw, rkgw], asiakkaat: [crmw], sivusto: [sow, bkw] };
 		var used = [];
 		Object.keys(bucket).forEach(function (k) { bucket[k].forEach(function (n) { used.push(n); }); });
 		loose.forEach(function (n) { if (used.indexOf(n) < 0 && n !== save && n !== msg) { bucket.yleinen.unshift(n); } });
@@ -1611,6 +1612,7 @@
 		function show(k) {
 			TABS.forEach(function (t) { panes[t[0]].hidden = t[0] !== k; tbtn[t[0]].className = t[0] === k ? 'on' : ''; });
 			try { sessionStorage.setItem('suorni_tab', k); } catch (e) {}
+			if (k === 'asiakkaat') { if (window.suorniCrm && D.urls && D.urls.crm) { window.suorniCrm(crmw, D.urls.crm, nonce); } else { crmw.innerHTML = '<p>Asiakkaat-osio ei latautunut. Päivitä sivu (Ctrl+Shift+R).</p>'; } }
 		}
 		gotoTab = show;
 		var cur = 'tanaan';
