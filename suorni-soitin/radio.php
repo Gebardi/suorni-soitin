@@ -23,6 +23,7 @@ require_once plugin_dir_path( __FILE__ ) . 'radio-teosto.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-disk.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-hosts.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-peli.php';
+require_once plugin_dir_path( __FILE__ ) . 'radio-valtiaat.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-jukebox.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-book.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-ristikko.php';
@@ -1758,7 +1759,7 @@ html.sch-on body.home .hero h1{text-shadow:0 0 18px rgba(var(--sch-ar),.35)}
 	<?php if ( ! $shop ) : ?><div class="rsh"><button type="button" class="rg" data-share aria-label="Jaa tämä kappale"><?php echo suorni_ic( 'link' ); ?> Jaa tämä kappale</button><span data-sharem aria-live="polite"></span></div><?php endif; ?>
 	<div class="rc" data-cap></div>
 	<?php if ( ! $shop && function_exists( 'suorni_jb_html' ) ) { echo suorni_jb_html(); } ?>
-	<?php if ( ! $shop && function_exists( 'suorni_peli_url' ) ) { echo suorni_peli_html(); } ?>
+	<?php if ( ! $shop && function_exists( 'suorni_peli_url' ) ) { echo suorni_peli_html(); if ( function_exists( 'suorni_valtiaat_html' ) ) { echo suorni_valtiaat_html(); } } ?>
 	<?php if ( $cfg['comm'] ) : ?>
 	<div class="ri" data-cq hidden><b><?php echo suorni_ic( 'sparkle' ); ?> Tulossa uusilta artisteilta</b><div data-cqlist></div></div>
 	<?php endif; ?>

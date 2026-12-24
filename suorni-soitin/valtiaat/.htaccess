@@ -1,0 +1,12 @@
+DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
+AddType video/mp4 .mp4
+AddType audio/mpeg .mp3
+AddType font/woff2 .woff2
+<IfModule mod_headers.c>
+Header set Access-Control-Allow-Origin "*"
+<FilesMatch "\.(html|js|json|webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
