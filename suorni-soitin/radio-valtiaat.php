@@ -66,8 +66,15 @@ function suorni_valtiaat_sync( $budget = 40 ) {
 	return $res;
 }
 function suorni_valtiaat_sync_run( $t0, $budget ) {
-	$raw = 'https://raw.githubusercontent.com/' . suorni_valtiaat_repo() . '/main/';
-	$r = wp_remote_get( $raw . 'paivitys.json?t=' . time(), array( 'timeout' => 15 ) );
+	/* 13.8: haetaan ensin main-haaran uusimman commitin tunniste ja ladataan paivitys.json sekä kaikki tiedostot sen kautta, jolloin kaikki ovat varmasti samaa versiota (raw-osoitteen main-haara on välimuistissa noin 5 min). */
+	$ref = 'main';
+	$ap = wp_remote_get( 'https://api.github.com/repos/' . suorni_valtiaat_repo() . '/commits/main', array( 'timeout' => 10, 'headers' => array( 'Accept' => 'application/vnd.github+json', 'User-Agent' => 'SuorniRadio' ) ) );
+	if ( ! is_wp_error( $ap ) && 200 === (int) wp_remote_retrieve_response_code( $ap ) ) {
+		$aj = json_decode( (string) wp_remote_retrieve_body( $ap ), true );
+		if ( is_array( $aj ) && isset( $aj['sha'] ) && preg_match( '/^[a-f0-9]{40}$/', (string) $aj['sha'] ) ) { $ref = $aj['sha']; }
+	}
+	$raw = 'https://raw.githubusercontent.com/' . suorni_valtiaat_repo() . '/' . $ref . '/';
+	$r = wp_remote_get( $raw . 'paivitys.json' . ( 'main' === $ref ? '?t=' . time() : '' ), array( 'timeout' => 15 ) );
 	if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) { return 'päivitystietoa ei saatu'; }
 	$m = json_decode( (string) wp_remote_retrieve_body( $r ), true );
 	if ( ! is_array( $m ) || empty( $m['tiedostot'] ) || ! is_array( $m['tiedostot'] ) || count( $m['tiedostot'] ) > 600 ) { return 'päivitystieto virheellinen'; }
@@ -85,7 +92,7 @@ function suorni_valtiaat_sync_run( $t0, $budget ) {
 	/* Järjestys: kuvat ja äänet ensin, sitten skriptit ja tyylit, aivan viimeisenä index.html. Sivu vaihtuu vasta, kun kaikki muu on ladattu ja tarkistettu. */
 	$rank = function ( $n ) { if ( 'index.html' === $n ) { return 3; } return preg_match( '/\\.(html|js|json|css|webmanifest)$/', $n ) ? 2 : 1; };
 	usort( $todo, function ( $a, $b ) use ( $rank ) { $x = $rank( $a ); $y = $rank( $b ); return $x === $y ? strcmp( $a, $b ) : $x - $y; } );
-	$done = 0; $fail = 0;
+	$done = 0; $fail = 0; $lastfail = '';
 	foreach ( $todo as $n ) {
 		if ( time() - $t0 > $budget ) { break; }
 		if ( 'index.html' === $n && $fail > 0 ) { break; }
@@ -94,7 +101,7 @@ function suorni_valtiaat_sync_run( $t0, $budget ) {
 		$url .= '?v=' . substr( $want[ $n ], 0, 12 );
 		$tmp = wp_tempnam( $n );
 		$d = wp_remote_get( str_replace( ' ', '%20', $url ), array( 'timeout' => 30, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => 60 * MB_IN_BYTES ) );
-		if ( is_wp_error( $d ) || 200 !== (int) wp_remote_retrieve_response_code( $d ) || hash_file( 'sha256', $tmp ) !== $want[ $n ] ) { @unlink( $tmp ); $fail++; update_option( 'suorni_valtiaat_err', wp_date( 'j.n. H:i' ) . ' tiedosto ' . $n . ' ei latautunut tai tiiviste ei täsmää', false ); continue; }
+		if ( is_wp_error( $d ) || 200 !== (int) wp_remote_retrieve_response_code( $d ) || hash_file( 'sha256', $tmp ) !== $want[ $n ] ) { @unlink( $tmp ); $fail++; $lastfail = $n; continue; }
 		$dest = $base . '/' . $n;
 		wp_mkdir_p( dirname( $dest ) );
 		if ( @rename( $tmp, $dest ) || ( @copy( $tmp, $dest ) && @unlink( $tmp ) ) ) { @chmod( $dest, 0644 ); $have[ $n ] = $want[ $n ]; $done++; } else { @unlink( $tmp ); $fail++; }
@@ -103,7 +110,15 @@ function suorni_valtiaat_sync_run( $t0, $budget ) {
 	foreach ( $have as $n => $h ) { if ( ! isset( $want[ $n ] ) ) { @unlink( $base . '/' . $n ); unset( $have[ $n ] ); } }
 	update_option( 'suorni_valtiaat_man', $have, false );
 	$left = count( $todo ) - $done;
+	if ( $fail > 0 ) {
+		/* Uusi yritys 10 min päästä; virhe näytetään vasta kolmannen peräkkäisen epäonnistumisen jälkeen. Vanha versio pysyy käytössä. */
+		$n = (int) get_option( 'suorni_valtiaat_fails', 0 ) + 1;
+		update_option( 'suorni_valtiaat_fails', $n, false );
+		if ( $n >= 3 ) { update_option( 'suorni_valtiaat_err', wp_date( 'j.n. H:i' ) . ' tiedosto ' . $lastfail . ' ei latautunut tai tiiviste ei täsmää (' . $n . ' yritystä)', false ); }
+		elseif ( ! wp_next_scheduled( 'suorni_valtiaat_retry' ) ) { wp_schedule_single_event( time() + 600, 'suorni_valtiaat_retry' ); }
+	}
 	if ( 0 === $left ) {
+		update_option( 'suorni_valtiaat_fails', 0, false );
 		if ( ! file_exists( $base . '/.htaccess' ) ) { @file_put_contents( $base . '/.htaccess', "DirectoryIndex index.html\nAddType application/manifest+json .webmanifest\nAddType image/webp .webp\nAddType video/mp4 .mp4\nAddType audio/mpeg .mp3\nAddType font/woff2 .woff2\n<IfModule mod_headers.c>\n<FilesMatch \"\\.(html|js|json|webmanifest)$\">\nHeader set Cache-Control \"no-cache\"\n</FilesMatch>\n</IfModule>\n" ); }
 		@file_put_contents( $base . '/paivitys.json', (string) wp_remote_retrieve_body( $r ) );
 		delete_option( 'suorni_valtiaat_err' );
@@ -115,6 +130,7 @@ function suorni_valtiaat_sync_run( $t0, $budget ) {
 	return 'kesken: ' . $left . ' tiedostoa jäljellä (ladattu ' . $done . ')';
 }
 add_action( 'suorni_valtiaat_cron', function () { suorni_valtiaat_sync( 50 ); } );
+add_action( 'suorni_valtiaat_retry', function () { suorni_valtiaat_sync( 50 ); } );
 add_action( 'init', function () { if ( ! wp_next_scheduled( 'suorni_valtiaat_cron' ) ) { wp_schedule_event( time() + 300, 'hourly', 'suorni_valtiaat_cron' ); } } );
 /* Ylläpitäjä voi hakea heti: /wp-admin/?suorni_vs=1 (tulos näkyy optiossa suorni_valtiaat_syncres ja REST-osoitteessa /suorni/v1/valtiaat) */
 add_action( 'admin_init', function () {
