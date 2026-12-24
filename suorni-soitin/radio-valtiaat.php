@@ -1,19 +1,33 @@
 <?php
-/* Pohjolan valtiaat (valtiaat/): Markuksen erillinen viikinkistrategiapeli, staattinen PWA lisäosan kansiossa (12.10).
+/* Pohjolan Valtiaat (valtiaat/): Markuksen erillinen viikinkistrategiapeli, staattinen PWA lisäosan kansiossa (12.10).
    Samoin kuin Taajuus: lyhyt osoite https://suorni.fi/?valtiaat=1 ohjaa pelin omaan osoitteeseen. Peli ei käytä palvelimen rajapintoja, tallennus on selaimessa (localStorage). */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function suorni_valtiaat_url() { return plugins_url( 'valtiaat/index.html', dirname( __FILE__ ) . '/suorni-soitin.php' ); }
 add_action( 'template_redirect', function () {
-	if ( ! isset( $_GET['valtiaat'] ) ) { return; }
+	if ( ! isset( $_GET['valtiaat'] ) && ! isset( $_GET['pohjolan-valtiaat'] ) ) { return; }
 	$q = isset( $_GET['src'] ) ? sanitize_key( wp_unslash( $_GET['src'] ) ) : '';
 	wp_redirect( suorni_valtiaat_url() . ( '' !== $q ? '?src=' . $q : '' ), 302 );
 	exit;
 }, 1 );
+/* Siisti osoite https://suorni.fi/pohjolan-valtiaat/ (13.2): sivuston kestolinkit ovat tavalliset, joten luodaan oikea kansio sivuston juureen, jonka index.php ohjaa peliin.
+   Kansio luodaan kerran per versio ylläpidossa; jos juuri ei ole kirjoitettavissa, käytetään lyhyttä osoitetta ?valtiaat=1. */
+function suorni_valtiaat_dir() { return trailingslashit( ABSPATH ) . 'pohjolan-valtiaat'; }
+function suorni_valtiaat_pretty() { return file_exists( suorni_valtiaat_dir() . '/index.php' ); }
+add_action( 'admin_init', function () {
+	if ( get_option( 'suorni_valtiaat_dir' ) === SUORNI_VER . '|' . suorni_valtiaat_url() ) { return; }
+	$d = suorni_valtiaat_dir();
+	$ok = ( is_dir( $d ) || @wp_mkdir_p( $d ) );
+	if ( $ok ) {
+		$code = "<?php\n/* Luotu Suorni Soitin -lisäosalla: ohjaa Pohjolan Valtiaat -peliin. */\nheader( 'Location: " . esc_url_raw( suorni_valtiaat_url() ) . "', true, 302 );\nheader( 'Cache-Control: no-cache' );\nexit;\n";
+		$ok = false !== @file_put_contents( $d . '/index.php', $code );
+	}
+	update_option( 'suorni_valtiaat_dir', SUORNI_VER . '|' . suorni_valtiaat_url(), false );
+} );
 /* Etusivun kortti (tyylit tulevat Taajuus-kortin yhteydessä: .rpeli) */
 function suorni_valtiaat_html() {
-	$u = esc_url( add_query_arg( array( 'valtiaat' => '1', 'src' => 'sivu' ), home_url( '/' ) ) );
+	$u = suorni_valtiaat_pretty() ? esc_url( home_url( '/pohjolan-valtiaat/?src=sivu' ) ) : esc_url( add_query_arg( array( 'valtiaat' => '1', 'src' => 'sivu' ), home_url( '/' ) ) );
 	return '<section class="rpeli"><div class="rpi"><img src="' . esc_url( plugins_url( 'valtiaat/kuvake-192.png', dirname( __FILE__ ) . '/suorni-soitin.php' ) ) . '" alt="" width="56" height="56" loading="lazy"></div>'
-		. '<div class="rpt"><b>⚔️ Pohjolan valtiaat – viikinkistrategiapeli</b><span>Rakenna kylästä valtakunta, kouluta joukkoja ja valloita Pohjola. Peli toimii selaimessa ja sen voi lisätä kotinäkymään omaksi sovelluksekseen.</span>'
+		. '<div class="rpt"><b>⚔️ Pohjolan Valtiaat – viikinkistrategiapeli</b><span>Rakenna kylästä valtakunta, kouluta joukkoja ja valloita Pohjola. Peli toimii selaimessa ja sen voi lisätä kotinäkymään omaksi sovelluksekseen.</span>'
 		. '<a class="rpb" href="' . $u . '">Pelaa →</a></div></section>';
 }
