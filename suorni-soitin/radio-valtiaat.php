@@ -13,14 +13,17 @@ add_action( 'template_redirect', function () {
 /* Siisti osoite https://suorni.fi/pohjolan-valtiaat/ (13.2): sivuston kestolinkit ovat tavalliset, joten luodaan oikea kansio sivuston juureen, jonka index.php ohjaa peliin.
    Kansio luodaan kerran per versio ylläpidossa; jos juuri ei ole kirjoitettavissa, käytetään lyhyttä osoitetta ?valtiaat=1. */
 function suorni_valtiaat_dir() { return trailingslashit( ABSPATH ) . 'pohjolan-valtiaat'; }
-function suorni_valtiaat_pretty() { return file_exists( suorni_valtiaat_dir() . '/index.php' ); }
+function suorni_valtiaat_pretty() { return file_exists( suorni_valtiaat_dir() . '/index.html' ); }
 add_action( 'admin_init', function () {
 	if ( get_option( 'suorni_valtiaat_dir' ) === SUORNI_VER . '|' . suorni_valtiaat_url() ) { return; }
 	$d = suorni_valtiaat_dir();
 	$ok = ( is_dir( $d ) || @wp_mkdir_p( $d ) );
 	if ( $ok ) {
-		$code = "<?php\n/* Luotu Suorni Soitin -lisäosalla: ohjaa Pohjolan Valtiaat -peliin. */\nheader( 'Location: " . esc_url_raw( suorni_valtiaat_url() ) . "', true, 302 );\nheader( 'Cache-Control: no-cache' );\nexit;\n";
-		$ok = false !== @file_put_contents( $d . '/index.php', $code );
+		/* 13.3: staattinen HTML (palvelin esti kansion index.php:n); aiempi index.php poistetaan, koska se on tämän lisäosan oma tiedosto */
+		if ( file_exists( $d . '/index.php' ) ) { @unlink( $d . '/index.php' ); }
+		$u = esc_url( suorni_valtiaat_url() );
+		$html = '<!DOCTYPE html><html lang="fi"><head><meta charset="utf-8"><title>Pohjolan Valtiaat</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=' . $u . '"><script>location.replace(' . wp_json_encode( suorni_valtiaat_url() ) . '+location.search+location.hash);</script></head><body><p><a href="' . $u . '">Avaa Pohjolan Valtiaat</a></p></body></html>';
+		$ok = false !== @file_put_contents( $d . '/index.html', $html );
 	}
 	update_option( 'suorni_valtiaat_dir', SUORNI_VER . '|' . suorni_valtiaat_url(), false );
 } );
