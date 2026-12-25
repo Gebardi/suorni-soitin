@@ -101,6 +101,16 @@ function suorni_station_hosts() {
 function suorni_flag() {
 	return '<svg class="flag" viewBox="0 0 18 11" aria-hidden="true" focusable="false"><rect width="18" height="11" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg>';
 }
+/* Pelilinkit alatunnisteessa (13.9): näytetään vasta kun /viikinkimurhat/ vastaa oikeasti (tarkistus välimuistissa, 30 min / 12 h). */
+function suorni_games_ok() {
+	$c = get_transient( 'suorni_games_ok' );
+	if ( false !== $c ) { return '1' === $c; }
+	$r = wp_remote_get( home_url( '/viikinkimurhat/' ), array( 'timeout' => 5, 'redirection' => 0 ) );
+	$code = is_wp_error( $r ) ? 0 : (int) wp_remote_retrieve_response_code( $r );
+	$ok = ( $code >= 200 && $code < 400 );
+	set_transient( 'suorni_games_ok', $ok ? '1' : '0', $ok ? 12 * HOUR_IN_SECONDS : 30 * MINUTE_IN_SECONDS );
+	return $ok;
+}
 function suorni_station_footer( $cfg ) {
 	$s  = suorni_social_cfg();
 	$h  = '<footer class="rft" id="sr-yhteys"><div class="rfa"><h3>' . esc_html( $cfg['name'] ) . '</h3><p>' . esc_html( $s['about'] ) . '</p></div>';
@@ -111,7 +121,10 @@ function suorni_station_footer( $cfg ) {
 	if ( $s['promo_on'] && '' !== $s['promo_url'] ) { $h .= '<li><a href="' . esc_url( $s['promo_url'], array( 'http', 'https', 'mailto' ) ) . '">' . suorni_ic( 'megaphone' ) . ' Mainosta radiossa</a></li>'; }
 	$pp = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
 	if ( '' !== $pp ) { $h .= '<li><a href="' . esc_url( $pp ) . '">' . suorni_ic( 'lock' ) . ' Tietosuoja</a></li>'; }
-	$h .= '</ul></div><div class="rfc">' . suorni_flag() . ' ' . esc_html( $cfg['name'] ) . ' – musiikkia Suomesta, Suomen yössä<br><small>© ' . esc_html( wp_date( 'Y' ) ) . ' ' . esc_html( $cfg['name'] ) . '</small></div></footer>';
+	$h .= '</ul></div><div class="rfc">' . suorni_flag() . ' ' . esc_html( $cfg['name'] ) . ' – musiikkia Suomesta, Suomen yössä<br><small>© ' . esc_html( wp_date( 'Y' ) ) . ' ' . esc_html( $cfg['name'] ) . '</small>'
+		. '<br><small>Suorni Radio ja Suorni Games, Reinikka Yhtiöt Ky'
+		. ( suorni_games_ok() ? ' · <a href="' . esc_url( home_url( '/viikinkimurhat/' ) ) . '">Viikinkimurhat</a> · <a href="' . esc_url( home_url( '/viikinkimurhat/?tietosuoja' ) ) . '">Pelin tietosuojaseloste</a>' : '' )
+		. '</small></div></footer>';
 	return $h;
 }
 
