@@ -48,7 +48,7 @@ add_action( 'wp_head', function () {
 	if ( ! empty( $_GET['biisi'] ) || ! empty( $_GET['kanava'] ) ) { return; }
 	$cfg  = suorni_radio_cfg();
 	$name = ! empty( $cfg['name'] ) ? $cfg['name'] : 'Suorni Radio';
-	$url  = home_url( '/' );
+	$url  = function_exists( 'suorni_radio_url' ) ? suorni_radio_url() : home_url( '/' );
 	$soc  = suorni_social_cfg();
 	$same = array();
 	foreach ( array( 'ig', 'tt' ) as $k ) { if ( '' !== $soc[ $k ] ) { $same[] = $soc[ $k ]; } }

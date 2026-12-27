@@ -32,6 +32,7 @@ require_once plugin_dir_path( __FILE__ ) . 'radio-peli-yhteinen.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-backup.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-icons.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-station.php';
+require_once plugin_dir_path( __FILE__ ) . 'radio-home.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-neon.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-req.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-watch.php';
@@ -2099,7 +2100,7 @@ add_action( 'init', function () {
 		'short_name'       => mb_substr( $cfg['name'], 0, 12 ),
 		'description'      => 'Suomalainen nettiradio',
 		'lang'             => 'fi',
-		'start_url'        => home_url( '/?suorni_app=1' ),
+		'start_url'        => add_query_arg( 'suorni_app', '1', function_exists( 'suorni_radio_url' ) ? suorni_radio_url() : home_url( '/' ) ),
 		'scope'            => home_url( '/' ),
 		'display'          => 'standalone',
 		'orientation'      => 'portrait',
@@ -2114,13 +2115,14 @@ add_action( 'init', function () {
 	exit;
 } );
 function suorni_radio_is_page() {
+	if ( function_exists( 'suorni_home_company_view' ) && suorni_home_company_view() ) { return false; }
 	if ( is_front_page() && suorni_radio_on() ) { return true; }
 	global $post;
 	return is_singular() && $post && has_shortcode( $post->post_content, 'suorni_radio' );
 }
 /* Etusivulta pois teeman mainospaikka-kortit ja sivun sisältöön upotettu asiakaskortti (9.68) */
 add_action( 'wp_head', function () {
-	if ( is_front_page() && suorni_radio_on() ) { echo '<style id="suorni-fp-clean">.mk-par,body.home .entry .sa{display:none !important}</style>' . "\n"; }
+	if ( is_front_page() && suorni_radio_on() && ! suorni_home_company_view() ) { echo '<style id="suorni-fp-clean">.mk-par,body.home .entry .sa{display:none !important}</style>' . "\n"; }
 }, 5 );
 add_action( 'wp_head', function () {
 	if ( ! suorni_radio_is_page() ) { return; }

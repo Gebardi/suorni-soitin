@@ -119,6 +119,7 @@ function suorni_station_footer( $cfg ) {
 	if ( '' !== $s['ig'] ) { $h .= '<li><a href="' . esc_url( $s['ig'] ) . '" target="_blank" rel="noopener">' . suorni_ic( 'instagram' ) . ' Instagram</a></li>'; }
 	if ( '' !== $s['tt'] ) { $h .= '<li><a href="' . esc_url( $s['tt'] ) . '" target="_blank" rel="noopener">' . suorni_ic( 'tiktok' ) . ' TikTok</a></li>'; }
 	if ( $s['promo_on'] && '' !== $s['promo_url'] ) { $h .= '<li><a href="' . esc_url( $s['promo_url'], array( 'http', 'https', 'mailto' ) ) . '">' . suorni_ic( 'megaphone' ) . ' Mainosta radiossa</a></li>'; }
+	if ( function_exists( 'suorni_home_games' ) && suorni_home_games() ) { $h .= '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . suorni_ic( 'megaphone' ) . ' Suorni Games – pelit</a></li>'; }
 	$pp = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
 	if ( '' !== $pp ) { $h .= '<li><a href="' . esc_url( $pp ) . '">' . suorni_ic( 'lock' ) . ' Tietosuoja</a></li>'; }
 	$h .= '</ul></div><div class="rfc">' . suorni_flag() . ' ' . esc_html( $cfg['name'] ) . ' – musiikkia Suomesta, Suomen yössä<br><small>© ' . esc_html( wp_date( 'Y' ) ) . ' ' . esc_html( $cfg['name'] ) . '</small>'

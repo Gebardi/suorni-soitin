@@ -54,7 +54,7 @@ function suorni_seo_info() {
 	$cfg = suorni_radio_cfg();
 	$soc = suorni_social_cfg();
 	$name = $cfg['name'];
-	$info = array( 'title' => function_exists( 'suorni_tv_title' ) && suorni_tv_on() ? suorni_tv_title() : $name, 'desc' => $soc['desc'], 'url' => home_url( '/' ), 'img' => '', 'custom' => false, 'type' => 'website' );
+	$info = array( 'title' => function_exists( 'suorni_tv_title' ) && suorni_tv_on() ? suorni_tv_title() : $name, 'desc' => $soc['desc'], 'url' => function_exists( 'suorni_radio_url' ) ? suorni_radio_url() : home_url( '/' ), 'img' => '', 'custom' => false, 'type' => 'website' );
 	$img  = '' !== $soc['og_img'] ? $soc['og_img'] : ( '' !== $cfg['cover'] ? $cfg['cover'] : plugins_url( 'pwa/share.png', __FILE__ ) );
 	$ch   = ( ! empty( $_GET['kanava'] ) ) ? suorni_ch_clean( wp_unslash( $_GET['kanava'] ) ) : '';
 	if ( '' !== $ch ) {
