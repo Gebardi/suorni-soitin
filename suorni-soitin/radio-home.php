@@ -111,7 +111,7 @@ add_shortcode( 'suorni_games_home', function () {
 .sgh .hero .b{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .sgh .sec{padding:54px 0}.sgh .sec h2{font-size:clamp(24px,4.5cqw,36px);text-align:center}
 .sgh .sub{text-align:center;color:var(--mute);max-width:620px;margin:0 auto 32px}
-.sgh .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.sgh .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
 .sgh .card{background:linear-gradient(var(--wood),#2a1e13);border:3px solid var(--wood2);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0008;display:flex;flex-direction:column}
 .sgh .card .im{aspect-ratio:16/10;overflow:hidden;background:#000}.sgh .card .im img{width:100%;height:100%;object-fit:cover}
 .sgh .card .tx{padding:20px 20px 24px;display:flex;flex-direction:column;flex:1}
@@ -131,6 +131,13 @@ add_shortcode( 'suorni_games_home', function () {
 .sgh .co .w{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
 .sgh .co img{width:80px;border-radius:50%}.sgh .co h3{font-size:18px;color:var(--ink);margin:0 0 .3em}.sgh .co p{margin:0}
 .sgh .co ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.sgh .copy{text-align:center;margin-top:22px;font-size:13px}
+@container (max-width:960px){.sgh .card h3{font-size:23px}.sgh .card .tx{padding:18px 16px 20px}}
+@container (min-width:721px) and (max-width:819px){
+.sgh .games{grid-template-columns:1fr 1fr}
+.sgh .card:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row}
+.sgh .card:last-child:nth-child(odd) .im{flex:0 0 46%;aspect-ratio:auto}
+.sgh .card:last-child:nth-child(odd) .im img{position:absolute;inset:0}
+.sgh .card .im{position:relative}}
 @container (max-width:720px){
 .sgh .hero{min-height:480px}.sgh .hero .w{grid-template-columns:1fr}.sgh .hero .lg{width:110px;height:auto}
 .sgh .games,.sgh .story .w,.sgh .radio,.sgh .co .w{grid-template-columns:1fr}
