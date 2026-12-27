@@ -2122,7 +2122,7 @@ function suorni_radio_is_page() {
 }
 /* Etusivulta pois teeman mainospaikka-kortit ja sivun sisältöön upotettu asiakaskortti (9.68) */
 add_action( 'wp_head', function () {
-	if ( is_front_page() && suorni_radio_on() && ! suorni_home_company_view() ) { echo '<style id="suorni-fp-clean">.mk-par,body.home .entry .sa{display:none !important}</style>' . "\n"; }
+	if ( is_front_page() && suorni_radio_on() ) { echo '<style id="suorni-fp-clean">.mk-par,body.home .entry .sa{display:none !important}</style>' . "\n"; }
 }, 5 );
 add_action( 'wp_head', function () {
 	if ( ! suorni_radio_is_page() ) { return; }
