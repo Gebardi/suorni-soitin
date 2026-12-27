@@ -170,7 +170,8 @@ add_shortcode( 'suorni_games_home', function () {
 <div class="tag">Toiminta · kimpoilupeli</div><h3>Kallo edellä</h3>
 <p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
 <ul><li>Kymmenen viikinkiä ja 45 legendaa</li><li>Kuusi maailmaa ja päävastukset</li><li>Yhdellä sormella, noin minuutti tai kaksi per kartta</li></ul>
-<div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile peliä</a><small>Suomeksi · uusi testiversio</small></div></div></article>
+<div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile demoa</a><small>Suomeksi · demo selaimessa</small></div>
+<div class="st"><span>Koko peli</span><i>Google Play · tulossa</i><i>App Store · tulossa</i></div></div></article>
 <?php } ?></div></div></section>
 <section class="sec story"><div class="w"><img src="<?php echo esc_url( $p . 'leiri.webp' ); ?>" alt="Viikinkileiri järven rannalla revontulten alla" loading="lazy" width="800" height="800">
 <div><h2>Tarinat tulevat Pohjolasta</h2>
