@@ -44,6 +44,11 @@ add_filter( 'the_content', function ( $c ) {
 	if ( ! suorni_home_company_view() || ! in_the_loop() || ! is_main_query() ) { return $c; }
 	return '[suorni_games_home]';
 }, 1 );
+/* 13.11: teema voi tulostaa radion yrityssivun sisällön ulkopuolelle; yrityssivulla radiota ei näytetä lainkaan */
+add_filter( 'pre_do_shortcode_tag', function ( $ret, $tag ) {
+	if ( 'suorni_radio' === $tag && function_exists( 'suorni_home_company_view' ) && suorni_home_company_view() ) { return ''; }
+	return $ret;
+}, 10, 2 );
 add_filter( 'get_canonical_url', function ( $u ) {
 	return ( suorni_home_games() && is_front_page() && suorni_home_radio_view() ) ? suorni_radio_url() : $u;
 } );
