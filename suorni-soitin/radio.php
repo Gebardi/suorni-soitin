@@ -24,6 +24,7 @@ require_once plugin_dir_path( __FILE__ ) . 'radio-disk.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-hosts.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-peli.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-valtiaat.php';
+require_once plugin_dir_path( __FILE__ ) . 'radio-kallo.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-jukebox.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-book.php';
 require_once plugin_dir_path( __FILE__ ) . 'radio-ristikko.php';

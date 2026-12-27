@@ -88,6 +88,7 @@ add_shortcode( 'suorni_games_home', function () {
 	$vl = esc_url( suorni_home_url_valtiaat() );
 	$vm = esc_url( suorni_home_url_vm() );
 	$vp = esc_url( suorni_home_url_vm( true ) );
+	$ke = ( function_exists( 'suorni_kallo_ready' ) && suorni_kallo_ready() ) ? esc_url( suorni_kallo_link() ) : '';
 	ob_start();
 	?>
 <style>
@@ -110,7 +111,7 @@ add_shortcode( 'suorni_games_home', function () {
 .sgh .hero .b{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .sgh .sec{padding:54px 0}.sgh .sec h2{font-size:clamp(24px,4.5cqw,36px);text-align:center}
 .sgh .sub{text-align:center;color:var(--mute);max-width:620px;margin:0 auto 32px}
-.sgh .games{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sgh .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
 .sgh .card{background:linear-gradient(var(--wood),#2a1e13);border:3px solid var(--wood2);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0008;display:flex;flex-direction:column}
 .sgh .card .im{aspect-ratio:16/10;overflow:hidden;background:#000}.sgh .card .im img{width:100%;height:100%;object-fit:cover}
 .sgh .card .tx{padding:20px 20px 24px;display:flex;flex-direction:column;flex:1}
@@ -144,7 +145,7 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Suorni Games tekee viikinkiaiheisia pelejä puhelimelle, tabletille ja tietokoneelle. Kokeile demoa heti selaimessa, koko peli tulee Google Playhin ja App Storeen.</p>
 <div class="b"><a class="btn" href="#sg-pelit">Kokeile demoa</a><a class="btn o" href="<?php echo $rd; ?>">Kuuntele radiota</a></div></div></div></section>
 <section class="sec" id="sg-pelit"><div class="w">
-<h2>Pelit</h2><p class="sub">Kaksi peliä, yksi maailma: pimeät metsät, järvet ja revontulet. Demon voi kokeilla suoraan selaimessa, koko peli tulee sovelluskauppoihin.</p>
+<h2>Pelit</h2><p class="sub"><?php echo $ke ? 'Kolme' : 'Kaksi'; ?> peliä, yksi maailma: pimeät metsät, järvet ja revontulet. Demon voi kokeilla suoraan selaimessa, koko peli tulee sovelluskauppoihin.</p>
 <div class="games">
 <article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kyla.webp' ); ?>" alt="Viikinkikylä järven rannalla" loading="lazy" width="800" height="800"></div><div class="tx">
 <div class="tag">Strategia · yksinpeli</div><h3>Pohjolan Valtiaat</h3>
@@ -158,7 +159,12 @@ add_shortcode( 'suorni_games_home', function () {
 <ul><li>Yli 100 tapausta, jotka vaikeutuvat vähitellen</li><li>Uusi päivän murha joka päivä ja tulostaulu</li><li>Kuiva, musta huumori, ei verta. Noin 5 minuuttia per tapaus</li></ul>
 <div class="go"><a class="btn" href="<?php echo $vm; ?>">Kokeile demoa</a><small>Suomeksi · <a href="<?php echo $vp; ?>">tietosuojaseloste</a></small></div>
 <div class="st"><span>Koko peli</span><i>Google Play · tulossa</i><i>App Store · tulossa</i></div></div></article>
-</div></div></section>
+<?php if ( $ke ) { ?><article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kallo.webp' ); ?>" alt="Viikinki lentää pää edellä peikon nenää päin" loading="lazy" width="800" height="500"></div><div class="tx">
+<div class="tag">Toiminta · kimpoilupeli</div><h3>Kallo edellä</h3>
+<p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
+<ul><li>Kymmenen viikinkiä ja 45 legendaa</li><li>Kuusi maailmaa ja päävastukset</li><li>Yhdellä sormella, noin minuutti tai kaksi per kartta</li></ul>
+<div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile peliä</a><small>Suomeksi · uusi testiversio</small></div></div></article>
+<?php } ?></div></div></section>
 <section class="sec story"><div class="w"><img src="<?php echo esc_url( $p . 'leiri.webp' ); ?>" alt="Viikinkileiri järven rannalla revontulten alla" loading="lazy" width="800" height="800">
 <div><h2>Tarinat tulevat Pohjolasta</h2>
 <p>Pelimme sijoittuvat metsien ja järvien Pohjolaan. Pelit, tarinat ja vihjeet suunnitellaan itse suomeksi. Tyyli on synkkä mutta leppoisa, jännittävä mutta hauska.</p>
@@ -168,9 +174,9 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Teostovapaa nettiradio, jossa soi oma musiikki ympäri vuorokauden. Juontajina Aino, Sanni, Eino ja Unto. Voit toivoa kappaleita, peukuttaa suosikkeja ja jutella chatissa.</p></div>
 <a class="btn" href="<?php echo $rd; ?>">Kuuntele radiota</a></div></div></section>
 <footer class="co" id="sg-yritys"><div class="w"><img src="<?php echo esc_url( $p . 'logo.webp' ); ?>" alt="" width="80" height="80" loading="lazy">
-<div><h3>Suorni Games ja Suorni Radio</h3><p>Reinikka Yhtiöt Ky. Pohjolan Valtiaat, Viikinkimurhat ja Radio Suorni ovat saman yrityksen tuotteita.</p>
+<div><h3>Suorni Games ja Suorni Radio</h3><p>Reinikka Yhtiöt Ky. Pohjolan Valtiaat, Viikinkimurhat<?php echo $ke ? ', Kallo edellä' : ''; ?> ja Radio Suorni ovat saman yrityksen tuotteita.</p>
 <?php if ( '' !== (string) $s['contact'] ) { ?><p>Yhteys: <a href="mailto:<?php echo esc_attr( $s['contact'] ); ?>"><?php echo esc_html( $s['contact'] ); ?></a></p><?php } ?></div>
-<ul><li><a href="<?php echo $vm; ?>">Viikinkimurhat</a></li><li><a href="<?php echo $vl; ?>">Pohjolan Valtiaat</a></li><li><a href="<?php echo $rd; ?>">Radio Suorni</a></li><li><a href="<?php echo $vp; ?>">Pelin tietosuojaseloste</a></li></ul></div>
+<ul><li><a href="<?php echo $vm; ?>">Viikinkimurhat</a></li><li><a href="<?php echo $vl; ?>">Pohjolan Valtiaat</a></li><?php if ( $ke ) { ?><li><a href="<?php echo $ke; ?>">Kallo edellä</a></li><?php } ?><li><a href="<?php echo $rd; ?>">Radio Suorni</a></li><li><a href="<?php echo $vp; ?>">Pelin tietosuojaseloste</a></li></ul></div>
 <p class="copy">© <?php echo esc_html( wp_date( 'Y' ) ); ?> Reinikka Yhtiöt Ky</p></footer>
 </div>
 	<?php
