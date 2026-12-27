@@ -28,6 +28,26 @@ function suorni_kallo_pretty_make() {
 	update_option( 'suorni_kallo_ok', ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) ? '1' : '0', false );
 }
 
+/* Kauppojen ja AdMobin vaatimat sivut oikeina tiedostoina, koska palvelin ei ohjaa .txt-osoitteita WordPressille: /app-ads.txt ja /kallo-edella/tietosuoja/.
+   Tehdään kerran jokaisen lisäosan version jälkeen. Olemassa olevasta app-ads.txt:stä ei poisteta mitään, puuttuva rivi vain lisätään. */
+define( 'SUORNI_KALLO_ADS', 'google.com, pub-4634959300222475, DIRECT, f08c47fec0942fa0' );
+function suorni_kallo_sivut() {
+	$root = trailingslashit( ABSPATH );
+	$f    = $root . 'app-ads.txt';
+	$old  = file_exists( $f ) ? @file_get_contents( $f ) : '';
+	$ok   = false !== $old;
+	if ( $ok && false === strpos( $old, 'pub-4634959300222475' ) ) {
+		$ok = false !== @file_put_contents( $f, ( '' === trim( $old ) ? '' : rtrim( $old ) . "\n" ) . SUORNI_KALLO_ADS . "\n" );
+	}
+	$d = $root . 'kallo-edella/tietosuoja';
+	return ( is_dir( $d ) || @wp_mkdir_p( $d ) ) && @copy( plugin_dir_path( __FILE__ ) . 'kallo-tietosuoja.html', $d . '/index.html' ) && $ok;
+}
+add_action( 'init', function () {
+	if ( SUORNI_VER === (string) get_option( 'suorni_kallo_sivut', '' ) || get_transient( 'suorni_kallo_sivut_odota' ) ) { return; }
+	set_transient( 'suorni_kallo_sivut_odota', 1, 600 );
+	if ( suorni_kallo_sivut() ) { update_option( 'suorni_kallo_sivut', SUORNI_VER ); }
+} );
+
 function suorni_kallo_sync( $budget = 40 ) {
 	if ( get_transient( 'suorni_kallo_lock' ) ) { return 'kesken'; }
 	set_transient( 'suorni_kallo_lock', 1, 120 );
