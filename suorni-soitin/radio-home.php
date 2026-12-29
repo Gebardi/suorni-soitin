@@ -120,6 +120,7 @@ add_shortcode( 'suorni_games_home', function () {
 .sgh .card p{margin:0}.sgh .card ul{padding-left:20px;margin:12px 0 20px;color:#e6dcc6}
 .sgh .go{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.sgh .go small{color:var(--mute)}
 .sgh .st{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #5a412855;font-size:13px;color:var(--mute)}
+.sgh .st a.lat{border:1px solid var(--sun,#ffc861);border-radius:6px;padding:12px 14px;color:#ffd98a;font-weight:700;font-size:15px;text-decoration:none}
 .sgh .st i{font-style:normal;border:1px dashed #8a7048;border-radius:6px;padding:6px 10px;color:#d9c9a6}
 .sgh .story{background:var(--bg2);border-block:1px solid #2a3a31}
 .sgh .story .w{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
@@ -171,7 +172,7 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
 <ul><li>Kymmenen viikinkiä ja 45 legendaa</li><li>Kuusi maailmaa ja päävastukset</li><li>Yhdellä sormella, noin minuutti tai kaksi per kartta</li></ul>
 <div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile demoa</a><small>Suomeksi · demo selaimessa</small></div>
-<div class="st"><span>Koko peli</span><i>Google Play · tulossa</i><i>App Store · tulossa</i></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491" target="_blank" rel="noopener">Lataa App Storesta</a><i>Google Play · tulossa</i></div></div></article>
 <?php } ?></div></div></section>
 <section class="sec story"><div class="w"><img src="<?php echo esc_url( $p . 'leiri.webp' ); ?>" alt="Viikinkileiri järven rannalla revontulten alla" loading="lazy" width="800" height="800">
 <div><h2>Tarinat tulevat Pohjolasta</h2>
