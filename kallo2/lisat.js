@@ -664,14 +664,51 @@ function telakka(i=alus(),paluu=null){
  })
 }
 
-const SAARET=[[24,86],[72,77],[24,69],[72,62],[26,54],[78,47],[25,40],[74,33],[27,27],[70,19],[80,7]];
+// Alueen painike on maalla, ankkuripaikka vesiväylällä (400 × 600).
+const SAARET=[[116,510],[290,457],[98,412],[298,374],[134,320],[313,281],[98,245],[106,94],[159,166],[297,121],[316,45]];
+const VAYLA=[
+ 'M185 553',
+ 'C220 565 331 555 326 526 Q324 511 294 509',
+ 'C247 505 189 459 121 466',
+ 'C77 472 41 460 114 449 S229 437 216 409',
+ 'C208 394 142 395 153 371 C162 353 221 362 257 332',
+ 'C299 314 374 331 388 302 Q404 268 348 246',
+ 'C277 218 247 262 139 214',
+ 'C96 201 37 215 16 195 C-1 167 30 149 79 141',
+ 'Q155 126 222 147',
+ 'Q255 162 310 150 C397 134 408 85 322 91',
+ 'C292 87 234 104 202 83 Q184 72 201 61'
+];
+function laivanLiike(e){
+ const rata=e.querySelector('.merireitti path'),laiva=e.querySelector('.merialus');
+ const paikat=VAYLA.map((_,i)=>{
+  const osa=rata.cloneNode();
+  osa.setAttribute('d',VAYLA.slice(0,i+1).join(' '));
+  return osa.getTotalLength()
+ });
+ let nyt,ruutu;
+ return i=>{
+  cancelAnimationFrame(ruutu);
+  const alku=nyt??paikat[i],matka=paikat[i]-alku,kesto=Math.min(2100,350+Math.abs(matka)*1.6);
+  const lahto=performance.now();
+  function siirry(t){
+   if(!e.isConnected)return;
+   const u=Math.min(1,Math.max(0,(t-lahto)/kesto));
+   nyt=alku+matka*u*u*(3-2*u);
+   const p=rata.getPointAtLength(nyt);
+   laiva.style.left=p.x/4+'%';laiva.style.top=p.y/6+'%';
+   if(u<1)ruutu=requestAnimationFrame(siirry)
+  }
+  siirry(!matka||matchMedia('(prefers-reduced-motion: reduce)').matches?lahto+kesto+1:lahto)
+ }
+}
 function merikartta(j=Math.min(RET.length-1,Math.floor(S.ret/4))){
  const koe=harjoitusRannikko&&location.hash==='#laivasto',viimeinen=RET.length*4-1,rajaN=koe?viimeinen:Math.min(S.voitot,DEMO?DEMO-1:viimeinen);
  const vene=koe?koeAlus:alus();
- const sijainti=n=>'left:'+SAARET[n][0]+'%;top:'+SAARET[n][1]+'%';
- ikkuna('<section class="atlas"><div class="karttakuva"><svg class="merireitti" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+SAARET.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ffe0a2" stroke-width=".58" stroke-dasharray="1 1"/></svg>'+
+ const sijainti=n=>'left:'+SAARET[n][0]/4+'%;top:'+SAARET[n][1]/6+'%';
+ ikkuna('<section class="atlas"><div class="karttakuva"><svg class="merireitti" viewBox="0 0 400 600"><path d="'+VAYLA.join(' ')+'" fill="none" stroke="#ffe0a2" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/></svg>'+
  SAARET.map((_,n)=>'<button data-alue="'+n+'" style="'+sijainti(n)+'" aria-label="'+RET[n].n+'" '+(n*4>rajaN?'disabled':'')+' aria-pressed="'+(j===n)+'">'+(n+1)+'</button>').join('')+
- '<div class="merialus" style="'+sijainti(j)+'">'+alusKuva(vene)+'</div></div>'+
+ '<div class="merialus">'+alusKuva(vene)+'</div></div>'+
  '<h2></h2><p></p><div class="numerot"></div><div class="laivavalikko"><button data-satama>'+(koe?'Telakka':'Laivatelakka')+'</button><button data-pois>Kotisatamaan</button></div></section>',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.hasAttribute('data-alue')){j=+b.dataset.alue;valitse();return}
@@ -684,9 +721,9 @@ function merikartta(j=Math.min(RET.length-1,Math.floor(S.ret/4))){
   AANI.heraa();sulje();
   if(koe){koeAlue=j;harjoitusKartalle(i)}else{S.ret=i;tallenna();lahde(i)}
  });
+ const e=$('.atlas'),purjehdi=laivanLiike(e);
  function valitse(){
-  const e=$('.atlas');
-  e.querySelector('.merialus').style.cssText=sijainti(j);
+  purjehdi(j);
   for(const b of e.querySelectorAll('[data-alue]'))b.setAttribute('aria-pressed',+b.dataset.alue===j);
   e.querySelector('h2').textContent=RET[j].n;
   e.querySelector('p').textContent=(koe?'Harjoittelu · ':'')+LAIVAT[vene]+' · Valitse kartta';

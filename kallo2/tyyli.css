@@ -185,11 +185,11 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .alukset button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcf65,0 0 8px #fcba5366}
 .alukset small{font-size:14px}
 .karttakuva{position:relative;margin:auto;width:min(100%,calc((100dvh - 245px)*.667));min-width:min(100%,244px);aspect-ratio:2/3;background:#164442 url(saaristo.png) center/cover;border-radius:9px;box-shadow:0 0 0 2px #966f42}
-.merireitti{position:absolute;inset:0;width:100%;height:100%}
+.merireitti{pointer-events:none;filter:drop-shadow(0 1px 1px #082929);position:absolute;inset:0;width:100%;height:100%}
 .karttakuva button,.karttakuva button:active:not(:disabled){position:absolute;transform:translate(-50%,-50%);width:39px;height:39px;min-height:0;padding:0;border:2px solid #e8ba72;border-radius:50%;background:#102932ef;color:#ffefc0;font-size:17px;box-shadow:0 2px 6px #000b}
 .karttakuva button:disabled{opacity:.82;background:#302f2c;color:#b9b8ad;border-color:#938777}
 .karttakuva button[aria-pressed=true]{background:#923a1c;border-color:#fff8ce}
-.merialus{position:absolute;width:24%;aspect-ratio:2;transform:translate(-50%,35%);transition:left .55s ease,top .55s ease;pointer-events:none;filter:drop-shadow(0 3px 2px #10242c)}
+.merialus{position:absolute;width:17%;aspect-ratio:2;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 3px 2px #10242c)}
 .numerot{margin:5px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .numerot small{display:block;font-size:12px;line-height:1.04;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.merialus{transition:none}}
