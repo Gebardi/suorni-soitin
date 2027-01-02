@@ -57,6 +57,7 @@ function anna(i){
  G.edut[i]=true;G.kirves=0;AANI.soi('aarre');sano(lahjat[i]+'!');
 }
 function salama(v){
+ AANI.soi('salama');
  G.sal.push({x:G.x,y:G.y,a:[G.x,G.y],b:[v.x,v.y],t:.2});osu(v,hpK()*1.7,'#ffd966');
 }
 function lahjatAskel(dt){
@@ -345,7 +346,7 @@ function nostaAalto(vaihe=1){
  const nro=G.aaltoN=(G.aaltoN||0)+1;
  const x=[106,288,194,300,120][(nro-1)%5];
  G.aalto={x,y:YL,odota:1.35,r:78-vaihe*7,v:H*(.27+.035*vaihe),d:8+vaihe*2};
- AANI.soi('loiske');
+ AANI.soi('tyrsky');
 }
 function salmi(dt){
  if(G.voitto){G.aalto=null;return}
@@ -475,6 +476,7 @@ function kaamos(t){
 }
 
 function avaaRailo(aika){
+ AANI.soi('railo');
  G.railo={x:raja(G.x,50,W-50),aika,kesto:aika};
 }
 function jaakentta(dt){

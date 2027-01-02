@@ -410,7 +410,17 @@ let viime=0;function ruutu(t){const dt=viime?Math.min(.05,(t-viime)/1000):0;viim
    /* opastuksessa peli odottaa, kunnes laivaa on liikutettu */if(!(G.op===1&&!G.liik&&G.t>.6)){askel(dt/2);if(G&&!tauolla)askel(dt/2)}}if(G)piirra()}requestAnimationFrame(ruutu)}
 /* ---------- Alku ---------- */
 function alku(){
- koko();if(harjoitusRannikko){hylkyValikko();return}lataa();
+ koko();
+ if(location.hash==='#aanet'&&!window.SILTA&&!window.KALLO_NETTI){
+  const e=$('#intro');e.className='on alku';
+  e.innerHTML='<section id="hylky" class="myrsky"><h2>Kuuntele tehosteet</h2>'+
+   Object.entries({railo:'Jään murtuminen',tyrsky:'Myrskyaalto',salama:'Selman salama'}).map(([k,n])=>
+    '<label>'+n+'<audio style="display:block;width:100%" preload="auto" controls src="'+k+'.mp3"></audio></label>').join('')+
+   '<a href="'+location.pathname+location.search+'">Takaisin peliin</a></section>';
+  for(const a of e.querySelectorAll('audio'))a.onplay=()=>{for(const b of e.querySelectorAll('audio'))if(a!==b)b.pause()};
+  return
+ }
+ if(harjoitusRannikko){hylkyValikko();return}lataa();
  if(['#kultasade','#koetus'].includes(location.hash)){
   const alku=$('#intro');alku.className='on alku';alku.innerHTML='<button class="go iso">Kokeile kultasadetta</button>';
   if(location.hash==='#koetus')alku.firstChild.textContent='Odinin koetus · kerää 15 kultaa';alku.onclick=()=>{AANI.heraa();alku.className='';alku.innerHTML='';alku.onclick=null;harjoittele(location.hash==='#koetus')};return;
