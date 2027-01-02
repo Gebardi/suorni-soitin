@@ -90,6 +90,10 @@ function hyokkaa(v){
  const ammu=(vx,vy,k=1,x=v.x,y=v.y+40)=>G.nuo.push({x,y,vx,vy,k,d:8+vaihe});
  const tahti=(G.x-v.x)*.42;
  switch(v.k){
+ case 'meri':
+  if(v.vuoro%2===1){nostaAalto(vaihe);v.am=2.7}
+  else for(let j=0;j<=vaihe;j++)ammu(tahti+(j-vaihe/2)*66,165+vaihe*9,2);
+  break;
  case 'jaarli':jaarlinIsku(v,vaihe,ammu);break;
  case 'jatti':for(let i=-1;i<=1;i++)ammu(i*62,145+vaihe*8);break;
  case 'fenrir':uusiV('susi',raja(G.x,32,W-32),v.y+30,{va:2.5});if(vaihe>1)ammu(tahti,190,0);break;
@@ -104,6 +108,7 @@ function hyokkaa(v){
 
 // Vaihtelu alkaa vasta toisen maailman toisella kartalla.
 function olosuhde(i){
+ if(KAR(i).L.p==='meri')return i%4===1?'':'Sivutuuli';
  if(KAR(i).L.p==='jaarli'||i<4||i%4!==1)return '';
  return ['Sivutuuli','Peilimeri','Pyörre','Rautakallo','Kaamos'][(Math.floor(i/4)-1)%5];
 }
@@ -160,7 +165,7 @@ function opeta(i){
 function maisema(){
  const paikat=['koulu','talo','kasarmi','tori','paja','muuri'];
  const aste=Math.min(3,Math.floor(paikat.reduce((a,k)=>a+tal(k),0)/12));
- return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
+ return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
  }).join('')+'<img class="vene" src="laiva2.webp" alt="Oma laiva laiturissa"></div>';
@@ -227,7 +232,7 @@ function taloKuva(k,l){
 }
 
 function hylkyrivi(y){
- const r=G.riv-1,kuvio=HYLKY[G.K.o][2][r%6];
+ const r=G.riv-1,kuvio=rannat[G.L.p][G.K.o][2][r%6];
  for(let i=0;i<7;i++){
   const k=HY_LAJI[kuvio[i]];
   if(!k)continue;
@@ -250,17 +255,18 @@ function jaarlinIsku(v,vaihe,ammu){
  for(let i=0;i<=vaihe;i++)ammu(suunta*(i*56-32*vaihe),150+vaihe*12,1);
  if(vaihe>=2)ammu(raja((G.x-v.x)*.6,-95,95),195,0);
 }
-function hylkyValikko(){
- const e=$('#intro');e.className='on alku';
- e.innerHTML='<section id="hylky"><h2>Hylkyrannikko</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>'+
- HYLKY.map(([nimi,ohje],o)=>'<button data-kartta="'+o+'">'+(25+o)+' · '+nimi+'<small>'+ohje+'</small></button>').join('')+
- '<a href="'+location.pathname+'">Takaisin omaan kylään</a></section>';
- e.onclick=ev=>{
+function hylkyValikko(meri=location.hash==='#myrskysalmi'){
+ const e=$('#intro'),alku=meri?28:24;e.className='on alku';
+ e.innerHTML='<section id="hylky" class="'+(meri?'myrsky':'')+'"><h2>'+KAR(alku).L.n+'</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>'+
+ (meri?MYRSKY:HYLKY).map(([nimi,ohje],o)=>'<button data-kartta="'+o+'">'+(alku+1+o)+' · '+nimi+'<small>'+ohje+'</small></button>').join('')+
+ '<button data-vaihda>'+(meri?'‹ Hylkyrannikko 25–28':'Myrskysalmi 29–32 ›')+'</button><a href="'+location.pathname+'">Takaisin omaan kylään</a></section>';
+ e.scrollTop=0;e.onclick=ev=>{
+  if(ev.target.closest('[data-vaihda]')){history.replaceState(null,'',meri?'#hylkyrannikko':'#myrskysalmi');hylkyValikko(!meri);return}
   const nappi=ev.target.closest('[data-kartta]');if(!nappi)return;
   AANI.heraa();e.className='';e.innerHTML='';e.onclick=null;
-  S={...UUSI(),opit:1,omat:[...VJ],aloittaja:'pekka',ret:24,voitot:27,
-    hah:Object.fromEntries(VJ.map(k=>[k,28])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,9]))};
-  lahde(24+Number(nappi.dataset.kartta));
+  S={...UUSI(),opit:1,omat:[...VJ],aloittaja:'pekka',ret:alku,voitot:alku+3,
+    hah:Object.fromEntries(VJ.map(k=>[k,meri?32:28])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,9]))};
+  lahde(alku+Number(nappi.dataset.kartta));
  };
 }
 
@@ -301,4 +307,52 @@ function vastusopas(){
   if(e.target.closest('[data-valitse]')){sulje();viikingit()}
   else if(e.target.closest('[data-pois]'))sulje()
  });
+}
+
+// Turvaväylä osoitetaan ennen aallon saapumista. Osuma lasketaan laivan keskeltä.
+function nostaAalto(vaihe=1){
+ if(G.aalto||G.voitto)return;
+ const nro=G.aaltoN=(G.aaltoN||0)+1;
+ const x=[106,288,194,300,120][(nro-1)%5];
+ G.aalto={x,y:YL,odota:1.35,r:78-vaihe*7,v:H*(.27+.035*vaihe),d:8+vaihe*2};
+ AANI.soi('loiske');
+}
+function salmi(dt){
+ if(G.voitto){G.aalto=null;return}
+ if(G.K.o>0&&!G.pomo&&!G.ranta&&G.t>=(G.seurAalto??7)){
+  nostaAalto(G.K.o===1?1:2);G.seurAalto=G.t+[0,14,11,13][G.K.o];
+ }
+ const a=G.aalto;if(!a)return;
+ if((a.odota-=dt)>0)return;
+ a.y+=a.v*dt;
+ if(!a.ohi&&a.y>=G.y){
+  a.ohi=true;
+  if(Math.abs(G.x-a.x)>a.r){roiske(G.x,G.y);vahinko(a.d)}
+  else AANI.soi('riimu');
+ }
+ if(a.y>H+30)G.aalto=null;
+}
+function piirraAalto(t){
+ const a=G.aalto;if(!a||G.voitto)return;
+ const l=a.x-a.r,r=a.x+a.r;
+ c.save();
+ if(!a.ohi){
+  c.fillStyle='#78efc51c';c.fillRect(l,a.y,r-l,H-a.y);
+  c.strokeStyle='#aff9cfaa';c.lineWidth=1.5;c.setLineDash([6,7]);
+  for(const x of [l,r]){c.beginPath();c.moveTo(x,a.y);c.lineTo(x,H);c.stroke()}
+  c.setLineDash([]);c.fillStyle='#072539ec';c.fillRect(a.x-49,H-62,98,25);
+  c.fillStyle='#adffcf';c.font='800 16px "Alegreya Sans",sans-serif';c.textAlign='center';c.fillText('›  Väylä  ‹',a.x,H-44);
+ }
+ c.globalAlpha=a.ohi?.42:1;
+ for(const [x0,x1]of [[0,l],[r,W]]){
+  const y=a.y+14;
+  for(let j=0;j<3;j++){
+   c.beginPath();for(let x=x0;x<=x1;x+=2)c.lineTo(x,y-7*j+4*Math.sin(x*.087+t*4+j)+2*Math.cos(x*.29-t*3));
+   c.strokeStyle=['#cff9ff','#48bce2','#116599'][j];c.lineWidth=8-j;c.stroke();
+  }
+  c.fillStyle='#f6ffff';for(let i=0;i<32;i++){
+   const x=x0+(x1-x0)*((i*.618+t*.06)%1);c.fillRect(x,y+5*Math.sin(i+t*4),2,2);
+  }
+ }
+ c.restore()
 }
