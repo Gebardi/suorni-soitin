@@ -34,7 +34,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .paat{display:flex;justify-content:center;margin:2px 0}.pk{width:58px;height:58px;border-radius:50%;background-image:url(paat.webp);background-size:1000% 100%;border:3px solid var(--c,#a56c36);box-shadow:0 4px 8px #000a;flex:none;position:relative}.pk.lukko{filter:brightness(0) opacity(.45)}.paat .pk{margin:0 -5px;animation:keinu 1.3s infinite alternate ease-in-out}.paat .pk:nth-child(2n){animation-delay:-.6s}@keyframes keinu{to{transform:translateY(-9px) rotate(7deg)}}
 .pari{position:relative;width:64px;height:64px;flex:none}.pari .pk{position:absolute;inset:0;width:64px;height:64px}.pari .pk+.pk{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
 .reitti{display:flex;align-items:center;gap:8px;text-align:center;margin-top:auto}.reitti>div{flex:1;text-shadow:0 1px 5px #000}.reitti b{font:600 25px/1 "Grenze Gotisch",serif;display:block}.iso{min-height:56px;font-size:25px;width:100%}
-.kyla{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kyla button{border:2px solid #6b421f;border-image:none;border-radius:12px;background:#24180fdd;padding:3px 3px 6px;font-size:15px;min-height:0;display:flex;flex-direction:column;align-items:center;position:relative}.kyla button>img{height:clamp(34px,6.6vh,70px);object-fit:contain;max-width:100%}.kyla .kolikko{font-size:15px}.kyla .kolikko img{width:17px;height:17px}.kyla button.saa{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}.kyla i{position:absolute;right:5px;top:4px;font:800 14px/20px "Alegreya Sans",sans-serif;background:#120b07;border-radius:9px;padding:0 7px}.kyla small{font-size:14px;font-weight:500;color:var(--dim)}
+.kyla{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kyla button{border:2px solid #6b421f;border-image:none;border-radius:12px;background:#24180fdd;padding:3px 3px 6px;font-size:15px;min-height:0;display:flex;flex-direction:column;align-items:center;position:relative}.kyla button>img{height:clamp(34px,6.6vh,70px);object-fit:contain;max-width:100%}.kyla .kolikko{font-size:15px}.kyla .kolikko img{width:17px;height:17px}.kyla button.saa{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}.kyla button i{position:absolute;right:5px;top:4px;font:800 14px/20px "Alegreya Sans",sans-serif;background:#120b07;border-radius:9px;padding:0 7px}.kyla small{font-size:14px;font-weight:500;color:var(--dim)}
 .kaksi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* Yläpalkki: veistetty hirsi reunasta reunaan, lipukkeet roikkuvat alareunasta */
 .me{display:block;flex:none;width:var(--k,44px);height:var(--k,44px);background:url(merkit.webp) calc(var(--n)*12.5%) 0/900% 100%}
@@ -226,3 +226,29 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .saaliskuva{align-self:center;width:108px;height:108px;background:url(iskut.png) right bottom/200% 200%}
 .saaliskuva.pamaus{background-position:left bottom}
 @media(max-height:680px){.taulu:has(.paluu){gap:6px}.paluu{height:76px}}
+.asukas{position:absolute;background:url(satamavaki.png) no-repeat;background-size:200% 200%;width:7%;aspect-ratio:1;filter:drop-shadow(0 2px 1px #20100099);animation:kulku 17s linear infinite,askel .38s ease-in-out infinite alternate}
+.kantaja{left:25%;bottom:46%;--matka:125%;animation-delay:-4s,0s}
+.halkoja{left:52%;bottom:63%;--matka:205%;background-position:100% 0;animation-delay:-13s,-.2s}
+.kalastaja,.purje{width:17%;top:74%;left:1%;background-position:0 100%;--matka:42%;animation:kulku 24s ease-in-out infinite,keinu 2s ease-in-out infinite alternate}
+.purje{width:15%;top:69%;left:76%;background-position:100% 100%;--matka:54%;animation-delay:-14s,-1s}
+@keyframes kulku{0%,6%{transform:translateX(0)}44%,49%{transform:translateX(var(--matka))}50%,55%{transform:translateX(var(--matka)) scaleX(-1)}94%,99%{transform:scaleX(-1)}}
+@keyframes askel{to{translate:0 -1.5px;rotate:2deg}}
+.kyla:after{content:"";position:absolute;inset:0;pointer-events:none;transition:background 2s}
+.kyla[data-valo=aamu]:after{background:linear-gradient(125deg,#ffd19847,transparent 58%,#41698429)}
+.kyla[data-valo=ilta]:after{background:linear-gradient(145deg,#fd932933,#741e411a 40%,#1e193970)}
+.kyla[data-valo=yo]:after{background:radial-gradient(circle at 87% 57%,transparent,#07164175 44%,#030f2d9c)}
+.kyla[data-valo=yo] .halkoja,.kyla[data-valo=yo] .purje{display:none}
+.kyla[data-valo=yo] .lyhtyvalo{width:26%;height:28%}
+.kyla button span{position:relative;z-index:2}
+.taulu:has(.trofeet){max-height:92dvh}
+.trofeet{list-style:none;padding:0 3px 8px;margin:0;overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;touch-action:pan-y}
+.trofeet li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 1px;background:#1f110bd9;border:1px solid #735438;border-radius:7px;line-height:1.08;font-size:clamp(12px,3.55vw,16px)}
+.trofeet i{width:72%;aspect-ratio:1;background:url(ammukset.png) 0 0/400% 400%;filter:brightness(.18) grayscale(1) drop-shadow(0 0 1px #ceb08a)}
+.trofeet span{margin:4px 0;color:#e5ccac}
+.trofeet small{margin-top:auto;color:#cfbaa5}
+.trofeet .ansaittu{background:radial-gradient(ellipse at 50% 30%,#794622,#201009 73%);border-color:#ce9647}
+.trofeet .ansaittu i{filter:drop-shadow(0 2px 3px #100600)}
+.trofeet .ansaittu small{color:#ffcb5c}
+@media(prefers-reduced-motion:reduce){.kyla .asukas,.kyla .vene{animation:none}}
+#lataus{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#041722b8,#06151deb),url(vesi0.webp) center/cover;color:#ffdfa8;text-align:center;padding:20px}
+#lataus button{min-width:190px}

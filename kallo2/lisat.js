@@ -240,14 +240,15 @@ function opeta(i){
 function maisema(){
  const paikat=['koulu','talo','kasarmi','tori','paja','muuri'];
  const aste=Math.min(3,Math.floor(paikat.reduce((a,k)=>a+tal(k),0)/12));
- return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+(S.jaaviiri?'<div class="viiri routa" aria-label="Routakruunu">❄</div>':'')+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
+ return '<div class="kyla vaihe'+aste+'" data-valo="'+satamanValo()+'"><div class="maisemataso">'+(S.jaaviiri?'<div class="viiri routa" aria-label="Routakruunu">❄</div>':'')+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
  }).join('')+satamaElo()+'<div class="vene" aria-label="Oma laiva laiturissa">'+alusKuva(alus(),alusTaso(alus()))+'</div></div>';
 }
 function talo(k){
  const l=tal(k),n=TAL[k],h=THIN(k,l),m=l>=TMAX;
- ikkuna('<h2>'+n.n+' · '+l+'</h2><p class="kes">'+n.t(l)+(m?' · Valmis':' → '+n.t(l+1))+'</p>'+(k==='muuri'?varusteet(l):'')+(m?'':'<button data-osta class="go" '+(S.raha<h?'disabled':'')+'>'+(S.raha<h?'Puuttuu '+(h-S.raha):'Paranna · '+h)+' kultaa</button>')+'<button data-sulje>Takaisin kylään</button>',e=>{
+ ikkuna('<h2>'+n.n+' · '+l+'</h2><p class="kes">'+n.t(l)+(m?' · Valmis':' → '+n.t(l+1))+'</p>'+(k==='muuri'?varusteet(l):k==='talo'?'<button data-trofeet>Trofeet · '+trofeet().filter(o=>o.saatu).length+' / '+AMMUKSET.length+'</button>':'')+(m?'':'<button data-osta class="go" '+(S.raha<h?'disabled':'')+'>'+(S.raha<h?'Puuttuu '+(h-S.raha):'Paranna · '+h)+' kultaa</button>')+'<button data-sulje>Takaisin kylään</button>',e=>{
+  if(e.target.closest('[data-trofeet]'))return kokoelma();
   if(e.target.closest('[data-osta]')&&!m&&S.raha>=h){S.raha-=h;S.tal[k]=l+1;tallenna();AANI.soi('valinta');sulje();koti()}
   else if(e.target.closest('[data-sulje]'))sulje();
  });
@@ -467,7 +468,7 @@ function varusteet(l){
 }
 function satamaElo(){
  const savu=Array.from({length:6},(_,j)=>'<i class="savu" style="left:51%;animation-delay:-'+j*.69+'s"></i>').join('');
- return '<div class="elo" aria-hidden="true">'+savu+'<i class="lyhtyvalo"></i><i class="heijaste"></i></div>';
+ return '<div class="elo" aria-hidden="true"><i class="asukas kantaja"></i><i class="asukas halkoja"></i><i class="asukas kalastaja"></i><i class="asukas purje"></i>'+savu+'<i class="lyhtyvalo"></i><i class="heijaste"></i></div>';
 }
 function kita(dt){
  if(![13,22,26,28,46].includes(G.i))return;
@@ -762,3 +763,31 @@ function merikartta(j=Math.min(RET.length-1,Math.floor(S.ret/4))){
 }
 
 function petoKuva(k){return '<span class="meripeto '+k+'" aria-hidden="true"></span>'}
+
+// Juhlasalin kokoelma luetaan vanhoistakin kampanjatallennuksista.
+const MUISTOT=['Riimukivi','Sudenhammas','Myrkkypisara','Piikkikäpy','Laavakivi','Haamukallo','Hylkykirves','Meren sydän','Jääpiikki','Rautakuula','Piikkimiina','Ravunsaksi','Syvyyden silmä'];
+function trofeet(){
+ return Array.from({length:KARTTOJA},(_,i)=>i).filter(i=>KAR(i).pv).map(i=>{
+  const k=KAR(i).L.p,j=AMMUKSET.indexOf(k);
+  return {i,k,j,n:MUISTOT[j],saatu:i<S.voitot||S.tah[i]>0}
+ })
+}
+function kokoelma(){
+ const lista=trofeet(),lkm=lista.filter(o=>o.saatu).length;
+ const kortit=lista.map(({i,k,j,n,saatu})=>`<li class="${saatu?'ansaittu':''}">
+ <i style="background-position:${j%4*100/3}% ${Math.floor(j/4)*100/3}%"></i>
+ <b>${PMO[k]}</b><span>${saatu?n:'Kenttä '+(i+1)}</span>
+ <small>${saatu?'★'.repeat(S.tah[i]||0)||'Voitettu':'Lukittu'}</small></li>`).join('');
+ ikkuna(`<h2>Juhlasalin trofeet</h2><p class="kes">${lkm} / ${lista.length} · ${lkm===lista.length?'Kokoelma on valmis!':'Kukista päävastuksia kampanjassa.'}</p><ol class="trofeet">${kortit}</ol><button data-sali>Takaisin Juhlasaliin</button>`,e=>{
+  if(e.target.closest('[data-sali]'))talo('talo')
+ })
+}
+function satamanValo(tunti=new Date().getHours()){
+ return tunti<6||tunti>=22?'yo':tunti<9?'aamu':tunti>=18?'ilta':'paiva'
+}
+function vaihdaValo(){
+ if(document.hidden)return;
+ for(const el of document.querySelectorAll('.kyla[data-valo]'))el.dataset.valo=satamanValo()
+}
+setInterval(vaihdaValo,60000);
+document.addEventListener('visibilitychange',vaihdaValo);
