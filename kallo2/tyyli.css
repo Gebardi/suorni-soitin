@@ -269,3 +269,19 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 @media(max-height:700px){.paluu{height:62px}}
 @media(max-height:620px){.taulu:has(.paluu){gap:5px;padding-block:12px}.paluu{height:46px}.taulu:has(.paluu) .tahdet{--k:38px}.taulu:has(.paluu.edut,.paluu~.edut) .paluu{display:none}}
 .saaliskuva{-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
+
+/* Päivän tehtävät ja seitsemän päivän kierto */
+.paivarivi{display:flex;gap:6px}.paivarivi button{flex:1;min-width:0;padding:6px 8px;line-height:1.1;font-size:18px}.paivarivi small{display:block;font-size:14px;color:#e5ccac}.paivarivi b{color:var(--sun)}
+.taulu:has(.paivat){overflow-y:auto;gap:8px}.taulu:has(.paivat)>*{flex-shrink:0}.taulu:has(.paivat) h2,.paivat h3,.paivat p,.paivat ol{margin:0}
+.paivat{display:grid;gap:7px;text-align:center}.paivat p{line-height:1.2;color:#ebd5b9}.paivat p.palo{color:var(--sun)}.paivat h3{font:600 23px/1 "Grenze Gotisch",serif;color:#ffe2ab}
+.kierto{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.kierto li{display:grid;justify-items:center;align-content:space-between;gap:1px;padding:5px 2px;background:#1f110bd9;border:1px solid #735438;border-radius:7px;font-size:14px;line-height:1.1;color:#e5ccac}
+.kierto li:last-child{grid-column:span 2;background:radial-gradient(ellipse at 50% 45%,#8a5220,#201009 75%);border-color:#ce9647}
+.kierto i{width:38px;height:38px;background:url(hirviot.webp) 100% 0/900% 100%;filter:drop-shadow(0 2px 2px #100600)}.kierto li:last-child i{width:46px;height:38px;background-size:auto 46px;background-position:100% 50%}
+.kierto b{color:#ffcb5c}.kierto .haettu{opacity:.55}.kierto .haettu i{filter:grayscale(.8)}.kierto .nyt{border-color:#ffdc81;box-shadow:0 0 0 1px #ffdc81,0 0 12px #ffb94a88}
+.tehtava{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1f110bd9;border:1px solid #735438;border-radius:8px;text-align:left}.tehtava>div{flex:1;min-width:0}.tehtava span{line-height:1.15}
+.tehtava>button{flex:none;min-width:92px;min-height:44px;padding:4px 6px;font-size:17px}.tehtava>button:disabled{opacity:.6}.tehtava em{flex:none;width:92px;text-align:center;font-style:normal;font-size:24px;color:#ffcb5c}
+.tehtava.valmis{border-color:#ffdc81}.tehtava.haettu{opacity:.65}
+.mitta{position:relative;height:16px;margin-top:4px;background:#0b0604;border:1px solid #735438;border-radius:8px;overflow:hidden}.mitta i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e9a23b,#a85a17)}.mitta b{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;color:#fff;text-shadow:0 1px 2px #000}
+@media(max-height:620px){.taulu:has(.paivat){padding-block:12px;gap:5px}.paivat{gap:5px}.kierto i,.kierto li:last-child i{height:28px}.kierto i{width:28px}.tehtava{padding-block:3px}}
+.paivat button{display:flex;align-items:center;justify-content:center;gap:8px}.paivat .kolikko{display:inline-flex;align-items:center}

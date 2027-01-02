@@ -7,7 +7,7 @@ function tulokset(b){
   if(S.paiva!==b.paiva){S.paiva=b.paiva;S.parasKulta=0;S.palkittu=false}
   S.parasKulta=Math.max(pisteet,S.parasKulta);
   if(!S.palkittu&&pisteet>=15){S.palkittu=true;palkinto=30;S.raha+=palkinto}
-  viikko=viikkoPisteet(b.paiva,pisteet);tallenna();
+  viikko=viikkoPisteet(b.paiva,pisteet);paivanKirjaus('koetus',pisteet,1);tallenna();
  }
  ikkuna('<div class="saaliskuva '+(b.osumat?'pamaus':'')+'"></div><h2>'+(b.kisa?'Odinin koetus':'Kultasade')+'</h2><p class="kes">Keräsit '+pisteet+' kultaa'+(b.osumat?' · Pommi päätti kierroksen!':' · Aika loppui')+'</p>'+
  (b.kisa?'<p class="kes">Päivän paras '+S.parasKulta+'<br>'+(palkinto?'Palkinto +30 kultaa':S.palkittu?'Päiväpalkinto saatu':'Kerää 15 kultaa ja saat 30 lisää')+'</p>':'')+
@@ -923,3 +923,81 @@ function kilpailuAskel(b,dt){
  }
 }
 let julkaistava=null;
+
+// ---------- Päivän tehtävät ja seitsemän päivän palkinnot ----------
+// Palkinnot kasvavat kampanjan mukana: yksi yksikkö on noin yhden kartan saalis.
+const kartanSaalis=()=>20+1.25*Math.min(S.voitot,50)**2,palkka=k=>Math.max(10,Math.round(kartanSaalis()*k/5)*5);
+const tasotYht=()=>VJ.reduce((a,k)=>a+hl(k),0)+Object.keys(TAL).reduce((a,t)=>a+tal(t),0);
+const TEHT={
+ retket:{n:()=>3,t:n=>`Purjehdi ${n} retkeä`},
+ voitot:{n:()=>2,t:n=>`Voita ${n} karttaa`},
+ kaadot:{n:()=>60+Math.min(S.voitot,30)*4,t:n=>`Kaada ${n} hirviötä`},
+ putki:{n:()=>S.voitot<8?5:8,t:n=>`Nappaa viikinki ${n} kertaa peräkkäin`},
+ tahdet:{n:()=>1,t:()=>'Voita kartta kolmella tähdellä'},
+ legenda:{n:()=>1,t:()=>'Yhdistä kaksi viikinkiä legendaksi'},
+ pomo:{n:()=>1,t:()=>'Voita jokin päävastus'},
+ kulta:{n:()=>palkka(2),t:n=>`Tuo satamaan ${n} kultaa`},
+ koetus:{n:()=>15,t:n=>`Kerää ${n} kultaa Odinin koetuksessa`},
+ tasot:{n:()=>4,t:n=>`Nosta viikinkien tai kylän tasoja ${n}`}
+};
+const paivatAuki=()=>S.voitot>=2&&!DEMO&&!harjoitusRannikko;
+function paivat(){
+ const pv=paiva();let p=S.paivat;
+ // Laitteen kellon siirto taaksepäin ei avaa uusia tehtäviä.
+ if(p&&p.pv>=pv)return p;
+ // Valmiit mutta hakematta jääneet palkinnot eivät katoa yöllä.
+ if(p){const v=p.lista.map((_,i)=>i).filter(i=>tehtValmis(p,i)&&!p.saatu[i]);for(const i of v){S.raha+=p.pal;p.saatu[i]=1}if(!p.bonus&&p.saatu.filter(Boolean).length===3)S.raha+=p.pal*2}
+ const d=Math.floor(Date.parse(pv)/864e5),y=(l,i)=>l[i%l.length];
+ const lista=[y(['retket','voitot','kaadot'],d),y(S.voitot<5?['putki','tahdet']:['putki','legenda','tahdet','pomo'],d),y(['kulta','koetus','tasot'],Math.floor(d/3))];
+ // Tasotehtävää ei anneta, jos nostettavaa ei juuri ole.
+ if(lista[2]==='tasot'&&auki().reduce((a,k)=>a+HMAX-hl(k),0)+Object.keys(TAL).reduce((a,t)=>a+TMAX-tal(t),0)<8)lista[2]='kulta';
+ p=S.paivat={pv,lista,tav:lista.map(k=>TEHT[k].n()),nyt:[0,0,0],saatu:[0,0,0],bonus:0,pal:palkka(.5),tasot:tasotYht()};
+ tallenna();return p
+}
+function tehtNyt(p,i){return Math.min(p.tav[i],p.lista[i]==='tasot'?Math.max(p.nyt[i],tasotYht()-p.tasot):p.nyt[i])}
+function tehtValmis(p,i){return tehtNyt(p,i)>=p.tav[i]}
+// Kirjaa edistymisen. paras=1: vain suurin kerralla saavutettu lasketaan.
+function paivanKirjaus(k,n,paras){
+ if(!paivatAuki())return 0;
+ const p=paivat(),i=p.lista.indexOf(k);if(i<0||tehtValmis(p,i))return 0;
+ p.nyt[i]=paras?Math.max(p.nyt[i],n):p.nyt[i]+n;return tehtValmis(p,i)?1:0
+}
+// Retki voi päättyä kahdesti, jos pelaaja jatkaa mainoksella. Silloin lasketaan vain erotus.
+function paivanRetki(v,t,kul){
+ if(!paivatAuki())return 0;
+ const e=G.kirjattu||{kaadot:0,kul:0,r:0};let n=0;
+ n+=paivanKirjaus('retket',e.r?0:1);n+=paivanKirjaus('kaadot',G.kaadot-e.kaadot);n+=paivanKirjaus('kulta',Math.max(0,kul-e.kul));
+ n+=paivanKirjaus('putki',G.paras,1);n+=paivanKirjaus('legenda',G.mie.some(m=>m.ids.length>1)?1:0,1);
+ if(v){n+=paivanKirjaus('voitot',1);n+=paivanKirjaus('tahdet',t===3?1:0,1);n+=paivanKirjaus('pomo',G.K.pv?1:0,1)}
+ G.kirjattu={kaadot:G.kaadot,kul,r:1};return n
+}
+// Kierto etenee vain hakupäivinä, joten tauko ei nollaa sitä.
+const KIERTO=[.4,.5,.6,.8,1,1.2,2.5];
+const kiertoAuki=()=>!S.paluu||paiva()>S.paluu.pv,kiertoNyt=()=>(S.paluu?.n||0)%7;
+function paivatOdottaa(){const p=paivat();return kiertoAuki()||p.lista.some((_,i)=>tehtValmis(p,i)&&!p.saatu[i])||(!p.bonus&&p.saatu.every(Boolean))}
+function paivatRivi(){const p=paivat();return kiertoAuki()?'Päivän palkinto odottaa':p.bonus?'Kaikki tehty · uudet yöllä':p.lista.filter((_,i)=>tehtValmis(p,i)).length+' / 3 valmiina'}
+function paivanIkkuna(viesti=''){
+ const p=paivat(),hakea=kiertoAuki(),n=kiertoNyt(),haettu=hakea?n:n||(S.paluu?7:0),kolikko=x=>`<span class="kolikko"><img src="i_g.webp" alt="">+${x}</span>`;
+ ikkuna(`<h2>Päivän palkinnot</h2><section class="paivat">
+ <ol class="kierto">${KIERTO.map((k,i)=>`<li class="${i<haettu?'haettu':i===n&&hakea?'nyt':''}"><span>${i<6?'Päivä '+(i+1):'Aarre'}</span><i></i><b>${i<haettu?'✓':'+'+palkka(k)}</b></li>`).join('')}</ol>
+ ${viesti?`<p class="palo" role="status">${viesti}</p>`:`<p>${hakea?(n===6?'Seitsemäs päivä: kultaa ja kaksi viikinkiä vahvistuu.':'Hae päivän palkinto.'):'Seuraava palkinto huomenna. Tauko ei katkaise kiertoa.'}</p>`}
+ ${hakea?`<button class="go" data-hae="kierto">Hae ${kolikko(palkka(KIERTO[n]))}</button>`:''}
+ <h3>Tehtävät</h3>
+ ${p.lista.map((k,i)=>{const x=tehtNyt(p,i),v=tehtValmis(p,i);return `<div class="tehtava ${p.saatu[i]?'haettu':v?'valmis':''}"><div><span>${TEHT[k].t(p.tav[i])}</span><div class="mitta"><i style="width:${x/p.tav[i]*100}%"></i><b>${x} / ${p.tav[i]}</b></div></div>${p.saatu[i]?'<em>✓</em>':`<button data-hae="${i}" ${v?'class="go"':'disabled'}>${kolikko(p.pal)}</button>`}</div>`}).join('')}
+ <div class="tehtava ${p.bonus?'haettu':p.saatu.every(Boolean)?'valmis':''}"><div><span>Kaikki kolme tehty</span></div>${p.bonus?'<em>✓</em>':`<button data-hae="bonus" ${p.saatu.every(Boolean)?'class="go"':'disabled'}>${kolikko(p.pal*2)}</button>`}</div>
+ <p>Uudet tehtävät keskiyöllä.</p></section><button data-koti>Kotisatamaan</button>`,e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-koti')){sulje();koti();return}
+  const h=b.dataset.hae;let teksti='';
+  // Päivä voi vaihtua ikkunan ollessa auki.
+  if(paivat()!==p){paivanIkkuna('Päivä vaihtui. Tässä ovat uudet tehtävät.');return}
+  if(h==='kierto'&&kiertoAuki()){
+   const d=kiertoNyt(),s=palkka(KIERTO[d]);S.raha+=s;teksti='+'+s+' kultaa';
+   if(d===6){const l=auki().slice().sort((a,b)=>hl(a)-hl(b)).filter(k=>hl(k)<HMAX).slice(0,2);for(const k of l)S.hah[k]=Math.min(HMAX,hl(k)+2);if(l.length)teksti+=' · '+l.map(k=>VII[k].n).join(' ja ')+' +2 tasoa'}
+   S.paluu={n:(S.paluu?.n||0)+1,pv:paiva()}
+  }else if(h==='bonus'&&!p.bonus&&p.saatu.every(Boolean)){p.bonus=1;S.raha+=p.pal*2;teksti='+'+p.pal*2+' kultaa. Hieno päivä!'}
+  else if(p.lista[h]&&tehtValmis(p,h)&&!p.saatu[h]){p.saatu[h]=1;S.raha+=p.pal;teksti='+'+p.pal+' kultaa'}
+  else return;
+  tallenna();AANI.soi(h==='kierto'&&teksti.includes('tasoa')?'aarre':'raha');paivanIkkuna(teksti)
+ })
+}
