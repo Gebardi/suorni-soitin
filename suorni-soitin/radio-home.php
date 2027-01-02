@@ -120,7 +120,7 @@ add_shortcode( 'suorni_games_home', function () {
 .sgh .card p{margin:0}.sgh .card ul{padding-left:20px;margin:12px 0 20px;color:#e6dcc6}
 .sgh .go{margin-top:auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.sgh .go small{color:var(--mute)}
 .sgh .st{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid #5a412855;font-size:13px;color:var(--mute)}
-.sgh .st a.lat{border:1px solid var(--sun,#ffc861);border-radius:6px;padding:12px 14px;color:#ffd98a;font-weight:700;font-size:15px;text-decoration:none}
+.sgh .st a.lat{display:block;line-height:0}.sgh .st a.lat img{height:46px;width:auto;max-width:none}.sgh .st:has(.lat){gap:12px}.sgh .st:has(.lat) span{flex-basis:100%}
 .sgh .st i{font-style:normal;border:1px dashed #8a7048;border-radius:6px;padding:6px 10px;color:#d9c9a6}
 .sgh .story{background:var(--bg2);border-block:1px solid #2a3a31}
 .sgh .story .w{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
@@ -153,7 +153,7 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Suorni Games tekee viikinkiaiheisia pelejä puhelimelle, tabletille ja tietokoneelle. Kokeile demoa heti selaimessa, koko peli tulee Google Playhin ja App Storeen.</p>
 <div class="b"><a class="btn" href="#sg-pelit">Kokeile demoa</a><a class="btn o" href="<?php echo $rd; ?>">Kuuntele radiota</a></div></div></div></section>
 <section class="sec" id="sg-pelit"><div class="w">
-<h2>Pelit</h2><p class="sub"><?php echo $ke ? 'Kolme' : 'Kaksi'; ?> peliä, yksi maailma: pimeät metsät, järvet ja revontulet. Demon voi kokeilla suoraan selaimessa, koko peli tulee sovelluskauppoihin.</p>
+<h2>Pelit</h2><p class="sub"><?php echo $ke ? 'Kolme' : 'Kaksi'; ?> peliä, yksi maailma: pimeät metsät, järvet ja revontulet. Demon voi kokeilla suoraan selaimessa, valmiit pelit saat App Storesta ja Google Playsta.</p>
 <div class="games">
 <article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kyla.webp' ); ?>" alt="Viikinkikylä järven rannalla" loading="lazy" width="800" height="800"></div><div class="tx">
 <div class="tag">Strategia · yksinpeli</div><h3>Pohjolan Valtiaat</h3>
@@ -166,13 +166,13 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Kylässä on tapettu, ja sinä olet lainlukija. Sijoita epäillyt kylän kartalle vihjeiden avulla, kunnes jokaisella rivillä ja sarakkeessa on tasan yksi henkilö. Kylänvanhin Ahto neuvoo, kun jäät jumiin.</p>
 <ul><li>Yli 100 tapausta, jotka vaikeutuvat vähitellen</li><li>Uusi päivän murha joka päivä ja tulostaulu</li><li>Kuiva, musta huumori, ei verta. Noin 5 minuuttia per tapaus</li></ul>
 <div class="go"><a class="btn" href="<?php echo $vm; ?>">Kokeile demoa</a><small>Suomeksi · <a href="<?php echo $vp; ?>">tietosuojaseloste</a></small></div>
-<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/viikinkimurhat/id6853004678" target="_blank" rel="noopener">Lataa App Storesta</a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.viikinkimurhat" target="_blank" rel="noopener">Lataa Google Playsta</a></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/viikinkimurhat/id6853004678" target="_blank" rel="noopener"><img src="<?php echo esc_url( $p . 'kauppa-apple.svg' ); ?>" alt="Lataa App Storesta" height="46"></a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.viikinkimurhat" target="_blank" rel="noopener"><img src="<?php echo esc_url( $p . 'kauppa-google.png' ); ?>" alt="Lataa se Google Playsta" height="46"></a></div></div></article>
 <?php if ( $ke ) { ?><article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kallo.webp' ); ?>" alt="Viikinki lentää pää edellä peikon nenää päin" loading="lazy" width="800" height="500"></div><div class="tx">
 <div class="tag">Toiminta · kimpoilupeli</div><h3>Kallo edellä</h3>
 <p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
 <ul><li>Kymmenen viikinkiä ja 45 legendaa</li><li>Kuusi maailmaa ja päävastukset</li><li>Yhdellä sormella, noin minuutti tai kaksi per kartta</li></ul>
 <div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile demoa</a><small>Suomeksi · demo selaimessa</small></div>
-<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491" target="_blank" rel="noopener">Lataa App Storesta</a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.kalloedella" target="_blank" rel="noopener">Lataa Google Playsta</a></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491" target="_blank" rel="noopener"><img src="<?php echo esc_url( $p . 'kauppa-apple.svg' ); ?>" alt="Lataa App Storesta" height="46"></a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.kalloedella" target="_blank" rel="noopener"><img src="<?php echo esc_url( $p . 'kauppa-google.png' ); ?>" alt="Lataa se Google Playsta" height="46"></a></div></div></article>
 <?php } ?></div></div></section>
 <section class="sec story"><div class="w"><img src="<?php echo esc_url( $p . 'leiri.webp' ); ?>" alt="Viikinkileiri järven rannalla revontulten alla" loading="lazy" width="800" height="800">
 <div><h2>Tarinat tulevat Pohjolasta</h2>
@@ -186,7 +186,7 @@ add_shortcode( 'suorni_games_home', function () {
 <div><h3>Suorni Games ja Suorni Radio</h3><p>Reinikka Yhtiöt Ky. Pohjolan Valtiaat, Viikinkimurhat<?php echo $ke ? ', Kallo edellä' : ''; ?> ja Radio Suorni ovat saman yrityksen tuotteita.</p>
 <?php if ( '' !== (string) $s['contact'] ) { ?><p>Yhteys: <a href="mailto:<?php echo esc_attr( $s['contact'] ); ?>"><?php echo esc_html( $s['contact'] ); ?></a></p><?php } ?></div>
 <ul><li><a href="<?php echo $vm; ?>">Viikinkimurhat</a></li><li><a href="<?php echo $vl; ?>">Pohjolan Valtiaat</a></li><?php if ( $ke ) { ?><li><a href="<?php echo $ke; ?>">Kallo edellä</a></li><?php } ?><li><a href="<?php echo $rd; ?>">Radio Suorni</a></li><li><a href="<?php echo $vp; ?>">Pelin tietosuojaseloste</a></li></ul></div>
-<p class="copy">© <?php echo esc_html( wp_date( 'Y' ) ); ?> Reinikka Yhtiöt Ky</p></footer>
+<p class="copy">© <?php echo esc_html( wp_date( 'Y' ) ); ?> Reinikka Yhtiöt Ky<br>App Store on Apple Inc:n palvelumerkki. Google Play ja Google Play -logo ovat Google LLC:n tavaramerkkejä.</p></footer>
 </div>
 	<?php
 	return ob_get_clean();
