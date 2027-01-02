@@ -35,14 +35,15 @@ const RET=[
  {n:'Tulivuoren ranta',c:['#7a3a2a','#2e1614','#1d1210'],a:7,p:'tulijatti',v:{kova:7,susi:3,kilpi:2.5,jousi:2,tynnyri:3,peikko:1.2,arkku:.5}},
  {n:'Helin portti',c:['#4a3568','#1a1230','#120c1e'],a:8,p:'hel',v:{kova:7,kilpi:3,jousi:3,susi:3,peikko:2,jaa:1,tynnyri:1.5,arkku:.6}},
  {n:'Hylkyrannikko',c:['#3b575c','#07252f','#473222'],a:4,p:'jaarli',v:{draugr:4,kilpi:2,tynnyri:2,jousi:1}},
- {n:'Myrskysalmi',c:['#2d4876','#0c2442','#324763'],a:5,p:'meri',v:{draugr:5,kilpi:2,jousi:1}}
+ {n:'Myrskysalmi',c:['#2d4876','#0c2442','#324763'],a:5,p:'meri',v:{draugr:5,kilpi:2,jousi:1}},
+ {n:'Jäävaltakunta',c:['#84bacc','#103b47','#99cace'],a:5,p:'routa',v:{jaa:4,susi:2}}
 ];
 /* Päävastusten nimet samassa järjestyksessä kuin kuvassa pomot.webp */
-const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikkoemo:'Peikkoemo',tulijatti:'Tulijätti',hel:'Hel',jaarli:'Hylkyjaarli',meri:'Merenvartija'},PMJ=Object.keys(PMO);
+const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikkoemo:'Peikkoemo',tulijatti:'Tulijätti',hel:'Hel',jaarli:'Hylkyjaarli',meri:'Merenvartija',routa:'Routahammas'},PMJ=Object.keys(PMO);
 /* Kotiranta: pysyvät parannukset. h hinta alussa, kuvat k0-k3 vaihtuvat joka kolmas taso */
 const TAL={kasarmi:{n:'Harjoitustupa',h:30,t:l=>`Voima +${l*8} %`},muuri:{n:'Veistämö',k:'saha',h:25,t:l=>`Laivan kesto +${l*12}`},paja:{n:'Kypäräpaja',h:35,t:l=>`Nappaus +${l*7} %`},tori:{n:'Tori',h:40,t:l=>`Kulta +${l*10} %`},koulu:{n:'Riimukoulu',h:40,t:l=>`Riimut +${l*5} %`},talo:{n:'Juhlasali',h:120,t:l=>`Alkuapuja ${1+Math.floor(l/3)}`}};
 /* Kartta i: maailma, osa 0-3, a pituus sekunteina, h hirviöiden kestävyys */
-const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
+const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:L.p==='routa'?[62,66,70,76][o]:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
 const TMAX=12,THIN=(k,l)=>Math.round(TAL[k].h*Math.pow(1.48,l)/5)*5;
 /* Hahmojen pysyvät tasot. Tasolla 10 ja 20 hahmo tulee retkelle jo valmiiksi vahvempana. */
 const HMAX=50,HHIN=l=>Math.round(18*Math.pow(1.17,l-1)/2)*2;
@@ -56,7 +57,7 @@ const HYLKY=[
  ['Kääntöväylä','Tähtää liikkuvan muurin aukkoon.',['..j.j..','.k.k.k.','d..a..d','..ktk..','.s...s.','.kk.kk.']],
  ['Jaarlin hauta','Riko suojakilvet ennen uutta salvaa.',['.j...d.','..ptp..','k..a..k','.t...t.','d..k..d','..s.s..']]
 ];
-const HY_LAJI={d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'kova'};
+const HY_LAJI={i:'jaa',d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'kova'};
 
 // Järjestys vastaa rannikon-vaki.png:n yhdeksää ruutua.
 const LAJIT={
@@ -79,14 +80,14 @@ const PARVET=[
  ['konna','karju','korppi','konna'],
  ['kekale','rapu','karju','kekale'],
  ['haamu','korppi','konna','haamu'],
- ['rosvo','rapu','haamu','rosvo'],['korppi','mursu','huurre','haamu']
+ ['rosvo','rapu','haamu','rosvo'],['korppi','mursu','huurre','haamu'],['mursu','korppi','huurre','mursu']
 ];
 function lajit(i){
  const a=PARVET[Math.floor(i/4)%PARVET.length],j=i%4;
  return [a[j],a[(j+1)%3]];
 }
 const VAHVAT={
- pekka:['rapu','huurre','kova','jatti'],tuure:['mursu','huurre','jaa','kaarme'],
+ pekka:['rapu','huurre','kova','jatti','routa'],tuure:['mursu','huurre','jaa','kaarme','routa'],
  taisto:['kekale','karju','susi','tulijatti'],lempi:['korppi','konna','susi','fenrir'],
  nuutti:['rapu','rosvo','kilpi','jaarli'],selma:['haamu','mursu','peikko','hel','meri'],
  eero:['korppi','rosvo','jousi','fenrir','meri'],manu:['kekale','rapu','kova','jatti'],
@@ -101,4 +102,10 @@ const MYRSKY=[
  ['Ristiaallokko','Väistä aallot samalla kun tuuli vaihtuu.',['..d.d..','.k.j.k.','t..a..t','..ksk..','.d...d.','j.t.t.j']],
  ['Veden valtaistuin','Merenvartija nostaa aaltoja. Väistä myös vesipallot.',['j..d..j','.tk.kt.','..dad..','s.....s','k..t..k','.dp.pd.']]
 ];
-const rannat={jaarli:HYLKY,meri:MYRSKY};
+const ROUTA=[
+ ['Ajojää','Riko ajelehtivat jäälautat.',['i..d..i','.d.t.d.','..iai..','s.....s','.i.d.i.','d..t..d']],
+ ['Lumisola','Lumipuuskat taivuttavat lentorataa.',['.j...j.','i.d.d.i','..i.i..','..tat..','d..s..d','.k...k.']],
+ ['Railonsuu','Väistä railoa laivan keskikohdalla.',['k..a..k','.i.t.i.','..d.d..','.k.s.k.','i..t..i','d.....d']],
+ ['Routakruunu','Väistä railot ja jääsirpaleet.',['i..p..i','.d.k.d.','..tat..','j.....j','.i.s.i.','d..d..d']]
+];
+const rannat={jaarli:HYLKY,meri:MYRSKY,routa:ROUTA};

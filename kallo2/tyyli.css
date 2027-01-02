@@ -184,3 +184,6 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky.yo p{max-width:290px;margin:auto;color:#e3eff4;line-height:1.35}
 
 #hylky.yo{background:linear-gradient(transparent,#030e1bd9 32%,#030e1be6 85%,transparent);text-shadow:0 2px 3px #000}
+#intro:has(#hylky.routa){background:linear-gradient(#07252f66,#07252f88),url(vesi8.png) center/cover}
+#hylky.routa:before{background-image:url(routa.png)}
+.viiri.routa{left:60%;background:#286577;color:white}
