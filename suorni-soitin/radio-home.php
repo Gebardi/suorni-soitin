@@ -166,7 +166,7 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Kylässä on tapettu, ja sinä olet lainlukija. Sijoita epäillyt kylän kartalle vihjeiden avulla, kunnes jokaisella rivillä ja sarakkeessa on tasan yksi henkilö. Kylänvanhin Ahto neuvoo, kun jäät jumiin.</p>
 <ul><li>Yli 100 tapausta, jotka vaikeutuvat vähitellen</li><li>Uusi päivän murha joka päivä ja tulostaulu</li><li>Kuiva, musta huumori, ei verta. Noin 5 minuuttia per tapaus</li></ul>
 <div class="go"><a class="btn" href="<?php echo $vm; ?>">Kokeile demoa</a><small>Suomeksi · <a href="<?php echo $vp; ?>">tietosuojaseloste</a></small></div>
-<div class="st"><span>Koko peli</span><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.viikinkimurhat" target="_blank" rel="noopener">Lataa Google Playsta</a><i>Myös App Storessa</i></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/viikinkimurhat/id6853004678" target="_blank" rel="noopener">Lataa App Storesta</a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.viikinkimurhat" target="_blank" rel="noopener">Lataa Google Playsta</a></div></div></article>
 <?php if ( $ke ) { ?><article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kallo.webp' ); ?>" alt="Viikinki lentää pää edellä peikon nenää päin" loading="lazy" width="800" height="500"></div><div class="tx">
 <div class="tag">Toiminta · kimpoilupeli</div><h3>Kallo edellä</h3>
 <p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
