@@ -257,6 +257,12 @@ function jaarlinIsku(v,vaihe,ammu){
 }
 function hylkyValikko(meri=location.hash==='#myrskysalmi'){
  const e=$('#intro'),alku=meri?28:24;e.className='on alku';
+ if(location.hash==='#kaamos'){
+  lataaK('vesi5');lataaK('pomot');
+  e.innerHTML='<section id="hylky" class="yo"><h2>Kaamos</h2><p>Helin portti · Kartta 22</p><p>Vain laiva ja kallot tuovat valoa. Seuraa niiden paljastamia vihollisia.</p><button data-kartta="21">Lähde pimeään</button><small>Harjoittelu ei muuta tallennustasi.</small><a href="'+location.pathname+location.search+'">Takaisin kylään</a></section>';
+  e.onclick=ev=>{if(ev.target.closest('[data-kartta]'))harjoitusKartalle(21)};
+  return;
+ }
  if(location.hash==='#kartat'){
   e.innerHTML=`<section id="hylky" class="kartat"><h2>Kaikki kartat</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>
    ${RET.map((r,j)=>`<div><b>${r.n}</b>${[1,2,3,4].map(o=>`<button data-kartta="${4*j+o-1}">${4*j+o}</button>`).join('')}</div>`).join('')}
@@ -428,4 +434,26 @@ function piirraKita(){
  const nimi=a.patsas?'Vesipatsas '+(a.alku<200?'→':'←'):'Pyörre';
  const s=a.imu?'VÄISTÄ!':on?nimi:nimi+' · '+Math.ceil(2-t);
  c.strokeText(s,0,-64);c.fillText(s,0,-64);c.restore();
+}
+
+// Yksi pelimaailman kokoinen varjokerros myös suuren pikselitiheyden puhelimissa.
+const yo=document.createElement('canvas'),varjo=yo.getContext('2d');
+function kaamos(t){
+ if(yo.height!==Math.ceil(H)+40){yo.width=W+40;yo.height=Math.ceil(H)+40}
+ varjo.globalCompositeOperation='source-over';
+ varjo.clearRect(0,0,yo.width,yo.height);
+ varjo.fillStyle='#020611f9';varjo.fillRect(0,0,yo.width,yo.height);
+ varjo.globalCompositeOperation='destination-out';
+ function valo(x,y,r,lampo){
+  const g=varjo.createRadialGradient(x+20,y+20,0,x+20,y+20,r);
+  g.addColorStop(0,'#000');g.addColorStop(.31,'#000');g.addColorStop(.62,'#0009');g.addColorStop(1,'#0000');
+  varjo.fillStyle=g;varjo.fillRect(x+20-r,y+20-r,r*2,r*2);
+  const a=c.createRadialGradient(x,y,0,x,y,r);
+  a.addColorStop(0,lampo?'#ffbf4638':'#85f6ff42');a.addColorStop(1,'#00000000');
+  c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2);
+ }
+ c.save();c.globalCompositeOperation='lighter';
+ valo(G.x,LY()-15,185+4*Math.sin(t*3),true);
+ for(const m of G.mie)if(m.til==='lento'||m.til==='uinti')valo(m.x,m.y,m.ids.length>1?144:118,false);
+ c.restore();c.drawImage(yo,-20,-20);
 }
