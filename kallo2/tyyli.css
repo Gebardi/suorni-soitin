@@ -81,7 +81,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #koti{background:linear-gradient(#173942,#091922 84%);gap:5px}
 #koti .otsa{margin-bottom:0}
 #koti h1{position:absolute;top:max(18px,calc(env(safe-area-inset-top) + 10px));left:20%;right:26%;font-size:clamp(20px,6.3vw,31px);z-index:2;pointer-events:none}
-#koti .kyla,#satama .kyla{display:block;position:relative;width:calc(100% + 20px);margin:-15px -10px 0;height:clamp(245px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);background:url(kalasatama.png) center/100% 100% no-repeat;isolation:isolate}
+#koti .kyla,#satama .kyla{display:block;position:relative;width:calc(100% + 20px);margin:-15px -10px 0;height:clamp(245px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);background:url(kalasatama.webp) center/100% 100% no-repeat;isolation:isolate}
 .maisemataso,.maisemataso svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
 .kyla em{position:absolute;top:3%;left:0;right:0;text-align:center;color:#fff4cd;font:600 19px "Grenze Gotisch";text-shadow:0 2px 3px #241205,1px 0 3px #261607}
 .kyla button,.kyla button.saa{display:flex;position:absolute;transform:translate(-50%,-40%);border:0;box-shadow:none;background:none;width:32%;height:27%;padding:0;align-items:center;justify-content:end}
@@ -97,16 +97,16 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #satama button:not([data-t]){margin:10px auto}
 #satama .vene{animation:rantaan 1.4s ease-out both}
 @keyframes rantaan{from{transform:translate(-44%,135%) rotate(-12deg)}}
-.etu{width:104px;aspect-ratio:1;margin:auto;background:url(edut.png) 0 0/400% 400%}
+.etu{width:104px;aspect-ratio:1;margin:auto;background:url(edut.webp) 0 0/400% 400%}
 .taulu:has(.etu){overflow:auto}
 @media(prefers-reduced-motion:reduce){.vene,#satama .vene{animation:none}}
 @media(max-height:650px){#koti{gap:3px}#koti .kyla{height:clamp(224px,calc(100dvh - 309px),340px)}.kyla em{display:none}#koti .miehet,#koti [data-a=kisa]{min-height:40px;padding-block:0}}
 .kyla .talo{height:94%;width:100%;overflow:hidden;filter:drop-shadow(0 3px 2px #2c1408a3);pointer-events:none}
 .kyla .talo{width:auto;max-width:100%;flex:none}
 @media(min-height:651px){#koti .kyla{height:clamp(245px,calc(100dvh - 345px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px)}}
-#intro:has(#hylky){background:#07252f url(vesi6.png) center/cover;overflow:auto;cursor:auto}
+#intro:has(#hylky){background:#07252f url(vesi6.webp) center/cover;overflow:auto;cursor:auto}
 #hylky{display:grid;gap:12px;width:min(92vw,420px);text-align:center;padding:20px 0}
-#hylky:before{content:'';display:block;margin:auto;width:min(33vw,19vh);aspect-ratio:1;background:url(jaarli.png) center/contain no-repeat}
+#hylky:before{content:'';display:block;margin:auto;width:min(33vw,19vh);aspect-ratio:1;background:url(jaarli.webp) center/contain no-repeat}
 #hylky h2{color:#ffd386;font-size:38px}
 #hylky button{font-size:21px;padding:12px}
 #hylky small{display:block;font-size:15px;color:#ffe5bd}
@@ -119,10 +119,10 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .vihopas{display:flex;align-items:center;gap:12px;padding:8px;background:#1a110bb8;border-radius:8px}
 .vihopas strong,.vahva,.vk .vahva{color:#ffd47d}
 .vihopas p{font-size:15px}
-.otusk{flex:none;width:58px;height:58px;background:url(rannikon-vaki.png) 0 0/300% 300%}
+.otusk{flex:none;width:58px;height:58px;background:url(rannikon-vaki.webp) 0 0/300% 300%}
 .viiri.meri{left:31%;background:#184581;color:#c5ffff}
-#intro:has(.myrsky){background-image:url(vesi7.png)}
-#hylky.myrsky:before{background-image:url(meri.png)}
+#intro:has(.myrsky){background-image:url(vesi7.webp)}
+#hylky.myrsky:before{background-image:url(meri.webp)}
 #hylky [data-vaihda]{color:#ffdc95;font-size:17px}
 @media(max-height:760px){#hylky{gap:6px;padding:8px 0}#hylky:before{width:min(20vw,12vh)}#hylky h2{font-size:30px}#hylky button{padding:9px;font-size:19px}}
 #intro:has(.kartat){align-items:safe center;touch-action:pan-y}
@@ -149,19 +149,19 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .vene.v1,.vene.v2,.vene.v3{width:48%;left:26%}
 .vene.v2,.vene.v3{filter:drop-shadow(0 4px 2px #092125ab) saturate(1.35)}
 .vene.v3{filter:drop-shadow(0 3px 2px #092125ab) saturate(1.3) brightness(1.15)}
-.savu{position:absolute;top:11%;width:20px;height:22px;background:url(myrskyt.png) 0 100%/200% 200% no-repeat;animation:savua 4.15s linear infinite}
+.savu{position:absolute;top:11%;width:20px;height:22px;background:url(myrskyt.webp) 0 100%/200% 200% no-repeat;animation:savua 4.15s linear infinite}
 @keyframes savua{0%{transform:translate(-5px,0) scale(.5);opacity:0}18%{opacity:.8}44%{transform:translate(-2px,-18px) scale(1.25);opacity:.5}72%{transform:translate(11px,-28px) scale(1.7);opacity:.27}100%{transform:translate(29px,-44px) scale(2.4);opacity:0}}
 .lyhtyvalo,.heijaste{position:absolute;left:86.8%;top:57%;width:13%;height:13%;background:radial-gradient(ellipse,#ffe181a8,#ffa53742 33%,transparent 70%);mix-blend-mode:screen;animation:tuike 2.8s ease-in-out infinite alternate}
 .heijaste{top:85%;height:32%;width:8%;opacity:.42;animation-duration:4s;animation-delay:-1s}
 @keyframes tuike{0%{transform:translate(-50%,-50%) scale(.78);opacity:.38}60%{opacity:.68}100%{transform:translate(-50%,-50%) scale(1.15);opacity:.94}}
 @media(prefers-reduced-motion:reduce){.elo *{animation:none!important}.lyhtyvalo,.heijaste{transform:translate(-50%,-50%)}.savu{display:none}}
-#intro:has(#hylky.yo){background:linear-gradient(#02071633,#06122c77,#02061166),url(kaamos.png) center/cover}
-#hylky.yo:before{background-image:url(korppilaiva.png);width:170px;height:95px;filter:drop-shadow(0 3px 14px #ffa93788)}
+#intro:has(#hylky.yo){background:linear-gradient(#02071633,#06122c77,#02061166),url(kaamos.webp) center/cover}
+#hylky.yo:before{background-image:url(korppilaiva.webp);width:170px;height:95px;filter:drop-shadow(0 3px 14px #ffa93788)}
 #hylky.yo p{max-width:290px;margin:auto;color:#e3eff4;line-height:1.35}
 
 #hylky.yo{background:linear-gradient(transparent,#030e1bd9 32%,#030e1be6 85%,transparent);text-shadow:0 2px 3px #000}
-#intro:has(#hylky.routa){background:linear-gradient(#07252f66,#07252f88),url(vesi8.png) center/cover}
-#hylky.routa:before{background-image:url(routa.png)}
+#intro:has(#hylky.routa){background:linear-gradient(#07252f66,#07252f88),url(vesi8.webp) center/cover}
+#hylky.routa:before{background-image:url(routa.webp)}
 .viiri.routa{left:46%;background:#286577;color:white}
 .kyla em{z-index:3;pointer-events:none;top:3.5%;font-size:clamp(16px,4.7vw,20px);text-shadow:0 1px 3px #160e06,0 0 5px #160e06}
 .kyla button span{background:linear-gradient(#412919f5,#201207f5);border:1px solid #926735;border-radius:6px;box-shadow:0 2px 3px #140b0499}
@@ -184,7 +184,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .alukset .aluskuva{height:auto;aspect-ratio:2}
 .alukset button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcf65,0 0 8px #fcba5366}
 .alukset small{font-size:14px}
-.karttakuva{position:relative;margin:auto;width:min(100%,calc((100dvh - 245px)*.667));min-width:min(100%,244px);aspect-ratio:2/3;background:#164442 url(saaristo.png) center/cover;border-radius:9px;box-shadow:0 0 0 2px #966f42}
+.karttakuva{position:relative;margin:auto;width:min(100%,calc((100dvh - 245px)*.667));min-width:min(100%,244px);aspect-ratio:2/3;background:#164442 url(saaristo.webp) center/cover;border-radius:9px;box-shadow:0 0 0 2px #966f42}
 .merireitti{pointer-events:none;filter:drop-shadow(0 1px 1px #082929);position:absolute;inset:0;width:100%;height:100%}
 .karttakuva button,.karttakuva button:active:not(:disabled){position:absolute;transform:translate(-50%,-50%);width:39px;height:39px;min-height:0;padding:0;border:2px solid #e8ba72;border-radius:50%;background:#102932ef;color:#ffefc0;font-size:17px;box-shadow:0 2px 6px #000b}
 .karttakuva button:disabled{opacity:.82;background:#302f2c;color:#b9b8ad;border-color:#938777}
@@ -198,7 +198,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky.kuuntelu label{display:grid;gap:3px;color:#ffefcf;text-shadow:0 1px 3px #000}
 @media(max-height:650px){.taulu:has(.atlas){padding:12px}.atlas h2{margin:0}.atlas p{margin:2px}.karttakuva{min-width:min(100%,225px)}.numerot button{padding:3px 1px}.alukset small{font-size:12px}}
 /* Sataman työkalut ja retken tunnukset */
-.tunnus,.pari.sinetti{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background:url(tunnukset.png) 0 0/300% 200% no-repeat;box-shadow:0 1px 3px #160c08;vertical-align:middle;pointer-events:none}
+.tunnus,.pari.sinetti{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background:url(tunnukset.webp) 0 0/300% 200% no-repeat;box-shadow:0 1px 3px #160c08;vertical-align:middle;pointer-events:none}
 .tunnus.kompassi{background-position:50% 0}
 .tunnus.lyyra{background-position:0 100%}
 .tunnus.torvi{background-position:50% 100%}
@@ -207,7 +207,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .laivavalikko button:has(.tunnus),.taulu button:has(.tunnus){display:flex;align-items:center;justify-content:center;gap:7px;padding-block:6px}
 .taulu button:has(.tunnus){justify-content:start;padding-left:9%;font-size:clamp(16px,4.8vw,20px)}
 .taulu:has(.tunnus),.taulu:has(.loppu),.taulu:has(.vihopas){overflow-y:auto;overscroll-behavior:contain}
-.meripeto{display:inline-block;flex:none;width:58px;aspect-ratio:1;background:url(syvyys.png) 0 0/200% 100% no-repeat}
+.meripeto{display:inline-block;flex:none;width:58px;aspect-ratio:1;background:url(syvyys.webp) 0 0/200% 100% no-repeat}
 .meripeto.turso{background-position:100% 0}
 .polku .meripeto{width:28px;height:28px}
 .numerot:has(>button:nth-child(2):last-child){grid-template-columns:1fr 1fr}
@@ -221,12 +221,12 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 }
 .taulu:has(.paluu,.saaliskuva){overflow-y:auto}
 .taulu:has(.paluu,.saaliskuva)>*{flex-shrink:0}
-.paluu{height:clamp(76px,17dvh,165px);background:url(paluu.png) center 12%/cover;border-radius:8px;box-shadow:inset 0 0 9px #251208}
+.paluu{height:clamp(76px,17dvh,165px);background:url(paluu.webp) center 12%/cover;border-radius:8px;box-shadow:inset 0 0 9px #251208}
 .haaksirikko{background-position:center 88%}
-.saaliskuva{align-self:center;width:108px;height:108px;background:url(iskut.png) right bottom/200% 200%}
+.saaliskuva{align-self:center;width:108px;height:108px;background:url(iskut.webp) right bottom/200% 200%}
 .saaliskuva.pamaus{background-position:left bottom}
 @media(max-height:680px){.taulu:has(.paluu){gap:6px}.paluu{height:76px}}
-.asukas{position:absolute;background:url(satamavaki.png) no-repeat;background-size:200% 200%;width:7%;aspect-ratio:1;filter:drop-shadow(0 2px 1px #20100099);animation:kulku 17s linear infinite,askel .38s ease-in-out infinite alternate}
+.asukas{position:absolute;background:url(satamavaki.webp) no-repeat;background-size:200% 200%;width:7%;aspect-ratio:1;filter:drop-shadow(0 2px 1px #20100099);animation:kulku 17s linear infinite,askel .38s ease-in-out infinite alternate}
 .kantaja{left:25%;bottom:46%;--matka:125%;animation-delay:-4s,0s}
 .halkoja{left:52%;bottom:63%;--matka:205%;background-position:100% 0;animation-delay:-13s,-.2s}
 .kalastaja,.purje{width:17%;top:74%;left:1%;background-position:0 100%;--matka:42%;animation:kulku 24s ease-in-out infinite,keinu 2s ease-in-out infinite alternate}
@@ -243,7 +243,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .taulu:has(.trofeet){max-height:92dvh}
 .trofeet{list-style:none;padding:0 3px 8px;margin:0;overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;touch-action:pan-y}
 .trofeet li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 1px;background:#1f110bd9;border:1px solid #735438;border-radius:7px;line-height:1.08;font-size:clamp(12px,3.55vw,16px)}
-.trofeet i{width:72%;aspect-ratio:1;background:url(ammukset.png) 0 0/400% 400%;filter:brightness(.18) grayscale(1) drop-shadow(0 0 1px #ceb08a)}
+.trofeet i{width:72%;aspect-ratio:1;background:url(ammukset.webp) 0 0/400% 400%;filter:brightness(.18) grayscale(1) drop-shadow(0 0 1px #ceb08a)}
 .trofeet span{margin:4px 0;color:#e5ccac}
 .trofeet small{margin-top:auto;color:#cfbaa5}
 .trofeet .ansaittu{background:radial-gradient(ellipse at 50% 30%,#794622,#201009 73%);border-color:#ce9647}
@@ -264,3 +264,8 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .sijat>div{display:grid;grid-template-columns:30px 34px 1fr 30px;align-items:center;padding:4px 0;border-bottom:1px solid #fff2}
 .sijat b,.sijat .minun{color:#ffd473}
 .sijat .minun{background:#654324}
+
+/* Pienellä puhelimella voittoikkunan kaikki napit näkyvät kerralla */
+@media(max-height:700px){.paluu{height:62px}}
+@media(max-height:620px){.taulu:has(.paluu){gap:5px;padding-block:12px}.paluu{height:46px}.taulu:has(.paluu) .tahdet{--k:38px}.taulu:has(.paluu.edut,.paluu~.edut) .paluu{display:none}}
+.saaliskuva{-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}

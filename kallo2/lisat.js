@@ -11,7 +11,7 @@ function tulokset(b){
  }
  ikkuna('<div class="saaliskuva '+(b.osumat?'pamaus':'')+'"></div><h2>'+(b.kisa?'Odinin koetus':'Kultasade')+'</h2><p class="kes">Keräsit '+pisteet+' kultaa'+(b.osumat?' · Pommi päätti kierroksen!':' · Aika loppui')+'</p>'+
  (b.kisa?'<p class="kes">Päivän paras '+S.parasKulta+'<br>'+(palkinto?'Palkinto +30 kultaa':S.palkittu?'Päiväpalkinto saatu':'Kerää 15 kultaa ja saat 30 lisää')+'</p>':'')+
- (b.kisa?(viikko?'<p class="kes">Viikkopalkinto +100 kultaa</p>':'')+'<button data-lista>Tulostaulukot · julkaise tulos</button>':'')+
+ (b.kisa?(viikko?'<p class="kes">Viikkopalkinto +100 kultaa</p>':'')+'<button data-lista>Tulostaulukot'+(julkaistava?' · julkaise tulos':'')+'</button>'+(!b.lippu?'<p class="kes">Paikallinen kierros · ei verkkovarmennusta</p>':''):'')+
  '<button class="go" data-u>Uudestaan</button><button data-k>Kotirantaan</button>',e=>{
   if(!e.target.closest('button'))return;
   if(e.target.closest('[data-lista]'))return kisaTaulu();
@@ -212,7 +212,7 @@ function piirraSaa(t){
  c.restore()
 }
 
-const edutKuva=new Image();edutKuva.src='edut.png';
+const edutKuva=new Image();edutKuva.src='edut.webp';
 const selite=[
  'Laiva korjautuu vähitellen. Saat 5 % kestävyydestä takaisin 10 sekunnissa.',
  'Laiva levenee 35 %. Viikinkejä on helpompi napata.',
@@ -270,7 +270,7 @@ function kolikkorata(b){
  if(b.rata===2)return 46+308*Math.abs((n+t)%16-8)/8;
  return 200+158*Math.sin(n*.39+t);
 }
-// Kuvajärjestys tiedostossa ammukset.png
+// Kuvajärjestys tiedostossa ammukset.webp
 const AMMUKSET=['jatti','fenrir','kaarme','peikkoemo','tulijatti','hel','jaarli','meri','routa','kaappari','amiraali','sakset','turso'];
 function piirraAmmus(o,t){
  const im=lataaK('ammukset'),q=im.naturalWidth/4,i=AMMUKSET.indexOf(o.pomo);
@@ -292,7 +292,7 @@ function taloKuva(k,l){
  const x=['muuri','tori','paja','kasarmi'].indexOf(k),y=Math.min(3,Math.floor(l/3));
  if(x<0)return '<img src="k'+y+'_'+k+'.webp" alt="">';
  const alku=[0,295,575,870][y],h=[290,277,290,380][y];
- return '<svg class="talo" style="aspect-ratio:313.5/'+h+'" viewBox="'+(x*313.5)+' '+alku+' 313.5 '+h+'" aria-hidden="true"><image href="rakennukset.png" width="1254" height="1254"/></svg>'
+ return '<svg class="talo" style="aspect-ratio:313.5/'+h+'" viewBox="'+(x*313.5)+' '+alku+' 313.5 '+h+'" aria-hidden="true"><image href="rakennukset.webp" width="1254" height="1254"/></svg>'
 }
 
 function hylkyrivi(y){
@@ -661,7 +661,7 @@ function runkoKoriste(l,w){
  c.restore()
 }
 function alusKuva(i,l=1){
- const kuva=i<2?'<img src="'+(i?'korppilaiva.png':'laiva2.webp')+'" alt="">':'<svg viewBox="'+ruutuAlus(i).join(' ')+'" aria-hidden="true"><image href="laivasto.png" width="1448" height="1086"/></svg>';
+ const kuva=i<2?'<img src="'+(i?'korppilaiva.webp':'laiva2.webp')+'" alt="">':'<svg viewBox="'+ruutuAlus(i).join(' ')+'" aria-hidden="true"><image href="laivasto.webp" width="1448" height="1086"/></svg>';
  return '<span class="aluskuva aste'+l+'">'+kuva+'</span>'
 }
 function telakka(i=alus(),paluu=null){
@@ -795,6 +795,8 @@ setInterval(vaihdaValo,60000);
 document.addEventListener('visibilitychange',vaihdaValo);
 
 // Kilpailussa jaetaan vain valittu tunnus ja tulos. Laitteen avain ei näy listalla.
+// Palvelin ei ohjaa /wp-json-osoitteita WordPressille, siksi rest_route.
+const KISA='/?rest_route=/kallo2/v2/kisa';
 function kisaNimi(n){
  return ['Meri','Yö','Kulta','Huurre','Usva','Myrsky','Jää','Tuli'][n>>3]+['karhu','haukka','susi','kettu','korppi','peikko','ilves','kotka'][n%8]
 }
@@ -822,8 +824,8 @@ function kisaAvain(){
  }
  return a
 }
-function kisaTaulu(jakso='paiva',laheta=false){
- const pv=paiva(),tulos=S.paiva===pv?S.parasKulta:0;
+function kisaTaulu(jakso='paiva',laheta=false,poista=false){
+ const pv=paiva(),kierros=julkaistava?.pv===pv?julkaistava:null,tulos=S.paiva===pv?S.parasKulta:0;
  const viikonSaalis=S.viikko?.alku===kisaViikko(pv)?Object.values(S.viikko.paivat).filter(n=>n>=15).length:0;
  S.kisanimi??=Math.floor(Math.random()*64);S.kisakuva??=0;
  const valinnat={paiva:'Tänään',viikko:'Viikko',kaikki:'Kaikkien aikojen'};
@@ -833,12 +835,13 @@ function kisaTaulu(jakso='paiva',laheta=false){
  <div class="sijat" aria-live="polite">Haetaan tuloksia…</div>
  <div class="jaksot"><button data-kuva aria-label="Vaihda muotokuva">${pk(VJ[S.kisakuva])}</button><button data-nimi>${kisaNimi(S.kisanimi)} ↻</button></div>
  <p>Oma päiväennätys ${tulos} · ${viikonSaalis>=3?'Viikkopalkinto saatu':'15 kultaa kolmena päivänä → +100 kultaa ('+viikonSaalis+'/3)'}</p>
- ${tulos?'<button data-jaa>Julkaise päivän paras</button><p>Nimi, kuva ja pisteet näkyvät muille. Tunnus on selainkohtainen.</p>':''}
+ ${kierros?'<button data-jaa>Julkaise kierros · '+kierros.pisteet+'</button><p>Palvelin tarkistaa laivan liikkeet. Nimi, kuva ja pisteet näkyvät muille.</p>':julkaistava?'<p>Päivä vaihtui. Pelaa uusi kierros tämän päivän listalle.</p>':''}
  <button class="go" data-pelaa>Pelaa · 15 sekuntia</button>
- <button data-koti>Kotisatamaan</button></section>`,e=>{
+ <button data-koti>Kotisatamaan</button><button data-poista hidden>Poista tulokseni listoilta</button></section>`,e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-pelaa')){AANI.heraa();sulje();harjoittele(true);return}
   if(b.hasAttribute('data-koti')){sulje();koti();return}
+  if(b.hasAttribute('data-poista')){if(b.dataset.varma)kisaTaulu(jakso,false,true);else{b.dataset.varma='1';b.textContent='Poistetaanko varmasti?'}return}
   if(b.hasAttribute('data-nimi'))S.kisanimi=(S.kisanimi+1)%64;
   if(b.hasAttribute('data-kuva'))S.kisakuva=(S.kisakuva+1)%VJ.length;
   if(b.hasAttribute('data-kuva')||b.hasAttribute('data-nimi')){
@@ -853,8 +856,12 @@ function kisaTaulu(jakso='paiva',laheta=false){
   const ohjain=new AbortController(),aika=setTimeout(()=>ohjain.abort(),8000);
   try{
    const body={jakso,avain:kisaAvain()};
-   if(laheta&&tulos)Object.assign(body,{pv,pisteet:tulos,nimi:S.kisanimi,kuva:S.kisakuva});
-   const r=await fetch('/wp-json/kallo2/v1/kisa',{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify(body),signal:ohjain.signal});
+   if(laheta&&kierros)Object.assign(body,{...kierros,nimi:S.kisanimi,kuva:S.kisakuva});
+   if(poista)body.poista=true;
+   const r=await fetch(KISA,{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify(body),signal:ohjain.signal});
+   // Jos vastaus katosi matkalla, tulos voi jo olla listalla. Haetaan silloin vain lista.
+   if(r.status===400&&body.lippu&&kierros.yritetty){if(julkaistava===kierros)julkaistava=null;kisaTaulu(jakso);return}
+   if(r.status===400){lista.textContent='Kierrosta ei voitu vahvistaa. Pelaa uusi kierros.';return}
    if(!r.ok)throw Error();
    const rivit=await r.json();if(!Array.isArray(rivit))throw Error();
    lista.replaceChildren();
@@ -865,8 +872,54 @@ function kisaTaulu(jakso='paiva',laheta=false){
     div.innerHTML=`<b>${sija}.</b>${pk(VJ[k])}<span>${kisaNimi(n)}${oma?' · sinä':''}</span><b>${p}</b>`;
     lista.append(div)
    }
-   if(laheta&&jaa)jaa.textContent='Julkaistu ✓';
-  }catch{lista.textContent='Tulospalvelu ei ole käytettävissä. Oma ennätys säilyy laitteella.'}
-  finally{clearTimeout(aika);if(jaa)jaa.disabled=false}
+   const pois=$('.kilpailu [data-poista]');if(pois)pois.hidden=!rivit.some(x=>x[4]);
+   if(laheta&&jaa){if(julkaistava===kierros)julkaistava=null;jaa.textContent='Julkaistu ✓';jaa.dataset.valmis='1'}
+  }catch{if(laheta&&kierros)kierros.yritetty=true;lista.textContent='Tulospalvelu ei ole käytettävissä. Oma ennätys säilyy laitteella.'}
+  finally{clearTimeout(aika);if(jaa&&!jaa.dataset.valmis)jaa.disabled=false}
  })()
 }
+async function kierroslippu(b){
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),5000);
+ try{
+  const r=await fetch(KISA,{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify({avain:kisaAvain(),jakso:'paiva',aloita:true}),signal:stop.signal});
+  if(!r.ok)return;
+  const data=await r.json();
+  if(data.pv===b.paiva&&data.lippu)b.lippu=data.lippu
+ }catch{}finally{clearTimeout(timer);b.odottaa=false}
+}
+// 30 askelta sekunnissa, 400 × 700 pelialue kaikilla näytöillä.
+function kilpailuAskel(b,dt){
+ if(!G.liik||b.odottaa)return;
+ b.aikaYli+=dt;
+ while(b.aikaYli>=1/30&&!G.loppu){
+  b.aikaYli-=1/30;
+  const f=b.liikkeet.length,edellinen=b.y;
+  G.x+=raja(Math.round(G.tx)-G.x,-24,24);
+  b.y+=raja(raja(Math.round(G.ty*700/H),183,612)-b.y,-24,24);
+  G.y=b.y*H/700;
+  b.liikkeet.push(G.x*1000+b.y);
+  b.aika=(449-f)/30;
+  if(f<390&&20*f>=147*b.n){
+   let x=Math.round(kolikkorata(b));
+   if(++b.n%8===6){
+    G.kiv.push({x,pommi:true,t:0,h:58});AANI.soi('varoitus');
+    x=x<200?350:50
+   }
+   G.kiv.push({x,g:1,t:0,h:58})
+  }
+  for(const o of G.kiv){
+   o.t+=1/30;o.h+=12;o.y=o.h*H/700;
+   if(o.h>=b.y-16-Math.abs(edellinen-b.y)&&o.h<b.y+36&&Math.abs(G.x-o.x)<64){
+    if(o.pommi){b.osumat++;b.aika=0;G.kiv=[];AANI.soi('pamaus');break}
+    o.ok=true;purkaus(o.x,o.y-18,3,44,.32);G.kulta++;G.kei=.09;AANI.soi('kilahdus',G.kulta-b.alku)
+   }
+  }
+  G.kiv=G.kiv.filter(o=>!o.ok&&o.h<730);
+  if(!b.aika){
+   G.loppu=1;if(!b.osumat)AANI.soi('aarre');
+   julkaistava=b.lippu&&G.kulta>b.alku?{lippu:b.lippu,liikkeet:b.liikkeet,pv:b.paiva,pisteet:G.kulta-b.alku}:null;
+   tulokset(b)
+  }
+ }
+}
+let julkaistava=null;

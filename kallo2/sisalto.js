@@ -59,7 +59,7 @@ const HYLKY=[
 ];
 const HY_LAJI={i:'jaa',d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'kova'};
 
-// Järjestys vastaa rannikon-vaki.png:n yhdeksää ruutua.
+// Järjestys vastaa rannikon-vaki.webp:n yhdeksää ruutua.
 const LAJIT={
  mursu:['Mursu',1.45,12,.89,'keinuu', 'Keinuu hitaasti sivuille.'],
  korppi:['Yökorppi',.82,9,1.3,'liito','Liitää laidalta toiselle.'],
