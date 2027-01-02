@@ -62,11 +62,11 @@ const HY_LAJI={d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'
 const LAJIT={
  mursu:['Mursu',1.45,12,.89,'keinuu', 'Keinuu hitaasti sivuille.'],
  korppi:['Yökorppi',.82,9,1.3,'liito','Liitää laidalta toiselle.'],
- huurre:['Huurrejätti',2.45,17,.74,'','Kestää monta osumaa.'],
+ huurre:['Huurrejätti',2.45,17,.74,'','Kestää monta osumaa. Kartasta 10 alkaen seuraa laivaa.'],
  konna:['Suokonna',1.2,11,.95,'loikka','Loikkaa sivuun lyhyin hypyin.'],
  kekale:['Hiilivahti',1.85,14,.86,'','Ampuu palavia kekäleitä.'],
  haamu:['Kalmanhenki',1.25,12,1.08,'liito','Vaeltaa poikittain.'],
- rosvo:['Hylkyrosvo',1.25,11,1,'keinuu','Väistelee ja ampuu nuolia.'],
+ rosvo:['Hylkyrosvo',1.25,11,1,'keinuu','Väistelee ja ampuu kaksi nuolta viuhkana Hylkyrannikolta alkaen.'],
  rapu:['Rautarapu',1.7,13,.85,'loikka','Väistää sivuttain panssarinsa suojassa.'],
  karju:['Metsäkarju',1.12,12,1.35,'ryntays','Pysähtyy ennen rynnäkköä.']
 };

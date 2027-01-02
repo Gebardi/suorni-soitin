@@ -168,11 +168,11 @@ function maisema(){
  return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
- }).join('')+'<img class="vene" src="laiva2.webp" alt="Oma laiva laiturissa"></div>';
+ }).join('')+satamaElo()+'<img class="vene v'+Math.min(3,Math.floor(tal("muuri")/3))+'" src="laiva2.webp" alt="Oma laiva laiturissa"></div>';
 }
 function talo(k){
  const l=tal(k),n=TAL[k],h=THIN(k,l),m=l>=TMAX;
- ikkuna('<h2>'+n.n+' · '+l+'</h2><p class="kes">'+n.t(l)+(m?' · Valmis':' → '+n.t(l+1))+'</p>'+(m?'':'<button data-osta class="go" '+(S.raha<h?'disabled':'')+'>'+(S.raha<h?'Puuttuu '+(h-S.raha):'Paranna · '+h)+' kultaa</button>')+'<button data-sulje>Takaisin kylään</button>',e=>{
+ ikkuna('<h2>'+n.n+' · '+l+'</h2><p class="kes">'+n.t(l)+(m?' · Valmis':' → '+n.t(l+1))+'</p>'+(k==='muuri'?varusteet(l):'')+(m?'':'<button data-osta class="go" '+(S.raha<h?'disabled':'')+'>'+(S.raha<h?'Puuttuu '+(h-S.raha):'Paranna · '+h)+' kultaa</button>')+'<button data-sulje>Takaisin kylään</button>',e=>{
   if(e.target.closest('[data-osta]')&&!m&&S.raha>=h){S.raha-=h;S.tal[k]=l+1;tallenna();AANI.soi('valinta');sulje();koti()}
   else if(e.target.closest('[data-sulje]'))sulje();
  });
@@ -196,7 +196,7 @@ function jouset(dt){
  if(G.voitto)return;
  G.jousi-=dt;
  if(G.jousi<=0&&G.vih.some(v=>v.hp>0&&v.y<G.y&&Math.abs(v.x-G.x)<v.r+4)){
-  G.omanuolet.push({x:G.x,y:G.y-16});G.jousi=1.65;AANI.soi('jousi');
+  G.omanuolet.push({x:G.x,y:G.y-16});G.jousi=tal("muuri")>=6?1.4:1.65;AANI.soi('jousi');
  }
  for(const a of G.omanuolet){
   a.y-=dt*470;
@@ -299,6 +299,9 @@ function rannikkorivi(y){
 }
 function liiku(v,dt){
  const tapa=LAJIT[v.k]?.[4];
+ if(v.k==='huurre'&&G.i>=9&&v.y>YL){
+  v.x+=raja(G.x-v.x,-dt*21,dt*21);return .95;
+ }
  if(!tapa)return 1;
  v.aika=(v.aika||0)+dt;
  const t=v.aika;
@@ -369,4 +372,60 @@ function piirraAalto(t){
   }
  }
  c.restore()
+}
+
+// Veistämön varusteet seuraavat myös aiempia tallennuksia.
+function varusteet(l){
+ return ['Taso 3 · Leveä runko +8 %','Taso 6 · Jousen lataus 1,4 s','Taso 9 · Rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
+}
+function satamaElo(){
+ const savu=[17,50,82].map((x,i)=>'<i class="savu" style="left:'+x+'%;animation-delay:-'+i*1.3+'s"></i>').join('');
+ return '<div class="elo">'+savu+'<div class="lokit"><i></i><i></i><i></i></div>'+
+ [0,1,2].map(i=>'<div class="kulkija k'+i+'"><i></i></div>').join('')+
+ '<div class="soutu"><img src="laiva2.webp" alt=""></div><div class="lohi"><i></i></div><div class="valke"></div></div>';
+}
+function kita(dt){
+ if(![13,22,26,28].includes(G.i))return;
+ if(G.ranta||G.pomo||G.voitto||G.sade){G.kita=null;return}
+ if(!G.kita&&G.t>=(G.seurKita??8)){
+  G.kita={x:G.x,alku:G.x,y:G.y,t:0,imu:0,patsas:G.i===22};G.seurKita=G.t+20;
+  sano(G.kita.patsas?'Väistä liikkuvaa vesipatsasta!':'Väistä pyörteen silmää!');
+ }
+ const a=G.kita;if(!a)return;
+ a.t+=dt;
+ if(a.t>6){G.kita=null;return}
+ if(a.t<2)return;
+ if(a.patsas)a.x=a.alku+(a.alku<200?1:-1)*30*(a.t-2);
+ const d=Math.hypot(a.x-G.x,a.y-G.y);
+ a.imu=d<38?a.imu+Math.min(dt,a.t-2):0;
+ if(a.imu>=1.5){G.kita=null;roiske(G.x,G.y);vahinko(G.hp+1)}
+}
+function piirraKita(){
+ const a=G.kita;if(!a||G.sade||G.loppu)return;
+ const t=a.t,on=t>=2;
+ c.save();c.translate(a.x,a.y);
+ if(a.patsas){
+  for(let i=0;i<30;i++){
+   const h=i*5,x=Math.sin(i*.18+t*3)*i*.56,r=9+i*i*.066;
+   c.beginPath();c.ellipse(x,-h,r,r*.23,0,0,Math.PI*2);
+   c.fillStyle='#b9e6ef21';c.fill();
+   c.beginPath();c.ellipse(x,-h,r,r*.23,0,t*6+i*.24,t*6+i*.24+3.4);
+   c.strokeStyle=i%2?'#e1f7f999':'#54879999';c.lineWidth=2;c.stroke();
+  }
+ }
+ const g=c.createRadialGradient(0,0,2,0,0,70);
+ g.addColorStop(0,'#000812');g.addColorStop(.52,'#0a3847');g.addColorStop(1,'#26a9af00');
+ c.globalAlpha=on?1:.6;c.fillStyle=g;c.fillRect(-70,-70,140,140);
+ for(let j=0;j<21;j++){
+  const r=8+(j*13+60-t*24%60)%60,h=t*3+j*2.4;
+  c.beginPath();c.arc(0,0,r,h,h+.55+r/90);
+  c.lineWidth=1+j%3;c.strokeStyle=['#a6eee4aa','#fffde8aa','#62b4b988'][j%3];c.stroke();
+ }
+ c.globalAlpha=1;c.strokeStyle=on?'#fb5f40':'#ffce70';c.lineWidth=2;
+ c.setLineDash([5,4]);c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.stroke();c.setLineDash([]);
+ if(a.imu){c.lineWidth=5;c.beginPath();c.arc(0,0,40,-Math.PI/2,Math.PI*(a.imu/1.5*2-.5));c.stroke()}
+ c.font='bold 15px sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#091621';c.fillStyle='#ffdf95';
+ const nimi=a.patsas?'Vesipatsas '+(a.alku<200?'→':'←'):'Pyörre';
+ const s=a.imu?'VÄISTÄ!':on?nimi:nimi+' · '+Math.ceil(2-t);
+ c.strokeText(s,0,-64);c.fillText(s,0,-64);c.restore();
 }

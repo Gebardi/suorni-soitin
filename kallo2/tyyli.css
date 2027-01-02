@@ -132,3 +132,50 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky.kartat b{font-size:clamp(13px,3.8vw,16px);color:#ffe5bd;overflow-wrap:anywhere}
 #hylky.kartat button{padding:0;min-height:44px;min-width:0;font-size:19px}
 #hylky.kartat button:last-child{color:#ffcf69}
+/* Tumma merikartta ja kaksi ohutta, lovettua mittaria */
+#hud.palkki:before{border:0;border-image:none;background:linear-gradient(#07151dfc,#07151de8 70%,transparent);filter:none}
+#hud{gap:9px;padding-bottom:15px}
+#hud .mittarit{padding:0;gap:4px}
+#hud .pal{height:23px;border:0;background:none;box-shadow:none;padding:0 0 0 29px}
+#hud .pal:before,#hud .pal i{content:"";position:absolute;inset:auto 0 0 29px;height:5px;border-radius:0;clip-path:polygon(0 50%,4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%);background:#554d40}
+#hud #hp i{background:linear-gradient(90deg,#339f86,#93e3bd)}
+#hud.hata #hp i{background:#ff7052}
+#hud #xp i{background:linear-gradient(90deg,#c8853a,#ffdc83)}
+#hud.pomo #xp i{background:#ed735b}
+#hud .pal span{padding:0 0 0 32px;text-align:left;color:#fff1cf;font:700 14px/17px "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums}
+#hud .pal .me{--k:26px;left:0;top:-1px}
+#hud .kukkaro{--k:32px;font-size:16px}
+.elo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vene.v1,.vene.v2,.vene.v3{width:48%;left:26%}
+.vene.v2,.vene.v3{filter:drop-shadow(0 4px 2px #092125ab) saturate(1.35)}
+.vene.v3{filter:drop-shadow(0 3px 2px #092125ab) saturate(1.3) brightness(1.15)}
+.savu{position:absolute;top:11%;width:10px;height:14px;background:#ffeacb88;border-radius:50%;filter:blur(3px);animation:savua 4s infinite}
+@keyframes savua{to{transform:translate(24px,-46px) scale(2.7);opacity:0}}
+.lokit{position:absolute;top:6%;animation:lento 19s linear infinite}
+.lokit i{position:absolute;width:18px;height:7px;animation:siipi 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 1px 1px #122)}
+.lokit i:before,.lokit i:after{content:"";position:absolute;width:10px;height:6px;border-top:2px solid ivory;border-radius:50%;transform:rotate(25deg)}
+.lokit i:after{left:8px;transform:rotate(-25deg)}
+.lokit i+i{left:22px;top:11px;animation-delay:-.8s}
+.lokit i:last-child{left:41px;top:-4px;animation-delay:-.3s}
+@keyframes siipi{to{transform:scaleY(-.45)}}
+@keyframes lento{from{left:-20%}50%{top:12%}to{left:103%}}
+.kulkija{position:absolute;top:61%;left:15%;animation:polku 13s ease-in-out infinite alternate}
+.kulkija i{display:block;width:8px;height:10px;border-radius:4px 4px 2px 2px;background:#a94221;box-shadow:0 0 0 1px #412514,0 4px 0 -1px #322019,0 6px 3px #24140699;animation:askel .37s infinite alternate}
+.kulkija i:before{content:"";position:absolute;top:-6px;background:#efb177;width:7px;height:5px;border-radius:50%;border-top:3px solid #58341d}
+.kulkija.k1{top:65%;animation-delay:-8s;animation-duration:17s}
+.kulkija.k1 i{background:#236365}
+.kulkija.k2{top:32%;animation-delay:-4s}
+.kulkija.k2 i{background:#c78d36}
+@keyframes polku{to{left:83%}}
+@keyframes askel{to{transform:translateY(-2px) rotate(6deg)}}
+.soutu{position:absolute;top:84%;width:16%;animation:lentoVene 37s linear -9s infinite}
+.soutu img{width:100%;animation:keinu 1.5s infinite alternate}
+@keyframes lentoVene{from{left:-18%}to{left:105%}}
+.valke{position:absolute;left:9%;bottom:8%;width:16px;height:1px;background:#fff9;box-shadow:18px -8px #fff8,224px 2px #fff8,250px -14px #fff9,16px 14px #fff9;animation:kimallus 2.6s alternate infinite}
+@keyframes kimallus{to{transform:translateX(10px);opacity:.1}}
+@media(prefers-reduced-motion:reduce){.elo *{animation:none!important}.soutu,.lokit{display:none}}
+.lohi{position:absolute;left:77%;top:81%;width:17px;height:7px;animation:loikka 7s infinite}
+.lohi i{display:block;width:100%;height:100%;border-radius:65% 45% 45% 65%;background:linear-gradient(#104457,#9cbfba 50%,#ffe8ac)}
+.lohi i:after{content:'';position:absolute;right:-5px;top:-2px;border-right:7px solid #98b3ac;border-block:5px solid transparent}
+@keyframes loikka{0%,80%,100%{opacity:0}81%{opacity:1;transform:rotate(60deg)}87%{transform:translate(-19px,-21px)}93%{opacity:1;transform:translate(-42px,2px) rotate(-60deg)}94%{opacity:0;transform:translate(-44px,5px)}}
+@media(prefers-reduced-motion:reduce){.lohi{display:none}}
