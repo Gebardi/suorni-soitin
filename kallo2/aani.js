@@ -15,7 +15,7 @@ const AANI=(()=>{
  const hiljaa=()=>{try{odota&&odota.stop()}catch{}odota=0};
  const sav=(f,t,l,v=.3,ty='triangle',f2)=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+l);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.008);g.gain.exponentialRampToValueAtTime(.001,a+l);o.connect(g);g.connect(fx);o.start(a);o.stop(a+l+.02)};
  const kohi=(t,l,v,f,q=1,ty='bandpass')=>{const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),a=ac.currentTime+t;n.buffer=koh;b.type=ty;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+l);n.connect(b);b.connect(g);g.connect(fx);n.start(a,Math.random()*.5);n.stop(a+l)};
- const F={pamaus(){kohi(0,.27,.39,840,.6);sav(145,0,.24,.29,"triangle",33)},varoitus(){kohi(0,.21,.08,3800)},
+ const F={jousi(){kohi(0,.085,.09,2600);sav(580,0,.1,.07,"triangle",145)},ranta(){kohi(0,.46,.12,560);sav(143,.11,.21,.17,"triangle",68)},pamaus(){kohi(0,.27,.39,840,.6);sav(145,0,.24,.29,"triangle",33)},varoitus(){kohi(0,.21,.08,3800)},
   nappi(){sav(300,0,.06,.16,'sine',200)},ok(){sav(520,0,.14,.18)},heitto(){kohi(0,.12,.16,900,1.2);sav(240,0,.09,.07,'sine',420)},
   osuma(){sav(150+Math.random()*60,0,.07,.22,'triangle',70);kohi(0,.04,.25,1500)},kova(){sav(110,0,.16,.4,'sine',45);kohi(0,.1,.45,700)},
   tuho(){kohi(0,.16,.35,500);sav(190,0,.14,.16,'square',60)},nappaus(n){sav(440*Math.pow(1.06,Math.min(n||0,14)),0,.1,.2);sav(880*Math.pow(1.06,Math.min(n||0,14)),.03,.1,.1)},

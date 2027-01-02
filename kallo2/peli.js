@@ -20,7 +20,7 @@ const LA=()=>H-raja(H*.235,140,195),LY=()=>G?G.y:LA(),AR=()=>H-88,YR=()=>YL+(G?.
 const rii=k=>G.rii[k]||0,lev=()=>104*(G.edut[1]?1.35:1)*(1+.17*rii('kilvet'));
 function aloita(i){
  const K=KAR(i),L=K.L;
- G={saa:olosuhde(i),edut:{},lahjat:[],kirves:0,aallot:[],i,L,nou:{},K,kes:[25,32,40][i]??K.a,kh:K.h,t:0,hp:0,max:100+12*tal('muuri'),xp:0,tar:5,lvl:1,kulta:0,mie:[],vih:[],kiv:[],nuo:[],vaa:[],hiu:[],num:[],sal:[],rii:{},x:W/2,tx:W/2,y:LA(),ty:LA(),riv:0,valinnat:0,putki:0,paras:0,kaadot:0,tara:0,hid:0,osu:0,vai:0,poik:0,loppu:0,op:S.opit?9:0,hei:0};
+ G={omanuolet:[],jousi:1.4,pudotus:10,etuja:0,saa:olosuhde(i),edut:{},lahjat:[],kirves:0,aallot:[],i,L,nou:{},K,kes:[25,32,40][i]??K.a,kh:K.h,t:0,hp:0,max:100+12*tal('muuri'),xp:0,tar:5,lvl:1,kulta:0,mie:[],vih:[],kiv:[],nuo:[],vaa:[],hiu:[],num:[],sal:[],rii:{},x:W/2,tx:W/2,y:LA(),ty:LA(),riv:0,valinnat:0,putki:0,paras:0,kaadot:0,tara:0,hid:0,osu:0,vai:0,poik:0,loppu:0,op:S.opit?9:0,hei:0};
  if(G.saa)sano(G.saa);G.hp=G.max;liity([auki().includes(S.aloittaja)?S.aloittaja:auki()[0]]);
  for(let k=0;k<3;k++)rivi(YL+RU*.6+k*RU);
  G.valinnat=1+Math.floor(tal('talo')/3)-(S.opit?0:1);
@@ -28,7 +28,7 @@ function aloita(i){
 function liity(ids,lv=ids.length>1?3:htah(ids[0])){const m={ids,lv,til:'laiva',x:G.x,y:LY()-20,vx:0,vy:0,cd:.3+G.mie.length*.1,voi:1,ku:0,os:0,ohi:new Map,uusi:1};G.mie.push(m);return m}
 const PER=10;
 const hpK=()=>PER*G.kh*(.8+G.t/75+Math.pow(G.t/120,2));
-function uusiV(k,x,y,e={}){const d=VIH[k]||{h:1,d:25,x:14},w=(d.w||1)*RU,h=hpK()*d.h*(.9+R()*.2);const v={k,x,y,r:w*.43,hp:h,max:h,d:d.d,xv:d.x,va:d.v||1,val:0,jaa:0,palo:0,pv:0,vai:R()*6,am:2+R()*4,...e};G.vih.push(v);return v}
+function uusiV(k,x,y,e={}){const d=VIH[k]||{h:1,d:25,x:14},w=(d.w||1)*RU,h=hpK()*d.h*(.9+R()*.2);const v={k,x,y,r:w*.43,hp:h,max:h,d:d.d,xv:d.x,va:d.v||1,val:0,jaa:0,palo:0,pv:0,vai:R()*6,am:2+R()*4,...e};v.ampuja=k==='jousi'||(k==='draugr'&&G.i>=1&&G.vih.length%9===2);G.vih.push(v);return v}
 function rivi(y=YL-RU*.7){
  const p=G.K.v,su=Object.values(p).reduce((a,b)=>a+b),tih=raja(.42+G.t/420,.42,.72);G.riv++;let var2=-1;
  for(let c=0;c<7;c++){if(c===var2)continue;
@@ -41,14 +41,18 @@ function rivi(y=YL-RU*.7){
   uusiV(k,(c+.5)*RU,y)}
 }
 function pomo(iso){const k=iso?G.L.p:'vartija',h=hpK()*(iso?26:11),v=uusiV(k,W/2,-90,{pomo:1,iso,r:iso?74:52,hp:h,max:h,d:60,xv:iso?0:24,am:3});G.pomo=v;AANI.soi('torvi');sano((iso?PMO[k]:'Vartija')+'!');if(iso)AANI.huuda('kertoja',1,1);G.tara=.5}
-const nopeus=()=>(9.5+G.t*.028)*(1-.12*rii('halla'));
+const nopeus=()=>((9.5+G.t*.028)*(G.i>=4?1.1:1))*(1-.12*rii('halla'));
 /* Osuma. m on viikinki tai null, kun vahinko tulee vaikutuksesta */
 function osu(v,d,vari='#fff',kr){
  if(v.hp<=0)return;v.hp-=d;v.val=.09;if(G.num.length<34)G.num.push({x:v.x+(R()-.5)*22,y:v.y-v.r*.5,t:.6,s:Math.max(1,Math.round(d)),c:vari,k:kr?1:0});
  if(v.hp<=0)kuole(v);
 }
 function kuole(v){
- G.kaadot++;if(!v.pomo&&G.kaadot%12===5&&!G.voitto)G.lahjat.push({x:v.x,y:v.y,i:Math.floor(R()*lahjat.length)});AANI.soi(v.pomo?'rajah':'tuho');hiuk(v.x,v.y,v.pomo?46:9,v.k==='jaa'?'#cfeefb':'#e8d7b0',v.pomo?300:150);
+ G.kaadot++;if(!v.pomo&&G.kaadot>=G.pudotus&&!G.voitto&&!G.ranta&&!G.lahjat.length&&G.etuja<Math.min(4,1+Math.floor(G.i/4))&&G.vii>=(G.seuraavaEtu||7)){
+  G.pudotus=G.kaadot+30;G.etuja++;G.seuraavaEtu=G.vii+22;
+  const valinta=lahjat.map((_,i)=>i).filter(i=>i!==G.viimeEtu&&(i||G.hp<G.max));
+  G.viimeEtu=sat(valinta);G.lahjat.push({x:raja(v.x,25,W-25),y:v.y,i:G.viimeEtu});
+ }AANI.soi(v.pomo?'rajah':'tuho');hiuk(v.x,v.y,v.pomo?46:9,v.k==='jaa'?'#cfeefb':'#e8d7b0',v.pomo?300:150);
  for(let i=0;i<v.xv;i++)G.kiv.push({x:v.x+(R()-.5)*v.r,y:v.y,vx:(R()-.5)*120,vy:-60-R()*90,t:0});
  const kul=v.k==='arkku'?9:v.pomo?(v.iso?28:12):R()<.17+.07*rii('ahneus')?1:0;for(let i=0;i<kul;i++)G.kiv.push({g:1,x:v.x+(R()-.5)*v.r,y:v.y,vx:(R()-.5)*(kul>1?230:90),vy:-90-R()*150,t:0});
  if(v.k==='tynnyri'){AANI.soi('rajah');G.tara=.3;G.vaa.push({x:v.x,y:v.y,r:96,t:.3,raj:1});for(const o of[...G.vih])if(o!==v&&Math.hypot(o.x-v.x,o.y-v.y)<96+o.r*.5)osu(o,hpK()*1.7,'#ffb52e')}
@@ -98,7 +102,7 @@ function vahinko(d){G.hp-=d;G.putki=0;G.tara=.35;G.pun=.35;AANI.soi('auh');if(G.
 // Bonus jatkuu saman retken tulokseen. Harjoittelu ei muuta etenemistä.
 function kultasade(harjoitus,kisa=false){
  clearTimeout(sanoT);
- Object.assign(G,{saa:'',edut:{},lahjat:[],pimea:0,sade:{kisa,paiva:paiva(),osumat:0,n:0,aika:15,seuraava:0,alku:G.kulta,harjoitus},mie:[],vih:[],kiv:[],nuo:[],vaa:[],num:[],sal:[],hiu:[],op:9,uiO:0,ilmo:null,san:'',ranta:0,voitto:0});
+ Object.assign(G,{omanuolet:[],saa:'',edut:{},lahjat:[],pimea:0,sade:{rata:(kisa?Math.floor(Date.parse(paiva())/86400000):harjoitus?harjoitusN++:Math.floor(G.i/4))%3,kisa,paiva:paiva(),osumat:0,n:0,aika:15,seuraava:0,alku:G.kulta,harjoitus},mie:[],vih:[],kiv:[],nuo:[],vaa:[],num:[],sal:[],hiu:[],op:9,uiO:0,ilmo:null,san:'',ranta:0,voitto:0});
  AANI.soi('aarre');
 }
 function keraaKulta(dt){
@@ -107,7 +111,7 @@ function keraaKulta(dt){
  b.aika-=dt;
  if((b.seuraava-=dt)<=0&&b.aika>2){
   b.seuraava+=.245;
-  const x=W/2+(W/2-36)*Math.sin((15-b.aika)*1.62+(b.kisa?Number(b.paiva.slice(-2)):0));
+  const x=kolikkorata(b);
   if(++b.n%8===6){
    G.kiv.push({pommi:true,x,y:YL,t:0});AANI.soi('varoitus');
    G.kiv.push({g:1,x:x<W/2?W-50:50,y:YL,t:0});
@@ -119,9 +123,7 @@ function keraaKulta(dt){
   if(o.y>=G.y-16-G.dy&&o.y<G.y+36&&Math.abs(G.x-o.x)<lev()/2+12){
    o.ok=true;
    if(o.pommi){
-    b.osumat++;const miinus=Math.min(3,G.kulta-b.alku);G.kulta-=miinus;
-    G.tara=.23;G.pun=.14;AANI.soi('pamaus');hiuk(o.x,o.y,24,'#ff9944',195);
-    G.num.push({x:o.x,y:o.y-22,t:.75,s:'−'+miinus,c:'#ff9966',k:1});continue
+    b.osumat++;b.aika=0;AANI.soi('pamaus');G.kiv=[];break;
    }
    G.kulta++;G.kei=.09;AANI.soi('kilahdus',G.kulta-b.alku);
   }
@@ -129,7 +131,7 @@ function keraaKulta(dt){
  G.kei=Math.max(0,(G.kei||0)-dt);
  G.kiv=G.kiv.filter(o=>!o.ok&&o.y<H+20);
  if(b.aika>0)return;
- G.loppu=1;AANI.soi('aarre');
+ G.loppu=1;if(!b.osumat)AANI.soi('aarre');
  if(!b.harjoitus){lopeta(1);return}
  tulokset(b);
 }
@@ -144,7 +146,8 @@ function askel(dt){
  G.aallot=G.aallot.filter(a=>(a.t-=dt)>0);
  if(G.pimea>0)G.pimea-=dt;
  if(G.sade){keraaKulta(dt);return}
- lahjatAskel(dt);
+ const oliTauko=tauolla;lahjatAskel(dt);if(!oliTauko&&tauolla)return;
+ jouset(dt);
  /* Viholliset */
  const n=nopeus();
  if(!G.vih.length&&!G.pomo&&!G.voitto&&!G.ranta&&G.t<G.kes){
@@ -164,7 +167,7 @@ function askel(dt){
   if(v.palo>0){v.palo-=dt;v.ps=(v.ps||0)+dt;if(v.ps>.5){v.ps=0;osu(v,v.pv,'#ff9a4a');if(v.hp<=0)continue}}
   if(v.jaa>0){v.jaa-=dt;continue}
   if(v.pomo){v.y+=(v.y<(v.iso?YL+118:YL+50)?60:v.iso?0:n*.8)*dt;v.x=W/2+Math.sin(v.vai*.7)*(W/2-v.r-8);if(v.iso){v.am-=dt;if(v.am<=0&&v.y>YL)hyokkaa(v)}else if((v.am-=dt)<=0&&v.y>20){v.am=2.8;for(let i=-1;i<=(v.iso?1:-1);i++)G.nuo.push({x:v.x,y:v.y+v.r*.6,vx:v.iso?i*62:(G.x-v.x)*.25,vy:150,k:1,d:v.iso?11:9})}}
-  else{const e=v.y<YL+RU*1.3?3.2:1;v.y+=n*v.va*e*dt;if(v.k==='jousi'&&v.y>20&&v.y<H*.62&&(v.am-=dt)<=0){v.am=4.5;G.nuo.push({x:v.x,y:v.y+20,vx:(G.x-v.x)*.18,vy:170,d:7})}}
+  else{const e=v.y<YL+RU*1.3?3.2:1;v.y+=n*v.va*e*dt;if(v.ampuja&&v.y>20&&v.y<H*.62&&(v.am-=dt)<=0){v.am=5.5;G.nuo.push({x:v.x,y:v.y+20,vx:(G.x-v.x)*.18,vy:170,d:7})}}
   {const os=v.y+v.r*.7>LY()&&v.y-v.r*.6<LY()+24&&Math.abs(v.x-G.x)<lev()/2+v.r*.8;if(!v.iso&&(os||v.y>H-68)){if(v.k!=='arkku'){vahinko(v.d);hiuk(v.x,v.y,10,'#e2573a',180)}v.hp=0;v.meni=1;if(v.pomo&&!v.iso)G.pomo=null;if(G.loppu)return}}
  }
  G.vih=G.vih.filter(v=>v.hp>0);
@@ -211,12 +214,13 @@ function palkitse(o){if(o.k){S.hah[o.k]=Math.min(HMAX,hl(o.k)+2)}else S.tal[o.t]
 /* Kerran retkellä uponneen laivan saa takaisin: puolet kestosta ja kenttä tyhjäksi. Upotuksesta saatu kulta otetaan pois, koska se lasketaan lopussa uudelleen. */
 function jatkaTasta(){S.raha-=G.tulos.kul;S.pelit--;tallenna();G.jatko=1;G.loppu=0;G.tulos=null;G.hp=G.max*.6;G.nuo=[];G.vih=G.vih.filter(v=>v.pomo);for(const v of G.vih)v.y=Math.min(v.y,YL+RU*2.5);vetop=null;AANI.musiikki(G.K.pv?'pomo':G.i%2?'taistelu2':'taistelu');AANI.soi('torvi');sano('Takaisin pintaan!')}
 function lopeta(v,upp=0){
+ if(G.tulos)return;
  G.loppu=1;const ek=v&&G.i>=S.voitot,p=G.hp/G.max,t=v?p>.7?3:p>.35?2:1:0;
  const kul=Math.round((G.kulta+G.kaadot*.12+(v?14+G.i*3+(G.K.pv?25+G.i*4:0):0))*(1+.1*tal('tori'))*(1+.1*G.i));
  S.raha+=kul;S.pelit++;S.enn=Math.max(S.enn,G.kaadot);let uus=null;if(v){S.tah[G.i]=Math.max(S.tah[G.i]||0,t);if(ek){S.voitot=G.i+1;S.ret=G.i+1;if(AVA.filter(a=>a<=S.voitot).length>S.omat.length-1){uus=VJ.find(k=>!S.omat.includes(k));if(uus)S.omat.push(uus)}}}if(G.t>20)S.opit=1;tallenna();G.tulos={v,t,kul,uus};
  if(window.nopea)return;AANI.musiikki('');AANI.soi(v?'voitto':'havio');setTimeout(()=>AANI.huuda('kertoja',v?2:3,1),900);
- const nou=VJ.filter(k=>G.nou[k]),pal=v?palkinnot():[];let val=[0],mon=1;const etu=(e,t)=>`<button data-e="${e}"><b>${t}</b><small>${KAUPPA.merkki()}</small></button>`,edut=!KAUPPA.etuja()?'':v?`<div class="edut">${etu('kulta','Kulta ×2')}${pal.length>1?etu('toinen','Toinen palkinto'):''}</div>`:upp&&!G.jatko?`<div class="edut">${etu('jatka','Jatka tästä')}</div>`:'';setTimeout(()=>G?.loppu&&ikkuna(`<h2>${v?'Voitto!':'Laiva upposi'}</h2>${v?`<div class="tahdet">${[1,2,3].map(i=>me(8).replace('"me"',i<=t?'"me on"':'"me"')).join('')}</div>`:`<p class="kes">${G.p2?(G.K.pv?'Päävastus oli jo vastassa.':'Olit jo melkein perillä.'):`Pääsit ${Math.round(G.t/G.kes*100)} % matkasta.`} Vahvista kylää kullalla ja yritä uudelleen.</p>`}${nou.length?`<div class="nousut">${nou.map(k=>`<div>${pk(k)}<b>${hl(k)-G.nou[k]} → ${hl(k)}</b></div>`).join('')}</div>`:''}<p class="kes"><span class="kolikko"><img src="i_g.webp" alt="Kulta"><span class="saalis">+${kul}</span></span></p>${uus?`<div class="kortti leg">${pk(uus)}<div><em>Uusi viikinki liittyi miehistöön</em><b>${VII[uus].n}</b><p>${VII[uus].t}</p></div></div>`:''}${pal.length?`<p class="kes palo">Valitse palkinto</p><div class="palkinto">${pal.map((o,i)=>`<button data-p="${i}" aria-pressed="${!i}">${o.k?pk(o.k):`<img src="k${Math.min(3,Math.floor(tal(o.t)/3))}_${TAL[o.t].k||o.t}.webp" alt="">`}<b>${o.k?VII[o.k].n:TAL[o.t].n}</b><small>Taso ${o.k?`${hl(o.k)} → ${Math.min(HMAX,hl(o.k)+2)}`:`${tal(o.t)} → ${tal(o.t)+1}`}</small></button>`).join('')}</div>`:''}${edut}<button class="go iso" data-a="uus">${v?DEMO&&G.i>=DEMO-1?'Jatka':'Seuraava kartta':'Yritä uudelleen'}</button><button data-a="koti">Kotirantaan</button>`,e=>{const nay=()=>document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',val.includes(+b.dataset.p))),n=e.target.closest('[data-p]'),d=e.target.closest('[data-e]')?.dataset.e;if(n){const q=+n.dataset.p;if(!val.includes(q))val=[...val,q].slice(-mon);nay();AANI.soi('valinta');return}
-  if(d){if(performance.now()-avattu<400)return;KAUPPA.etu().then(on=>{if(!on||!G?.loppu)return;if(d==='jatka'){sulje();jatkaTasta();return}const a=$('.edut');if(d==='kulta'){S.raha+=kul;tallenna();$('.taulu .saalis').textContent='+'+kul*2;AANI.soi('raha');a.innerHTML='<p>Kulta tuplattu!</p>'}else{mon=2;val=[val[0],pal.findIndex((_,i)=>i!==val[0])];nay();AANI.soi('valinta');a.innerHTML='<p>Valitse kaksi palkintoa.</p>'}});return}const a=e.target.closest('[data-a]')?.dataset.a;if(!a||performance.now()-avattu<400)return;if(pal.length)val.forEach(i=>palkitse(pal[i]));sulje();const i=G.i+(v?1:0);KAUPPA.vali().then(()=>{if(DEMO&&i>=DEMO){koti();demoLoppu()}else a==='koti'?koti():lahde(i)})}),v?500:900);if(v&&ek&&G.K.pv)KAUPPA.voitettu();
+ const nou=VJ.filter(k=>G.nou[k]),pal=v?palkinnot():[];let val=[0],mon=1;const etu=(e,t)=>`<button data-e="${e}"><b>${t}</b><small>${KAUPPA.merkki()}</small></button>`,edut=!KAUPPA.etuja()?'':v?`<div class="edut">${etu('kulta','Kulta ×2')}${pal.length>1?etu('toinen','Toinen palkinto'):''}</div>`:upp&&!G.jatko?`<div class="edut">${etu('jatka','Jatka tästä')}</div>`:'';const tulos=()=>G?.loppu&&ikkuna(`<h2>${v?(G.sade?.osumat?'Pommi! Saalis turvassa':'Satamassa!'):'Laiva upposi'}</h2>${v?`<div class="tahdet">${[1,2,3].map(i=>me(8).replace('"me"',i<=t?'"me on"':'"me"')).join('')}</div>`:`<p class="kes">${G.p2?(G.K.pv?'Päävastus oli jo vastassa.':'Olit jo melkein perillä.'):`Pääsit ${Math.round(G.t/G.kes*100)} % matkasta.`} Vahvista kylää kullalla ja yritä uudelleen.</p>`}${nou.length?`<div class="nousut">${nou.map(k=>`<div>${pk(k)}<b>${hl(k)-G.nou[k]} → ${hl(k)}</b></div>`).join('')}</div>`:''}<p class="kes"><span class="kolikko"><img src="i_g.webp" alt="Kulta"><span class="saalis">+${kul}</span></span></p>${uus?`<div class="kortti leg">${pk(uus)}<div><em>Uusi viikinki liittyi miehistöön</em><b>${VII[uus].n}</b><p>${VII[uus].t}</p></div></div>`:''}${pal.length?`<p class="kes palo">Valitse palkinto</p><div class="palkinto">${pal.map((o,i)=>`<button data-p="${i}" aria-pressed="${!i}">${o.k?pk(o.k):`<img src="k${Math.min(3,Math.floor(tal(o.t)/3))}_${TAL[o.t].k||o.t}.webp" alt="">`}<b>${o.k?VII[o.k].n:TAL[o.t].n}</b><small>Taso ${o.k?`${hl(o.k)} → ${Math.min(HMAX,hl(o.k)+2)}`:`${tal(o.t)} → ${tal(o.t)+1}`}</small></button>`).join('')}</div>`:''}${edut}<button class="go iso" data-a="uus">${v?DEMO&&G.i>=DEMO-1?'Jatka':'Seuraava kartta':'Yritä uudelleen'}</button><button data-a="koti">Kotirantaan</button>`,e=>{const nay=()=>document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',val.includes(+b.dataset.p))),n=e.target.closest('[data-p]'),d=e.target.closest('[data-e]')?.dataset.e;if(n){const q=+n.dataset.p;if(!val.includes(q))val=[...val,q].slice(-mon);nay();AANI.soi('valinta');return}
+  if(d){if(performance.now()-avattu<400)return;KAUPPA.etu().then(on=>{if(!on||!G?.loppu)return;if(d==='jatka'){sulje();jatkaTasta();return}const a=$('.edut');if(d==='kulta'){S.raha+=kul;tallenna();$('.taulu .saalis').textContent='+'+kul*2;AANI.soi('raha');a.innerHTML='<p>Kulta tuplattu!</p>'}else{mon=2;val=[val[0],pal.findIndex((_,i)=>i!==val[0])];nay();AANI.soi('valinta');a.innerHTML='<p>Valitse kaksi palkintoa.</p>'}});return}const a=e.target.closest('[data-a]')?.dataset.a;if(!a||performance.now()-avattu<400)return;if(pal.length)val.forEach(i=>palkitse(pal[i]));sulje();const i=G.i+(v?1:0);KAUPPA.vali().then(()=>{if(DEMO&&i>=DEMO){koti();demoLoppu()}else a==='koti'?koti():lahde(i)})});if(v)satamaan(tulos);else setTimeout(tulos,900);if(v&&ek&&G.K.pv)KAUPPA.voitettu();
 }
 /* ---------- Ikkunat ja koti ---------- */
 let avattu=0,ikK=null;
@@ -230,15 +234,16 @@ function koti(){
  G=null;$('#hud').hidden=true;$('#neuvo').hidden=true;const e=$('#koti');e.hidden=false;AANI.musiikki('kyla');const i=S.ret=Math.min(S.ret,S.voitot,DEMO?DEMO-1:1e9);
  e.innerHTML=`<div class="otsa palkki"><span class="kukkaro vaaka">${me(2,'Kulta')}<b>${S.raha}</b></span><button class="merkki kirja" data-a="kirja" aria-label="Legendat">${me(6)}<b>${Object.keys(S.leg).length}/45</b></button><button class="merkki" data-a="aset" aria-label="Asetukset">${me(1)}</button></div>
  <h1>Kallo edellä 2</h1>
+ ${maisema()}
  <div class="reitti"><button class="nelio" data-a="ed" aria-label="Edellinen retki" ${i?'':'disabled'}>‹</button><div><b>${retN(i)}</b><span class="polku">${[0,1,2,3].map(o=>{const n=i-i%4+o;return`<i class="${n===i?'nyt ':''}${n<S.voitot?'ok':''}${o===3?' pv':''}">${o===3?`<img src="pomot.webp" alt="" style="left:-${PMJ.indexOf(KAR(n).L.p)*30}px">`:o+1}</i>`}).join('')}</span><span class="dim">${DEMO?'Demo · ':''}${i%4===3?'Päävastus':'Kartta '+(i%4+1)}</span> <span style="color:var(--sun)">${'★'.repeat(S.tah[i]||0)}<span style="opacity:.35">${'★'.repeat(3-(S.tah[i]||0))}</span></span></div><button class="nelio" data-a="seu" aria-label="Seuraava retki" ${i<S.voitot&&!(DEMO&&i>=DEMO-1)?'':'disabled'}>›</button></div>
  <button class="go iso" data-a="lahde">Lähde retkelle</button>
  <button data-a="kisa">Odinin koetus · ${S.paiva===paiva()&&S.palkittu?'Paras '+S.parasKulta:'15 kolikkoa → +30 kultaa'}</button>
  <button class="miehet" data-a="vii"><span class="paat">${auki().slice(-6).map(k=>pk(k)).join('')}</span><span>Vahvista viikinkejä${auki().some(k=>hl(k)<HMAX&&S.raha>=HHIN(hl(k)))?' <b>●</b>':''}</span></button>
- <div class="kyla">${Object.keys(TAL).map(k=>{const l=tal(k),h=THIN(k,l),m=l>=TMAX;return`<button data-t="${k}" class="${!m&&S.raha>=h?'saa':''}"><i>${l}</i><img src="k${Math.min(3,Math.floor(l/3))}_${TAL[k].k||k}.webp" alt=""><span>${TAL[k].n}</span><small>${TAL[k].t(l)}</small>${m?'<small>Valmis</small>':`<span class="kolikko"><img src="i_g.webp" alt="">${h}</span>`}</button>`}).join('')}</div>`;
+ `;
  if(!S.omat.length)valitseEka();
 }
 $('#koti').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,t=b.dataset.t;
- if(t){const h=THIN(t,tal(t));if(tal(t)<TMAX&&S.raha>=h){S.raha-=h;S.tal[t]=tal(t)+1;AANI.soi('valinta');tallenna();koti()}else AANI.soi('nappi');return}
+ if(t){talo(t);return}
  AANI.soi('nappi');if(a==='kisa')harjoittele(true);else if(a==='lahde')lahde(S.ret);else if(a==='ed'){S.ret--;koti()}else if(a==='seu'){S.ret++;koti()}else if(a==='kirja')kirja();else if(a==='vii')viikingit();else if(a==='aset')asetukset()});
 function demoLoppu(){AANI.soi('legenda');ikkuna(`<h2>Demo läpäisty!</h2><p class="kes">Hienosti kallo edellä! Koko pelissä matka jatkuu:</p><ul class="hyva"><li>${RET.length} maailmaa ja päävastusta</li><li>${VJ.length} viikinkiä ja 45 legendaa</li></ul><button class="go iso" onclick="window.open('https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491')">Lataa App Storesta</button><p class="kes palo">Tulossa myös Google Playhin</p><button data-a="x">Pelaa demoa lisää</button>`,e=>{if(e.target.closest('[data-a]'))sulje()})}
 function viikingit(){
@@ -309,7 +314,7 @@ function piirra(){
   const g=c.createRadialGradient(G.x,y,70,G.x,y,400);g.addColorStop(0,'#10082100');g.addColorStop(1,'#100821aa');c.fillStyle=g;c.fillRect(0,0,W,H)
  }
  if(G.pomo?.iso&&G.pomo.am<.7&&!G.voitto){const v=G.pomo;pyo(v.x,v.y,v.r+5,null,'#ffb14a',3)}
- piirraSaa(t);vesi(t);laiva(w,y,t);piirraLahjat();
+ piirraSaa(t);vesi(t);laiva(w,y,t);piirraLahjat();piirraNuolet();
  for(const m of G.mie)if(m.til==='uinti'){if(m.opas){const q=.6+.4*Math.sin(t*8),s=G.x<m.x?-1:1;pyo(m.x,m.y,22+q*3,0,'#ffd35a',3);if(Math.abs(G.x-m.x)>60){c.setLineDash([7,7]);c.lineDashOffset=-t*40;c.strokeStyle='#ffd35a';c.lineWidth=3;c.beginPath();const kx=G.x-m.x,ky=LY()+30-m.y,kq=Math.hypot(kx,ky)||1;c.moveTo(m.x+kx/kq*28,m.y+ky/kq*28);c.lineTo(m.x+kx*.85,m.y+ky*.85);c.stroke();c.setLineDash([])}c.font='800 18px "Alegreya Sans",sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#1d120b';c.lineWidth=5;const x=raja(m.x,60,W-60);c.strokeText('Uin takaisin!',x,m.y+42);c.fillStyle='#ffe9bd';c.fillText('Uin takaisin!',x,m.y+42)}paa(m.ids,m.x,m.y,15,Math.sin(t*9)*.3);c.strokeStyle='#ffffff88';c.lineWidth=2;c.beginPath();c.ellipse(m.x,m.y+9,19+Math.sin(t*9)*3,5,0,0,6.283);c.stroke()}
  for(const h of G.hiu){c.globalAlpha=raja(h.t*3,0,1);c.fillStyle=h.c;c.fillRect(h.x-h.r/2,h.y-h.r/2,h.r,h.r)}c.globalAlpha=1;
  c.textAlign='center';c.lineJoin='round';for(const h of G.num){c.globalAlpha=raja(h.t*3,0,1);c.font=`800 ${h.k?21:16}px "Alegreya Sans",sans-serif`;c.strokeStyle='#1d120b';c.lineWidth=4;c.strokeText(h.s,raja(h.x,40,W-40),h.y);c.fillStyle=h.c;c.fillText(h.s,raja(h.x,40,W-40),h.y)}c.globalAlpha=1;
@@ -320,12 +325,12 @@ function piirra(){
  $('#xp i').style.transform=`scaleX(${p?raja(p.hp/p.max,0,1):raja(G.xp/G.tar,0,1)})`;$('#xp i').style.background=p?'#9b4fd0':'#2f86d8';$('#xp b').style.setProperty('--n',p?4:5);$('#xp span').textContent=p?(p.iso?PMO[p.k]:'Vartija'):`Taso ${G.lvl}, matkaa ${Math.max(0,Math.round(100-G.t/G.kes*100))} %`;$('#kulta').textContent=G.kulta;if(G.ranta)$('#xp span').textContent=G.i<3?'Satamaan '+Math.max(0,Math.ceil(G.kes+8-G.t))+' s':'Viimeinen aalto';
  if(G.sade){
   const b=G.sade;
-  $('#xp span').textContent='Kultasade '+Math.max(0,Math.ceil(b.aika))+' s';
+  $('#xp span').textContent=reitit[b.rata]+' '+Math.max(0,Math.ceil(b.aika))+' s';
   $('#xp i').style.transform='scaleX('+Math.max(0,b.aika/15)+')';
   $('#hp span').textContent='Saalis +'+(G.kulta-b.alku);
   $('#hp i').style.transform='scaleX(1)';
  }
- const o=G.sade?(G.sade.harjoitus&&!G.liik?'Liu’uta laivaa. Väistä pommeja (−3)!':''):G.uiO>0?'Ohi meni! Viikinki ui itse takaisin laivaan.':G.op===0||G.op===1&&!G.liik?'Liu’uta sormea: laiva liikkuu joka suuntaan':G.op===1?'Nappaa putoava viikinki kilville!':G.op===2?'Hyvä! Napattu viikinki iskee kovempaa.':'';const n=$('#neuvo');n.hidden=!o||tauolla;if(n.textContent!==o)n.textContent=o;
+ const o=G.loppu?'':G.sade?(G.sade.harjoitus&&!G.liik?'Liu’uta laivaa. Ensimmäinen pommi päättää kierroksen!':''):G.uiO>0?'Ohi meni! Viikinki ui itse takaisin laivaan.':G.op===0||G.op===1&&!G.liik?'Liu’uta sormea: laiva liikkuu joka suuntaan':G.op===1?'Nappaa putoava viikinki kilville!':G.op===2?'Hyvä! Napattu viikinki iskee kovempaa.':'';const n=$('#neuvo');n.hidden=!o||tauolla;if(n.textContent!==o)n.textContent=o;
 }
 function laiva(w,y,t){
  const x=G.x,ke=G.kei>0?4:0;c.save();c.translate(x,y+ke+Math.sin(t*2)*1.5);
