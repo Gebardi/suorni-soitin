@@ -168,7 +168,7 @@ function maisema(){
  return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
- }).join('')+satamaElo()+'<img class="vene v'+Math.min(3,Math.floor(tal("muuri")/3))+'" src="laiva2.webp" alt="Oma laiva laiturissa"></div>';
+ }).join('')+satamaElo()+'<img class="vene v'+Math.min(3,Math.floor(tal("muuri")/3))+'" src="'+(tal("muuri")>=9?"korppilaiva.png":"laiva2.webp")+'" alt="Oma laiva laiturissa"></div>';
 }
 function talo(k){
  const l=tal(k),n=TAL[k],h=THIN(k,l),m=l>=TMAX;
@@ -258,7 +258,7 @@ function jaarlinIsku(v,vaihe,ammu){
 function hylkyValikko(meri=location.hash==='#myrskysalmi'){
  const e=$('#intro'),alku=meri?28:24;e.className='on alku';
  if(location.hash==='#kaamos'){
-  lataaK('vesi5');lataaK('pomot');
+  lataaK('kaamos');lataaK('korppilaiva');lataaK('pomot');
   e.innerHTML='<section id="hylky" class="yo"><h2>Kaamos</h2><p>Helin portti · Kartta 22</p><p>Vain laiva ja kallot tuovat valoa. Seuraa niiden paljastamia vihollisia.</p><button data-kartta="21">Lähde pimeään</button><small>Harjoittelu ei muuta tallennustasi.</small><a href="'+location.pathname+location.search+'">Takaisin kylään</a></section>';
   e.onclick=ev=>{if(ev.target.closest('[data-kartta]'))harjoitusKartalle(21)};
   return;
@@ -382,7 +382,7 @@ function piirraAalto(t){
 
 // Veistämön varusteet seuraavat myös aiempia tallennuksia.
 function varusteet(l){
- return ['Taso 3 · Leveä runko +8 %','Taso 6 · Jousen lataus 1,4 s','Taso 9 · Rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
+ return ['Taso 3 · Leveä runko +8 %','Taso 6 · Jousen lataus 1,4 s','Taso 9 · Korppilaivan rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
 }
 function satamaElo(){
  const savu=[17,50,82].map((x,i)=>'<i class="savu" style="left:'+x+'%;animation-delay:-'+i*1.3+'s"></i>').join('');

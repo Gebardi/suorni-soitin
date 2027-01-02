@@ -179,6 +179,8 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .lohi i:after{content:'';position:absolute;right:-5px;top:-2px;border-right:7px solid #98b3ac;border-block:5px solid transparent}
 @keyframes loikka{0%,80%,100%{opacity:0}81%{opacity:1;transform:rotate(60deg)}87%{transform:translate(-19px,-21px)}93%{opacity:1;transform:translate(-42px,2px) rotate(-60deg)}94%{opacity:0;transform:translate(-44px,5px)}}
 @media(prefers-reduced-motion:reduce){.lohi{display:none}}
-#intro:has(.yo){background:linear-gradient(#020716f5,#06122c99,#020611f5),url(vesi5.webp) center/cover}
-#hylky.yo:before{background-image:url(laiva2.webp);width:170px;height:95px;filter:drop-shadow(0 3px 14px #ffa93788)}
+#intro:has(#hylky.yo){background:linear-gradient(#02071633,#06122c77,#02061166),url(kaamos.png) center/cover}
+#hylky.yo:before{background-image:url(korppilaiva.png);width:170px;height:95px;filter:drop-shadow(0 3px 14px #ffa93788)}
 #hylky.yo p{max-width:290px;margin:auto;color:#e3eff4;line-height:1.35}
+
+#hylky.yo{background:linear-gradient(transparent,#030e1bd9 32%,#030e1be6 85%,transparent);text-shadow:0 2px 3px #000}
