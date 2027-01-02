@@ -257,17 +257,31 @@ function jaarlinIsku(v,vaihe,ammu){
 }
 function hylkyValikko(meri=location.hash==='#myrskysalmi'){
  const e=$('#intro'),alku=meri?28:24;e.className='on alku';
+ if(location.hash==='#kartat'){
+  e.innerHTML=`<section id="hylky" class="kartat"><h2>Kaikki kartat</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>
+   ${RET.map((r,j)=>`<div><b>${r.n}</b>${[1,2,3,4].map(o=>`<button data-kartta="${4*j+o-1}">${4*j+o}</button>`).join('')}</div>`).join('')}
+   <a href="${location.pathname+location.search}">Takaisin omaan kylään</a></section>`;
+  e.scrollTop=0;e.onclick=ev=>{
+   const b=ev.target.closest('[data-kartta]');
+   if(b)harjoitusKartalle(+b.dataset.kartta);
+  };
+  return;
+ }
  e.innerHTML='<section id="hylky" class="'+(meri?'myrsky':'')+'"><h2>'+KAR(alku).L.n+'</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>'+
  (meri?MYRSKY:HYLKY).map(([nimi,ohje],o)=>'<button data-kartta="'+o+'">'+(alku+1+o)+' · '+nimi+'<small>'+ohje+'</small></button>').join('')+
- '<button data-vaihda>'+(meri?'‹ Hylkyrannikko 25–28':'Myrskysalmi 29–32 ›')+'</button><a href="'+location.pathname+'">Takaisin omaan kylään</a></section>';
+ '<button data-vaihda>'+(meri?'‹ Hylkyrannikko 25–28':'Myrskysalmi 29–32 ›')+'</button><button onclick="location.hash=&quot;kartat&quot;;location.reload()">Kaikki kartat</button><a href="'+location.pathname+'">Takaisin omaan kylään</a></section>';
  e.scrollTop=0;e.onclick=ev=>{
   if(ev.target.closest('[data-vaihda]')){history.replaceState(null,'',meri?'#hylkyrannikko':'#myrskysalmi');hylkyValikko(!meri);return}
   const nappi=ev.target.closest('[data-kartta]');if(!nappi)return;
+  harjoitusKartalle(alku+Number(nappi.dataset.kartta));
+ };
+}
+function harjoitusKartalle(i){
+  const e=$('#intro'),alku=i-i%4;
   AANI.heraa();e.className='';e.innerHTML='';e.onclick=null;
   S={...UUSI(),opit:1,omat:[...VJ],aloittaja:'pekka',ret:alku,voitot:alku+3,
-    hah:Object.fromEntries(VJ.map(k=>[k,meri?32:28])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,9]))};
-  lahde(alku+Number(nappi.dataset.kartta));
- };
+    hah:Object.fromEntries(VJ.map(k=>[k,alku+4])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,Math.min(9,2+alku/2)]))};
+  lahde(i);
 }
 
 function rannikkorivi(y){

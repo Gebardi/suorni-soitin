@@ -2,7 +2,7 @@
 'use strict';
 const $=q=>document.querySelector(q),raja=(x,a,b)=>Math.max(a,Math.min(b,x)),sat=a=>a[Math.random()*a.length|0],R=Math.random;
 /* ---------- Tallennus ---------- */
-const harjoitusRannikko=['#hylkyrannikko','#myrskysalmi'].includes(location.hash)&&!window.SILTA&&!window.KALLO_NETTI;
+const harjoitusRannikko=['#kartat','#hylkyrannikko','#myrskysalmi'].includes(location.hash)&&!window.SILTA&&!window.KALLO_NETTI;
 const AVAIN='kallo-testi2-tallennus',UUSI=()=>({v:1,raha:0,tal:{},voitot:0,tah:[],leg:{},opit:0,enn:0,ret:0,ml:0,arv:0,aloittaja:'',omat:[],hah:{},pelit:0});
 let S=UUSI();
 /* Verkkosivulla on demo: ensimmäinen maailma eli neljä karttaa. 0: koko peli. */
@@ -244,6 +244,7 @@ function koti(){if(harjoitusRannikko){G=null;$('#hud').hidden=true;hylkyValikko(
  ${maisema()}
  <div class="reitti"><button class="nelio" data-a="ed" aria-label="Edellinen retki" ${i?'':'disabled'}>‹</button><div><b>${retN(i)}</b><span class="polku">${[0,1,2,3].map(o=>{const n=i-i%4+o;return`<i class="${n===i?'nyt ':''}${n<S.voitot?'ok':''}${o===3?' pv':''}">${o===3?KAR(n).L.p==='meri'?'<img src="meri.png" alt="Merenvartija" style="width:30px;left:-2px">':KAR(n).L.p==='jaarli'?'<img src="jaarli.png" alt="Hylkyjaarli" style="width:30px;left:-2px">':`<img src="pomot.webp" alt="" style="left:-${PMJ.indexOf(KAR(n).L.p)*30}px">`:o+1}</i>`}).join('')}</span><span class="dim">${rannat[KAR(i).L.p]?KAR(i).L.n+' · '+(i+1):DEMO?'Demo · ':''}${rannat[KAR(i).L.p]?'':i%4===3?'Päävastus':'Kartta '+(i%4+1)}</span> <span style="color:var(--sun)">${'★'.repeat(S.tah[i]||0)}<span style="opacity:.35">${'★'.repeat(3-(S.tah[i]||0))}</span></span></div><button class="nelio" data-a="seu" aria-label="Seuraava retki" ${i<S.voitot&&!(DEMO&&i>=DEMO-1)?'':'disabled'}>›</button></div>
  <div class="lahto"><button class="go iso" data-a="lahde">Lähde retkelle</button><button data-a="vastus">Vastustajat</button></div>
+ ${window.SILTA||DEMO?'':'<button onclick="location.hash=&quot;kartat&quot;;location.reload()">Kaikki kartat · Harjoittelu</button>'}
  <button data-a="kisa">Odinin koetus · ${S.paiva===paiva()&&S.palkittu?'Paras '+S.parasKulta:'15 kolikkoa → +30 kultaa'}</button>
  <button class="miehet" data-a="vii"><span class="paat">${auki().slice(-6).map(k=>pk(k)).join('')}</span><span>Vahvista viikinkejä${auki().some(k=>hl(k)<HMAX&&S.raha>=HHIN(hl(k)))?' <b>●</b>':''}</span></button>
  `;
