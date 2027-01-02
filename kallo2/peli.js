@@ -116,7 +116,7 @@ function lenna(m,dt){
  if(m.ids.includes('eero')&&!m.pal)ohjaaEeroa(m,dt);
  if(G.saa)virtaus(m,dt);m.x+=m.vx*dt;m.y+=m.vy*dt;m.ku+=dt*(m.vx>0?5:-5);if(m.pu>0)m.pu-=dt;
  const pr=m.pal?9:PR;
- if((G.edut[8]||G.saa==='Peilimeri')&&(m.x<pr||m.x>W-pr))m.x=m.x<pr?W-pr:pr;else if(m.x<pr){m.x=pr;m.vx=Math.abs(m.vx)}else if(m.x>W-pr){m.x=W-pr;m.vx=-Math.abs(m.vx)}
+ if(laidatAuki()&&(m.x<pr||m.x>W-pr)){purkaus(m.x<pr?8:W-8,m.y,3,m.pal?34:58,.3);m.x=m.x<pr?W-pr:pr;purkaus(m.x<W/2?8:W-8,m.y,3,m.pal?34:58,.3)}else if(m.x<pr){m.x=pr;m.vx=Math.abs(m.vx)}else if(m.x>W-pr){m.x=W-pr;m.vx=-Math.abs(m.vx)}
  if(m.y<YL+pr){m.y=YL+pr;m.vy=Math.abs(m.vy)}
  for(const[k,t]of m.ohi)t-dt<=0?m.ohi.delete(k):m.ohi.set(k,t-dt);
  const lap=(G.saa==='Rautakallo'&&m.os<2||G.edut[4]&&!m.lapi||m.ids.includes('nuutti'))&&!m.pal;
@@ -363,7 +363,7 @@ function meriTaso(ve,vw,o,vari){
  if(meri.vari!==vari)meri.style.background=meri.vari=vari;
  if(!ve.naturalWidth){for(const l of meri.children)l.hidden=true;return}
  const vh=vw*ve.naturalHeight/ve.naturalWidth,n=Math.floor(o/vh),kpl=Math.ceil(H/vh)+1;
- while(meri.children.length<kpl){const l=new Image();l.alt='';meri.append(l)}
+ while(meri.children.length<kpl){const l=new Image();l.alt='';l.decoding='sync';meri.append(l)}
  [...meri.children].forEach((l,i)=>{
   if(i>=kpl){l.hidden=true;return}l.hidden=false;
   if(l.src!==ve.src)l.src=ve.src;
@@ -435,6 +435,7 @@ function piirra(){
  const ve=lataaK(G.saa==='Kaamos'?'kaamos':'vesi'+(loppumeri(L.p)?(L.p==='sakset'?6:7):Math.min(8,RET.indexOf(L))));
  meriTaso(ve,rannat[L.p]||G.saa==='Kaamos'?W:W*1.22,t*15,L.c[1]);
  c.strokeStyle='#ffffff12';c.lineWidth=2.5;c.lineCap='round';const va=t*15%92;for(let j=-1;j<H/92+1;j++)for(let i=0;i<3;i++){const x=70+(i*110+(((j-Math.floor(t*15/92))%4+4)%4)*37)%270,yy=j*92+va;c.beginPath();c.moveTo(x,yy);c.quadraticCurveTo(x+9,yy-5,x+18,yy);c.quadraticCurveTo(x+27,yy+5,x+36,yy);c.stroke()}
+ if(laidatAuki()&&!G.sade)piirraLaidat(t);
  for(const a of G.vaa){c.globalAlpha=raja(a.t*(a.vaahto?1:5),0,1)*(a.vaahto?.5:.6);if(a.raj)tehoste(2,a.x,a.y,a.r*(1.9-a.t*3));else if(a.vaahto)myrskyKuva(0,a.x-a.r,a.y-a.r,a.r*2,a.r*2);else tehoste(1,a.x,a.y,a.r*1.7);c.globalAlpha=1}
  /* alempana olevat piirretään päällimmäisiksi */for(const v of[...G.vih].sort((a,b)=>a.y-b.y)){const b=Math.sin(v.vai*2+v.x)*1.8,r=v.r,yy=v.y+b;
   c.fillStyle='#0003';c.beginPath();c.ellipse(v.x,v.y+r*.86,r*1.1,r*.36,0,0,6.283);c.fill();
@@ -490,7 +491,7 @@ function piirra(){
   $('#hp span').textContent='Saalis +'+(G.kulta-b.alku);
   $('#hp i').style.transform='scaleX(1)';
  }
- const o=G.loppu?'':G.sade?(G.sade.harjoitus&&!G.liik?'Liu’uta laivaa. Ensimmäinen pommi päättää kierroksen!':''):G.uiO>0?'Ohi meni! Viikinki ui itse takaisin laivaan.':G.op===0||G.op===1&&!G.liik?'Liu’uta sormea: laiva liikkuu joka suuntaan':G.op===1?'Nappaa putoava viikinki kilville!':G.op===2?'Hyvä! Napattu viikinki iskee kovempaa.':'';const n=$('#neuvo');n.hidden=!o||tauolla;if(n.textContent!==o)n.textContent=o;
+ const o=G.loppu?'':G.sade?(G.sade.harjoitus&&!G.liik?'Liu’uta laivaa. Ensimmäinen pommi päättää kierroksen!':''):saaOhje()?saaOhje():G.uiO>0?'Ohi meni! Viikinki ui itse takaisin laivaan.':G.op===0||G.op===1&&!G.liik?'Liu’uta sormea: laiva liikkuu joka suuntaan':G.op===1?'Nappaa putoava viikinki kilville!':G.op===2?'Hyvä! Napattu viikinki iskee kovempaa.':'';const n=$('#neuvo');n.hidden=!o||tauolla;if(n.textContent!==o)n.textContent=o;
 }
 function laiva(w,y,t){
  const x=G.x,ke=G.kei>0?4:0;c.save();c.translate(x,y+ke+Math.sin(t*2)*1.5);

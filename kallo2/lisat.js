@@ -81,7 +81,7 @@ function halkeama(v,y,r){
 }
 const lahjat=['Korjaus','Kilpirivi','Magneetti','Kultakuume','Surtrin kipinä','Jäämeri','Salama','Berserkki','Bifröst','Freijan sulka','Ukkosmyrsky'];
 function anna(i){
- G.edut[i]=true;G.kirves=0;AANI.soi('aarre');sano(lahjat[i]+'!');
+ G.edut[i]=true;if(i===8)G.siltaAlku=G.vii||0;G.kirves=0;AANI.soi('aarre');sano(lahjat[i]+'!');
 }
 function salama(v){
  AANI.soi('salama');
@@ -171,6 +171,35 @@ function olosuhde(i){
  if(KAR(i).L.p==='meri')return i%4===1?'':'Sivutuuli';
  if(KAR(i).L.p==='jaarli'||i<4||i%4!==1)return '';
  return ['Sivutuuli','Peilimeri','Pyörre','Rautakallo','Kaamos'][(Math.floor(i/4)-1)%5];
+}
+// Erikoissään selitys näkyy kartan alussa muutaman sekunnin.
+const SAAT={
+ Sivutuuli:'Tuuli kaartaa viikinkien lentoa.',
+ Peilimeri:'Laidan yli lentävä palaa toiselta puolelta.',
+ 'Pyörre':'Virta vie viikinkejä keskellä merta.',
+ Rautakallo:'Viikinki lentää ensimmäisten hirviöiden läpi.',
+ Kaamos:'Vain lyhdyt valaisevat merta.'
+};
+const laidatAuki=()=>G.edut[8]||G.saa==='Peilimeri';
+function saaOhje(){
+ const t=G.vii||0;
+ if(G.siltaAlku!==undefined&&t-G.siltaAlku<5)return 'Bifröst: laidan yli lentävä palaa toiselta puolelta.';
+ return t<6&&SAAT[G.saa]||''
+}
+// Avoimet laidat hohtavat revontulen väreissä, joten näkee, että reunasta pääsee läpi.
+function piirraLaidat(t){
+ c.save();c.globalCompositeOperation='lighter';
+ for(const o of [0,1]){
+  c.save();if(o){c.translate(W,0);c.scale(-1,1)}
+  for(let k=0;k<7;k++){
+   const y=H*(k+.5)/7+Math.sin(t*.7+k*1.3+o)*38,l=34+12*Math.sin(t*1.6+k*2.1+o),r=H*.13,v=['#4dffc8','#63a8ff','#b887ff'][(k+o)%3];
+   c.save();c.translate(0,y);c.scale(l/r,1);
+   const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,v+'99');g.addColorStop(.4,v+'44');g.addColorStop(1,v+'00');
+   c.fillStyle=g;c.globalAlpha=.75+.25*Math.sin(t*2.3+k*1.9);c.fillRect(0,-r,r,r*2);c.restore()
+  }
+  c.restore()
+ }
+ c.restore()
 }
 function virtaus(m,dt){
  let kulma=0;
