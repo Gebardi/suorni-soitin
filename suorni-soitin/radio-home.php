@@ -54,7 +54,7 @@ add_filter( 'get_canonical_url', function ( $u ) {
 } );
 /* Yrityssivun otsikko ja jakokuva */
 function suorni_home_title() { return 'Suorni Games – viikinkipelit selaimessa ja puhelimeen'; }
-function suorni_home_desc() { return 'Suorni Games tekee suomenkielisiä viikinkipelejä: Pohjolan Valtiaat (strategia) ja Viikinkimurhat (päättelypeli). Kokeile demoa selaimessa, koko peli tulee Google Playhin ja App Storeen.'; }
+function suorni_home_desc() { return 'Suorni Games tekee suomenkielisiä viikinkipelejä: Pohjolan Valtiaat (strategia), Viikinkimurhat (päättelypeli) ja Kallo edellä (toiminta). Kokeile demoa selaimessa tai lataa peli Google Playsta tai App Storesta.'; }
 add_filter( 'pre_get_document_title', function ( $t ) { return suorni_home_company_view() ? suorni_home_title() : $t; }, 21 );
 add_action( 'wp_head', function () {
 	if ( ! suorni_home_company_view() ) { return; }
@@ -166,13 +166,13 @@ add_shortcode( 'suorni_games_home', function () {
 <p>Kylässä on tapettu, ja sinä olet lainlukija. Sijoita epäillyt kylän kartalle vihjeiden avulla, kunnes jokaisella rivillä ja sarakkeessa on tasan yksi henkilö. Kylänvanhin Ahto neuvoo, kun jäät jumiin.</p>
 <ul><li>Yli 100 tapausta, jotka vaikeutuvat vähitellen</li><li>Uusi päivän murha joka päivä ja tulostaulu</li><li>Kuiva, musta huumori, ei verta. Noin 5 minuuttia per tapaus</li></ul>
 <div class="go"><a class="btn" href="<?php echo $vm; ?>">Kokeile demoa</a><small>Suomeksi · <a href="<?php echo $vp; ?>">tietosuojaseloste</a></small></div>
-<div class="st"><span>Koko peli</span><i>Google Play · tulossa</i><i>App Store · tulossa</i></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.viikinkimurhat" target="_blank" rel="noopener">Lataa Google Playsta</a><i>Myös App Storessa</i></div></div></article>
 <?php if ( $ke ) { ?><article class="card"><div class="im"><img src="<?php echo esc_url( $p . 'kallo.webp' ); ?>" alt="Viikinki lentää pää edellä peikon nenää päin" loading="lazy" width="800" height="500"></div><div class="tx">
 <div class="tag">Toiminta · kimpoilupeli</div><h3>Kallo edellä</h3>
 <p>Laivasi sinkoaa viikinkejä pää edellä hirviöitä päin. Nappaa kimpoilevat urhot kilville, niin seuraava isku on entistä kovempi.</p>
 <ul><li>Kymmenen viikinkiä ja 45 legendaa</li><li>Kuusi maailmaa ja päävastukset</li><li>Yhdellä sormella, noin minuutti tai kaksi per kartta</li></ul>
 <div class="go"><a class="btn" href="<?php echo $ke; ?>">Kokeile demoa</a><small>Suomeksi · demo selaimessa</small></div>
-<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491" target="_blank" rel="noopener">Lataa App Storesta</a><i>Google Play · tulossa</i></div></div></article>
+<div class="st"><span>Koko peli</span><a class="lat" href="https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491" target="_blank" rel="noopener">Lataa App Storesta</a><a class="lat" href="https://play.google.com/store/apps/details?id=fi.suorni.kalloedella" target="_blank" rel="noopener">Lataa Google Playsta</a></div></div></article>
 <?php } ?></div></div></section>
 <section class="sec story"><div class="w"><img src="<?php echo esc_url( $p . 'leiri.webp' ); ?>" alt="Viikinkileiri järven rannalla revontulten alla" loading="lazy" width="800" height="800">
 <div><h2>Tarinat tulevat Pohjolasta</h2>
