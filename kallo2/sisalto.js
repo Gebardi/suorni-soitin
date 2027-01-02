@@ -56,3 +56,40 @@ const HYLKY=[
  ['Jaarlin hauta','Riko suojakilvet ennen uutta salvaa.',['.j...d.','..ptp..','k..a..k','.t...t.','d..k..d','..s.s..']]
 ];
 const HY_LAJI={d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'kova'};
+
+// Järjestys vastaa rannikon-vaki.png:n yhdeksää ruutua.
+const LAJIT={
+ mursu:['Mursu',1.45,12,.89,'keinuu', 'Keinuu hitaasti sivuille.'],
+ korppi:['Yökorppi',.82,9,1.3,'liito','Liitää laidalta toiselle.'],
+ huurre:['Huurrejätti',2.45,17,.74,'','Kestää monta osumaa.'],
+ konna:['Suokonna',1.2,11,.95,'loikka','Loikkaa sivuun lyhyin hypyin.'],
+ kekale:['Hiilivahti',1.85,14,.86,'','Ampuu palavia kekäleitä.'],
+ haamu:['Kalmanhenki',1.25,12,1.08,'liito','Vaeltaa poikittain.'],
+ rosvo:['Hylkyrosvo',1.25,11,1,'keinuu','Väistelee ja ampuu nuolia.'],
+ rapu:['Rautarapu',1.7,13,.85,'loikka','Väistää sivuttain panssarinsa suojassa.'],
+ karju:['Metsäkarju',1.12,12,1.35,'ryntays','Pysähtyy ennen rynnäkköä.']
+};
+const LAJITJ=Object.keys(LAJIT);
+for(const [k,[,h,d,v]] of Object.entries(LAJIT))VIH[k]={h,d,v,x:1};
+const PARVET=[
+ ['mursu','rapu','korppi','mursu'],
+ ['karju','korppi','mursu','karju'],
+ ['huurre','mursu','rapu','huurre'],
+ ['konna','karju','korppi','konna'],
+ ['kekale','rapu','karju','kekale'],
+ ['haamu','korppi','konna','haamu'],
+ ['rosvo','rapu','haamu','rosvo']
+];
+function lajit(i){
+ const a=PARVET[Math.floor(i/4)%PARVET.length],j=i%4;
+ return [a[j],a[(j+1)%3]];
+}
+const VAHVAT={
+ pekka:['rapu','huurre','kova','jatti'],tuure:['mursu','huurre','jaa','kaarme'],
+ taisto:['kekale','karju','susi','tulijatti'],lempi:['korppi','konna','susi','fenrir'],
+ nuutti:['rapu','rosvo','kilpi','jaarli'],selma:['haamu','mursu','peikko','hel'],
+ eero:['korppi','rosvo','jousi','fenrir'],manu:['kekale','rapu','kova','jatti'],
+ irma:['haamu','konna','draugr','peikkoemo'],ylermi:['karju','rosvo','peikko','jaarli']
+};
+const vihN=k=>LAJIT[k]?.[0]||PMO[k]||({kova:'Panssarimies',jaa:'Jää',susi:'Susi',kilpi:'Kilpimies',peikko:'Peikko',jousi:'Jousimies',draugr:'Draugr'})[k];
+const vastavoima=(ids,k)=>ids.some(id=>VAHVAT[id]?.includes(k))?1.5:1;

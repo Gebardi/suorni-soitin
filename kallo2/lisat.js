@@ -52,24 +52,20 @@ function halkeama(v,y,r){
  }
  c.restore();
 }
-const lahjat=[
- ['Korjaus','+',0],['Kilpirivi','↔',10],['Magneetti','∩',9],['Kultakuume','×2',9],
- ['Surtrin kipinä','♨',6],['Jäämeri','❄',0],['Salama','ϟ',0],['Berserkki','⚔',8],
- ['Bifröst','∞',7],['Freijan sulka','✦',18],['Ukkosmyrsky','✕',7]
-];
+const lahjat=['Korjaus','Kilpirivi','Magneetti','Kultakuume','Surtrin kipinä','Jäämeri','Salama','Berserkki','Bifröst','Freijan sulka','Ukkosmyrsky'];
 function anna(i){
- const [nimi,,aika]=lahjat[i];G.edut[i]=aika;AANI.soi('aarre');sano(nimi+'!');
- if(i===0)G.hp=Math.min(G.max,G.hp+.15*G.max);
- if(i===5)for(const v of G.vih)v.jaa=v.pomo?.8:4;
- if(i===6)for(const v of G.vih.filter(v=>v.hp>0).slice(0,5))salama(v);
+ G.edut[i]=true;G.kirves=0;AANI.soi('aarre');sano(lahjat[i]+'!');
 }
 function salama(v){
  G.sal.push({x:G.x,y:G.y,a:[G.x,G.y],b:[v.x,v.y],t:.2});osu(v,hpK()*1.7,'#ffd966');
 }
 function lahjatAskel(dt){
- for(const i in G.edut)G.edut[i]=Math.max(0,G.edut[i]-dt);
- if(G.edut[10]&&(G.kirves-=dt)<=0){
-  G.kirves=.65;const v=lahin(G.x,G.y);if(v)salama(v);
+ if(G.edut[0])G.hp=Math.min(G.max,G.hp+G.max*.005*dt);
+ if(G.sulka)G.sulka=Math.max(0,G.sulka-dt);
+ if((G.edut[6]||G.edut[10])&&(G.kirves-=dt)<=0){
+  G.kirves=G.edut[6]?8:3;
+  if(G.edut[6])for(const v of G.vih.filter(v=>v.hp>0&&v.y>YL).slice(0,3))salama(v);
+  else{const v=lahin(G.x,G.y);if(v)salama(v)}
  }
  for(const o of G.lahjat){
   o.y+=dt*157;
@@ -82,9 +78,9 @@ function piirraLahjat(){
  for(const o of G.lahjat){
   etukuva(o.i,o.x,o.y,46);
  }
- let x=25;c.font='bold 14px sans-serif';
- for(const i in G.edut)if(G.edut[i]>0){
-  c.fillStyle='#122327ee';c.fillRect(x-23,YL,46,22);c.fillStyle='#ffe29a';etukuva(i,x-10,YL+11,24);c.fillText(Math.ceil(G.edut[i]),x+11,YL+16);x+=48;
+ for(const i in G.edut){
+  etukuva(i,24,YL+22,38);
+  if(+i===9&&G.sulka){pyo(24,YL+22,15,'#151616ce');c.fillStyle='#fff';c.fillText(Math.ceil(G.sulka),24,YL+29)}
  }
  c.restore();
 }
@@ -136,17 +132,17 @@ function piirraSaa(t){
 
 const edutKuva=new Image();edutKuva.src='edut.png';
 const selite=[
- 'Korjaa laivaa heti 15 % sen enimmäiskestävyydestä.',
- 'Laiva levenee 35 % kymmeneksi sekunniksi. Viikinkejä on helpompi napata.',
- 'Kultakolikot hakeutuvat laivaan 9 sekunnin ajan.',
- 'Jokainen napattu kolikko on kahden arvoinen 9 sekuntia.',
- 'Viikingit sytyttävät vihollisia ja lentävät tavallisten vihollisten läpi 6 sekuntia.',
- 'Pysäyttää tavalliset viholliset 4 sekunniksi ja päävastuksen hetkeksi.',
- 'Salama iskee heti enintään viiteen viholliseen.',
- 'Viikinkien iskut tekevät kaksinkertaisen vahingon 8 sekuntia.',
- 'Viikingit lentävät kentän laidalta vastakkaiselle laidalle 7 sekunnin ajan.',
- 'Pelastaa yhden putoavan viikingin seuraavien 18 sekunnin aikana.',
- 'Salamat iskevät lähimpään viholliseen 7 sekunnin ajan.'
+ 'Laiva korjautuu vähitellen. Saat 5 % kestävyydestä takaisin 10 sekunnissa.',
+ 'Laiva levenee 35 %. Viikinkejä on helpompi napata.',
+ 'Kolikot hakeutuvat laivaan.',
+ 'Jokainen napattu kolikko on kahden arvoinen.',
+ 'Viikingit sytyttävät viholliset ja läpäisevät ensimmäisen tavallisen vastustajan.',
+ 'Tavalliset viholliset etenevät 22 % hitaammin.',
+ 'Salama iskee enintään kolmeen viholliseen 8 sekunnin välein.',
+ 'Viikinkien iskut tekevät 35 % enemmän vahinkoa.',
+ 'Viikingit lentävät kentän laidalta vastakkaiselle laidalle.',
+ 'Pelastaa putoavan viikingin. Sulka latautuu uudelleen 15 sekunnissa.',
+ 'Salama iskee lähimpään viholliseen 3 sekunnin välein.'
 ];
 function etukuva(i,x,y,d){
  const u=edutKuva.naturalWidth/4;
@@ -154,11 +150,11 @@ function etukuva(i,x,y,d){
  else pyo(x,y,d*.4,'#22736a','#fed27a',2);
 }
 function opeta(i){
- if(window.nopea||S.opitut?.includes(i))return;
+ if(window.nopea||S.opitut4?.includes(i))return;
  vetop=null;
- ikkuna('<div class="etu" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></div><h2>'+lahjat[i][0]+'</h2><p class="kes">'+selite[i]+'</p><button class="go" data-jatka>Jatka peliä</button>',e=>{
+ ikkuna('<div class="etu" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></div><h2>'+lahjat[i]+'</h2><p class="kes vahva">Voimassa kartan loppuun</p><p class="kes">'+selite[i]+'</p><button class="go" data-jatka>Jatka peliä</button>',e=>{
   if(!e.target.closest('[data-jatka]'))return;
-  (S.opitut??=[]).push(i);tallenna();sulje();
+  (S.opitut4??=[]).push(i);tallenna();sulje();
  });
 }
 function maisema(){
@@ -266,4 +262,43 @@ function hylkyValikko(){
     hah:Object.fromEntries(VJ.map(k=>[k,28])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,9]))};
   lahde(24+Number(nappi.dataset.kartta));
  };
+}
+
+function rannikkorivi(y){
+ const [eka,toka]=lajit(G.i),j=G.riv%5;
+ const paikat=G.vih.filter(v=>v.y===y&&!v.pomo&&!v.suoja&&['draugr','kova','susi','jousi'].includes(v.k));
+ const k=j===2||j===4?toka:eka;
+ let vanha=paikat[0];
+ if(!vanha&&G.riv<=2){
+  const vapaa=Array.from({length:7},(_,i)=>(i+.5)*RU).find(x=>!G.vih.some(v=>Math.hypot(x-v.x,y-v.y)<v.r+24));
+  if(vapaa)uusiV(k,vapaa,y);
+ }else if(vanha&&j!==0){
+  G.vih.splice(G.vih.indexOf(vanha),1);
+  uusiV(k,vanha.x,y);
+ }
+}
+function liiku(v,dt){
+ const tapa=LAJIT[v.k]?.[4];
+ if(!tapa)return 1;
+ v.aika=(v.aika||0)+dt;
+ const t=v.aika;
+ if(tapa==='ryntays')return t%3<.45?.1:t%3<.9?2.65:.86;
+ const liito=tapa==='liito',leveys=liito?78:tapa==='loikka'?42:22;
+ const keski=raja(v.lahto,v.r+leveys,W-v.r-leveys);
+ const a=tapa==='loikka'?Math.sin(Math.PI*(Math.floor(t/2)+raja((t%2-1.42)/.58,0,1)-.5)):Math.sin(t*(liito?1.24:1.75));
+ const kohde=keski+leveys*a*(v.lahto<W/2?1:-1);
+ v.x+=raja(kohde-v.x,-dt*180,dt*180);
+ return 1;
+}
+function vastusopas(){
+ const i=S.ret,lista=[...lajit(i)];
+ if(KAR(i).pv)lista.push(KAR(i).L.p);
+ ikkuna('<h2>'+retN(i)+'</h2><p class="kes">Näiden viikinkien suorat iskut tekevät 50 % lisävahinkoa.</p>'+
+ lista.map(k=>{
+  const j=LAJITJ.indexOf(k),kuva=j<0?'':`<i class="otusk" style="background-position:${j%3*50}% ${Math.floor(j/3)*50}%"></i>`;
+  return '<div class="vihopas">'+kuva+'<div><b>'+vihN(k)+'</b><p>'+(LAJIT[k]?.[5]||'Päävastus')+'</p><strong>'+VJ.filter(n=>VAHVAT[n].includes(k)).map(n=>VII[n].n).join(', ')+'</strong></div></div>'
+ }).join('')+'<button class="go" data-valitse>Valitse kapteeni</button><button data-pois>Takaisin</button>',e=>{
+  if(e.target.closest('[data-valitse]')){sulje();viikingit()}
+  else if(e.target.closest('[data-pois]'))sulje()
+ });
 }

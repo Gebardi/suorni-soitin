@@ -112,3 +112,11 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky small{display:block;font-size:15px;color:#ffe5bd}
 #hylky a{color:#fbe2b8;padding:10px}
 .viiri{position:absolute;left:62%;top:61%;background:#913822;color:#ffdd88;border-top:3px solid #ffc37a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);padding:3px 6px 12px;font-size:22px}
+.lahto{display:grid;grid-template-columns:1.75fr 1fr;gap:4px}
+.lahto button{padding-inline:6px}
+.lahto .iso{font-size:clamp(20px,6.1vw,27px)}
+.taulu:has(.vihopas){overflow-y:auto}
+.vihopas{display:flex;align-items:center;gap:12px;padding:8px;background:#1a110bb8;border-radius:8px}
+.vihopas strong,.vahva,.vk .vahva{color:#ffd47d}
+.vihopas p{font-size:15px}
+.otusk{flex:none;width:58px;height:58px;background:url(rannikon-vaki.png) 0 0/300% 300%}
