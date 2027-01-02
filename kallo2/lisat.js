@@ -91,6 +91,11 @@ function hyokkaa(v){
  const ammu=(vx,vy,k=1,x=v.x,y=v.y+40)=>G.nuo.push({x,y,vx,vy,k,d:8+vaihe});
  const tahti=(G.x-v.x)*.42;
  switch(v.k){
+ case 'amiraali':
+ case 'kaappari':
+  if(v.k==='amiraali'&&v.vuoro%3===0)avaaRailo(1.65);
+  else tykita(v,v.k==='amiraali'?2:1,vaihe);
+  v.am=2.8-.22*vaihe;break;
  case 'routa':
   v.am=2.35-.22*vaihe;
   if(v.vuoro%2)avaaRailo(1.8-.15*vaihe);
@@ -119,6 +124,7 @@ function hyokkaa(v){
 
 // Vaihtelu alkaa vasta toisen maailman toisella kartalla.
 function olosuhde(i){
+ if(sotaretki(KAR(i).L.p))return i%4===1?(KAR(i).L.p==='amiraali'?'Kaamos':'Sivutuuli'):'';
  if(KAR(i).L.p==='routa')return i%4===1?'Sivutuuli':'';
  if(KAR(i).L.p==='meri')return i%4===1?'':'Sivutuuli';
  if(KAR(i).L.p==='jaarli'||i<4||i%4!==1)return '';
@@ -180,7 +186,7 @@ function maisema(){
  return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+(S.jaaviiri?'<div class="viiri routa" aria-label="Routakruunu">❄</div>':'')+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
- }).join('')+satamaElo()+'<img class="vene v'+Math.min(3,Math.floor(tal("muuri")/3))+'" src="'+(tal("muuri")>=9?"korppilaiva.png":"laiva2.webp")+'" alt="Oma laiva laiturissa"></div>';
+ }).join('')+satamaElo()+'<div class="vene" aria-label="Oma laiva laiturissa">'+alusKuva(alus(),alusTaso(alus()))+'</div></div>';
 }
 function talo(k){
  const l=tal(k),n=TAL[k],h=THIN(k,l),m=l>=TMAX;
@@ -208,7 +214,7 @@ function jouset(dt){
  if(G.voitto)return;
  G.jousi-=dt;
  if(G.jousi<=0&&G.vih.some(v=>v.hp>0&&v.y<G.y&&Math.abs(v.x-G.x)<v.r+4)){
-  G.omanuolet.push({x:G.x,y:G.y-16});G.jousi=tal("muuri")>=6?1.4:1.65;AANI.soi('jousi');
+  G.omanuolet.push({x:G.x,y:G.y-16});G.jousi=(tal("muuri")>=6?1.4:1.65)*(1-alusEtu(1,.14,.05));AANI.soi('jousi');
  }
  for(const a of G.omanuolet){
   a.y-=dt*470;
@@ -223,7 +229,7 @@ function piirraNuolet(){
   c.save();c.translate(x,y+12);c.rotate(Math.PI);
   c.shadowBlur=4;c.shadowColor='#9aefff';osa('esineet',9,2,0,0,32,32);c.restore()
  }
- for(const v of G.vih)if(v.ampuja&&v.am<.85&&v.y>20&&v.y<H*.62&&!G.voitto){
+ for(const v of G.vih)if(v.k!=='partio'&&v.ampuja&&v.am<.85&&v.y>20&&v.y<H*.62&&!G.voitto){
   pyo(v.x,v.y,v.r+3,null,'#ff9349',3);c.fillStyle='#ffcb6b';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('!',v.x,v.y-v.r-6);
  }
  c.restore()
@@ -242,6 +248,7 @@ function hylkyrivi(y){
   if(!k)continue;
   const x=(i+.5)*RU;
   const v=uusiV(k,x,y);
+  if(k==='partio'){v.ampuja=true;v.r=31;v.am=2.9}
   if(G.K.o===2&&k==='kilpi'){v.keskus=x;v.suunta=r%2?1:-1}
  }
 }
@@ -261,6 +268,7 @@ function jaarlinIsku(v,vaihe,ammu){
 }
 function hylkyValikko(meri=location.hash==='#myrskysalmi'){
  const jaa=location.hash==='#jaa',e=$('#intro'),alku=jaa?32:meri?28:24;e.className='on alku';
+ if(location.hash==='#laivasto'){e.className='';e.onclick=null;merikartta(koeAlue);return}
  if(jaa){lataaK('vesi8');lataaK('routa')}
  if(location.hash==='#kaamos'){
   lataaK('kaamos');lataaK('korppilaiva');lataaK('pomot');
@@ -292,6 +300,7 @@ function harjoitusKartalle(i){
   AANI.heraa();e.className='';e.innerHTML='';e.onclick=null;
   S={...UUSI(),opit:1,omat:[...VJ],aloittaja:location.hash==='#eero'?'eero':'pekka',ret:alku,voitot:alku+3,
     hah:Object.fromEntries(VJ.map(k=>[k,alku+4])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,Math.min(9,2+alku/2)]))};
+  if(location.hash==='#laivasto'){S.alus=koeAlus;S.laivat=koeTasot}
   lahde(i);
 }
 
@@ -309,7 +318,8 @@ function rannikkorivi(y){
  }
 }
 function liiku(v,dt){
- if(G.L.p==='routa'&&v.k==='jaa'){
+ if(v.k==='partio'){v.x=raja(v.lahto+Math.sin(v.vai)*34,44,W-44);return 1}
+ if((G.L.p==='routa'||sotaretki(G.L.p))&&v.k==='jaa'){
   v.x=raja(v.lahto+Math.sin(G.vii*1.35+v.lahto)*26,v.r,W-v.r);return .88
  }
  const tapa=LAJIT[v.k]?.[4];
@@ -329,11 +339,12 @@ function liiku(v,dt){
 }
 function vastusopas(){
  const i=S.ret,lista=[...lajit(i)];
+ if(sotaretki(KAR(i).L.p))lista.push('partio');
  if(KAR(i).pv)lista.push(KAR(i).L.p);
  ikkuna('<h2>'+retN(i)+'</h2><p class="kes">Näiden viikinkien suorat iskut tekevät 50 % lisävahinkoa.</p>'+
  lista.map(k=>{
-  const j=LAJITJ.indexOf(k),kuva=j<0?'':`<i class="otusk" style="background-position:${j%3*50}% ${Math.floor(j/3)*50}%"></i>`;
-  return '<div class="vihopas">'+kuva+'<div><b>'+vihN(k)+'</b><p>'+(LAJIT[k]?.[5]||'Päävastus')+'</p><strong>'+VJ.filter(n=>VAHVAT[n].includes(k)).map(n=>VII[n].n).join(', ')+'</strong></div></div>'
+  const j=LAJITJ.indexOf(k),kuva=k==='partio'||sotaretki(k)?'<div style="width:68px;flex:none">'+alusKuva(k==='amiraali'?7:6)+'</div>':j<0?'':`<i class="otusk" style="background-position:${j%3*50}% ${Math.floor(j/3)*50}%"></i>`;
+  return '<div class="vihopas">'+kuva+'<div><b>'+vihN(k)+'</b><p>'+(LAJIT[k]?.[5]||(k==='partio'?'Väistä sivulle, kun tykin suu hehkuu.':'Päävastus'))+'</p><strong>'+VJ.filter(n=>VAHVAT[n].includes(k)).map(n=>VII[n].n).join(', ')+'</strong></div></div>'
  }).join('')+'<button class="go" data-valitse>Valitse kapteeni</button><button data-pois>Takaisin</button>',e=>{
   if(e.target.closest('[data-valitse]')){sulje();viikingit()}
   else if(e.target.closest('[data-pois]'))sulje()
@@ -565,4 +576,124 @@ function savukiehkura(x,y,k,t){
   c.globalAlpha=(1-u)*.58;pyo(a,b,r,g)
  }
  c.globalAlpha=1
+}
+
+// Telakka. Vanha Veistämö avaa Korppilaivan edelleen tasolla 9.
+const LAIVAT=['Lohikäärmelaiva','Korppilaiva','Karhulaiva','Susilaiva','Kultalaiva','Aavelaiva'];
+const HINNAT=[0,1800,1200,1500,2400,3200];
+const koeTasot=[1,1,1,1,1,1];
+let koeAlus=0,koeAlue=9;
+function alusTaso(i){
+ return Math.max(S.laivat?.[i]||0,i===0?1:i===1&&tal('muuri')>=9?1:0)
+}
+function alus(){
+ return Number.isInteger(S.alus)&&LAIVAT[S.alus]&&alusTaso(S.alus)?S.alus:alusTaso(1)?1:0
+}
+function alusEtu(i,perus,lisa){return alus()===i?perus+(alusTaso(i)-1)*lisa:0}
+function alusOhje(i,l){
+ return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Jousen latausaika −'+(9+l*5)+' %','Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
+}
+function sotaretki(k){return k==='kaappari'||k==='amiraali'}
+function retkiMusiikki(i){
+ const k=KAR(i);
+ return sotaretki(k.L.p)?(k.pv||k.o===2?'merisota':'jaaretki'):k.L.p==='routa'&&!k.pv?'jaaretki':k.pv?'pomo':i%2?'taistelu2':'taistelu'
+}
+function tykkiVaroitus(v,y){
+ if(v.am>.9||v.jaa>0||G.voitto||v.y<20||(!v.pomo&&v.y>=H*.62))return;
+ if(v.k==='amiraali'&&((v.vuoro||0)+1)%3===0)return;
+ const r=6+14*raja(1-v.am/.9,0,1);
+ for(const d of v.k==='amiraali'?[-1,1]:[0]){
+  const x=v.x+d*52,b=y+v.r*.47;
+  const g=c.createRadialGradient(x,b,0,x,b,r);
+  g.addColorStop(0,'#fffada');g.addColorStop(.35,'#ff9125');g.addColorStop(1,'#ff3e0900');
+  pyo(x,b,r,g)
+ }
+}
+function tykita(v,n,vaihe=1){
+ const y=v.y+v.r*.47,vy=161+vaihe*12;
+ for(const d of n===1?[0]:[-1,1]){
+  const x=v.x+d*52;
+  const vx=(G.x+d*38-x)*vy/Math.max(170,LY()-y);
+  G.nuo.push({x,y,vx,vy,k:5,d:10+vaihe});
+  if(v.pomo&&vaihe>=2)G.nuo.push({x,y,vx:vx+(d||((v.vuoro%2)?1:-1))*55,vy:vy*.91,k:5,d:9});
+  hiuk(x,y,6,'#ffd177',65)
+ }
+ AANI.soi('tykki')
+}
+function ruutuAlus(i){return [(i%2)*724,[0,370,723][Math.floor((i-2)/2)],724,[368,350,357][Math.floor((i-2)/2)]]}
+function runkoKuva(i,x,y,w){
+ const im=lataaK('laivasto');
+ if(im.naturalWidth)c.drawImage(im,...ruutuAlus(i),x-w/2,y-w/4,w,w/2);
+ else osa('laiva2',1,0,x,y,w,w*.56)
+}
+function runkoKoriste(l,w){
+ if(l<2)return;
+ c.save();c.lineWidth=1.6;c.strokeStyle=l===3?'#fad06c':'#bad7dc';
+ c.beginPath();c.moveTo(-w*.36,w*.18);c.quadraticCurveTo(0,w*.23,w*.36,w*.18);c.stroke();
+ if(l===3)for(const d of [-1,1])osa('merkit',9,8,d*w*.38,w*.11,15,15);
+ c.restore()
+}
+function alusKuva(i,l=1){
+ const kuva=i<2?'<img src="'+(i?'korppilaiva.png':'laiva2.webp')+'" alt="">':'<svg viewBox="'+ruutuAlus(i).join(' ')+'" aria-hidden="true"><image href="laivasto.png" width="1448" height="1086"/></svg>';
+ return '<span class="aluskuva aste'+l+'">'+kuva+'</span>'
+}
+function telakka(i=alus(),paluu=null){
+ const koe=paluu!==null,taso=koe?koeTasot[i]:alusTaso(i),nyky=koe?koeAlus:alus();
+ const hinta=taso?600*taso+200*i:HINNAT[i];
+ ikkuna('<div class="telakka"><h2>Laivatelakka</h2><p>'+(koe?'Harjoittelu · Kokeile maksutta':S.raha+' kultaa')+'</p>'+
+ '<div class="alukset">'+LAIVAT.map((n,j)=>'<button data-laiva="'+j+'" aria-pressed="'+(i===j)+'">'+alusKuva(j,koe?koeTasot[j]:alusTaso(j))+'<small>'+n.replace('laiva','')+'</small></button>').join('')+'</div>'+
+ '<h3>'+LAIVAT[i]+(taso?' · '+taso+'/3':'')+'</h3><p>'+alusOhje(i,taso||1)+(taso>0&&taso<3?'<br>Seuraavaksi '+alusOhje(i,taso+1):'')+'</p>'+
+ (taso<3?'<button data-paranna '+(!koe&&S.raha<hinta?'disabled':'')+'>'+(taso?'Paranna':'Osta')+(koe?' maksutta':' · '+hinta+' kultaa')+'</button>':'')+
+ (taso?'<button class="go" data-valitse '+(i===nyky?'disabled':'')+'>'+(i===nyky?'Käytössä':'Ota käyttöön')+'</button>':'')+
+ '<button data-pois>'+(koe?'Kartalle':'Kotisatamaan')+'</button></div>',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-laiva'))return telakka(+b.dataset.laiva,paluu);
+  if(b.hasAttribute('data-paranna')&&taso<3){
+   if(koe)koeTasot[i]=taso+1;
+   else{
+    if(S.raha<hinta||alusTaso(i)!==taso)return;
+    S.raha-=hinta;S.laivat??={};S.laivat[i]=taso+1;S.alus=nyky;tallenna()
+   }
+   AANI.soi('telakka');return telakka(i,paluu)
+  }
+  if(b.hasAttribute('data-valitse')&&taso){
+   if(koe)koeAlus=i;else{S.alus=i;tallenna()}
+   AANI.soi('valinta')
+  }
+  sulje();if(koe)merikartta(paluu);else koti()
+ })
+}
+
+const SAARET=[[24,86],[72,77],[24,69],[72,62],[26,54],[78,47],[25,40],[74,33],[27,27],[70,19],[80,7]];
+function merikartta(j=Math.min(RET.length-1,Math.floor(S.ret/4))){
+ const koe=harjoitusRannikko&&location.hash==='#laivasto',viimeinen=RET.length*4-1,rajaN=koe?viimeinen:Math.min(S.voitot,DEMO?DEMO-1:viimeinen);
+ const vene=koe?koeAlus:alus();
+ const sijainti=n=>'left:'+SAARET[n][0]+'%;top:'+SAARET[n][1]+'%';
+ ikkuna('<section class="atlas"><div class="karttakuva"><svg class="merireitti" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="'+SAARET.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ffe0a2" stroke-width=".58" stroke-dasharray="1 1"/></svg>'+
+ SAARET.map((_,n)=>'<button data-alue="'+n+'" style="'+sijainti(n)+'" aria-label="'+RET[n].n+'" '+(n*4>rajaN?'disabled':'')+' aria-pressed="'+(j===n)+'">'+(n+1)+'</button>').join('')+
+ '<div class="merialus" style="'+sijainti(j)+'">'+alusKuva(vene)+'</div></div>'+
+ '<h2></h2><p></p><div class="numerot"></div><div class="laivavalikko"><button data-satama>'+(koe?'Telakka':'Laivatelakka')+'</button><button data-pois>Kotisatamaan</button></div></section>',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-alue')){j=+b.dataset.alue;valitse();return}
+  if(b.hasAttribute('data-satama')){AANI.heraa();telakka(vene,koe?j:null);return}
+  if(b.hasAttribute('data-pois')){
+   if(koe)location.assign(location.pathname+location.search);else sulje();return
+  }
+  if(!b.hasAttribute('data-retki'))return;
+  const i=+b.dataset.retki;if(i>rajaN)return;
+  AANI.heraa();sulje();
+  if(koe){koeAlue=j;harjoitusKartalle(i)}else{S.ret=i;tallenna();lahde(i)}
+ });
+ function valitse(){
+  const e=$('.atlas');
+  e.querySelector('.merialus').style.cssText=sijainti(j);
+  for(const b of e.querySelectorAll('[data-alue]'))b.setAttribute('aria-pressed',+b.dataset.alue===j);
+  e.querySelector('h2').textContent=RET[j].n;
+  e.querySelector('p').textContent=(koe?'Harjoittelu · ':'')+LAIVAT[vene]+' · Valitse kartta';
+  e.querySelector('.numerot').innerHTML=[0,1,2,3].map(o=>{
+   const i=j*4+o;
+   return '<button data-retki="'+i+'" '+(i>rajaN?'disabled':'')+'>'+(i+1)+'<small>'+(rannat[RET[j].p]?.[o][0]||(o===3?PMO[RET[j].p]:koe?'Retki':'★'.repeat(S.tah[i]||0)))+'</small></button>'
+  }).join('')
+ }
+ valitse()
 }

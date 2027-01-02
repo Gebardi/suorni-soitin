@@ -3,7 +3,7 @@
 const AANI=(()=>{
  let ac,mg,fx,koh,fan,odota=0,nyt='';const rad={};
  let as={m:1,t:1,h:1};try{as={...as,...JSON.parse(localStorage.getItem('kallo-testi2-asetukset')||'{}')}}catch{}
- const naytteet={},tasot={salama:.64,railo:.95,tyrsky:.82};
+ const naytteet={},tasot={telakka:1,tykki:.68,salama:.64,railo:.95,tyrsky:.82};
  const lataaTehosteet=()=>Object.keys(tasot).forEach(async k=>{
   try{
    const r=await fetch(k+'.mp3');
@@ -37,7 +37,8 @@ const AANI=(()=>{
   if(t-(vii[k]??-Infinity)<(vali[k]??.04))return;
   vii[k]=t;
   if(!naytteet[k]){
-   if(k==='railo')return F.pamaus();
+   if(k==='telakka')return F.ok();
+   if(k==='tykki'||k==='railo')return F.pamaus();
    if(k==='tyrsky')return F.loiske();
    return F[k]?.(n)
   }

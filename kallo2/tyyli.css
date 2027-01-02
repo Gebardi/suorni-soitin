@@ -165,3 +165,35 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .viiri.routa{left:46%;background:#286577;color:white}
 .kyla em{z-index:3;pointer-events:none;top:3.5%;font-size:clamp(16px,4.7vw,20px);text-shadow:0 1px 3px #160e06,0 0 5px #160e06}
 .kyla button span{background:linear-gradient(#412919f5,#201207f5);border:1px solid #926735;border-radius:6px;box-shadow:0 2px 3px #140b0499}
+.laivavalikko,.numerot,.alukset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.laivavalikko button,.alukset button,.numerot button{padding:7px 2px;font-size:clamp(15px,4.4vw,20px);min-height:44px}
+.aluskuva{display:block;width:100%;height:100%;position:relative}
+.aluskuva img,.aluskuva svg{width:100%;height:100%;object-fit:contain;display:block;overflow:hidden}
+.aluskuva.aste2{filter:drop-shadow(0 1px 1px #bcf6ff)}
+.aluskuva.aste3{filter:drop-shadow(0 1px 2px #ffc664)}
+.aluskuva.aste3:after{content:"";position:absolute;left:44%;top:52%;height:25%;width:12%;background:url(merkit.webp) 100% center/900% 100%}
+.polku .pv .aluskuva{width:30px;height:26px}
+.taulu:has(.atlas),.taulu:has(.telakka){overflow-y:auto;overscroll-behavior:contain;padding:15px;touch-action:pan-y}
+.atlas,.telakka{text-align:center;color:#ffefca}
+.atlas h2,.telakka h2{font-size:clamp(22px,6vw,30px);margin:4px 0}
+.atlas p,.telakka p{font-size:16px;margin:4px 0 8px}
+.telakka h3{margin:8px 0 2px;font-size:22px;color:#ffe4a8}
+.telakka>button{width:100%;margin-top:5px}
+.alukset{grid-template-columns:repeat(3,minmax(0,1fr))}
+.alukset button{display:flex;flex-direction:column;align-items:center}
+.alukset .aluskuva{height:auto;aspect-ratio:2}
+.alukset button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffcf65,0 0 8px #fcba5366}
+.alukset small{font-size:14px}
+.karttakuva{position:relative;margin:auto;width:min(100%,calc((100dvh - 245px)*.667));min-width:min(100%,244px);aspect-ratio:2/3;background:#164442 url(saaristo.png) center/cover;border-radius:9px;box-shadow:0 0 0 2px #966f42}
+.merireitti{position:absolute;inset:0;width:100%;height:100%}
+.karttakuva button,.karttakuva button:active:not(:disabled){position:absolute;transform:translate(-50%,-50%);width:39px;height:39px;min-height:0;padding:0;border:2px solid #e8ba72;border-radius:50%;background:#102932ef;color:#ffefc0;font-size:17px;box-shadow:0 2px 6px #000b}
+.karttakuva button:disabled{opacity:.82;background:#302f2c;color:#b9b8ad;border-color:#938777}
+.karttakuva button[aria-pressed=true]{background:#923a1c;border-color:#fff8ce}
+.merialus{position:absolute;width:24%;aspect-ratio:2;transform:translate(-50%,35%);transition:left .55s ease,top .55s ease;pointer-events:none;filter:drop-shadow(0 3px 2px #10242c)}
+.numerot{margin:5px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.numerot small{display:block;font-size:12px;line-height:1.04;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.merialus{transition:none}}
+#intro:has(#hylky.kuuntelu){align-items:safe center;touch-action:pan-y}
+#hylky.kuuntelu:before{display:none}
+#hylky.kuuntelu label{display:grid;gap:3px;color:#ffefcf;text-shadow:0 1px 3px #000}
+@media(max-height:650px){.taulu:has(.atlas){padding:12px}.atlas h2{margin:0}.atlas p{margin:2px}.karttakuva{min-width:min(100%,225px)}.numerot button{padding:3px 1px}.alukset small{font-size:12px}}

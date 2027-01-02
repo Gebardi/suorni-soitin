@@ -43,7 +43,7 @@ const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikko
 /* Kotiranta: pysyvät parannukset. h hinta alussa, kuvat k0-k3 vaihtuvat joka kolmas taso */
 const TAL={kasarmi:{n:'Harjoitustupa',h:30,t:l=>`Voima +${l*8} %`},muuri:{n:'Veistämö',k:'saha',h:25,t:l=>`Laivan kesto +${l*12}`},paja:{n:'Kypäräpaja',h:35,t:l=>`Nappaus +${l*7} %`},tori:{n:'Tori',h:40,t:l=>`Kulta +${l*10} %`},koulu:{n:'Riimukoulu',h:40,t:l=>`Riimut +${l*5} %`},talo:{n:'Juhlasali',h:120,t:l=>`Alkuapuja ${1+Math.floor(l/3)}`}};
 /* Kartta i: maailma, osa 0-3, a pituus sekunteina, h hirviöiden kestävyys */
-const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:L.p==='routa'?[62,66,70,76][o]:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
+const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:m===9||m===10?[60,65,68,74][o]:L.p==='routa'?[62,66,70,76][o]:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
 const TMAX=12,THIN=(k,l)=>Math.round(TAL[k].h*Math.pow(1.48,l)/5)*5;
 /* Hahmojen pysyvät tasot. Tasolla 10 ja 20 hahmo tulee retkelle jo valmiiksi vahvempana. */
 const HMAX=50,HHIN=l=>Math.round(18*Math.pow(1.17,l-1)/2)*2;
@@ -93,7 +93,7 @@ const VAHVAT={
  eero:['korppi','rosvo','jousi','fenrir','meri'],manu:['kekale','rapu','kova','jatti'],
  irma:['haamu','konna','draugr','peikkoemo'],ylermi:['karju','rosvo','peikko','jaarli']
 };
-const vihN=k=>LAJIT[k]?.[0]||PMO[k]||({kova:'Panssarimies',jaa:'Jää',susi:'Susi',kilpi:'Kilpimies',peikko:'Peikko',jousi:'Jousimies',draugr:'Draugr'})[k];
+const vihN=k=>LAJIT[k]?.[0]||PMO[k]||({partio:'Vartioalus',kova:'Panssarimies',jaa:'Jää',susi:'Susi',kilpi:'Kilpimies',peikko:'Peikko',jousi:'Jousimies',draugr:'Draugr'})[k];
 const vastavoima=(ids,k)=>ids.some(id=>VAHVAT[id]?.includes(k))?1.5:1;
 
 const MYRSKY=[
@@ -109,3 +109,20 @@ const ROUTA=[
  ['Routakruunu','Väistä railot ja jääsirpaleet.',['i..p..i','.d.k.d.','..tat..','j.....j','.i.s.i.','d..d..d']]
 ];
 const rannat={jaarli:HYLKY,meri:MYRSKY,routa:ROUTA};
+RET.push({n:'Jääsaarto',p:'kaappari',c:RET[8].c,a:5,v:RET[8].v},{n:'Pohjan linna',p:'amiraali',c:RET[8].c,a:5,v:RET[8].v});
+Object.assign(PMO,{kaappari:'Musta köli',amiraali:'Verisarvi'});
+PARVET.push(['rosvo','huurre','rapu','rosvo'],['huurre','korppi','mursu','huurre']);
+VAHVAT.nuutti.push('kaappari','partio');VAHVAT.manu.push('amiraali','partio');VAHVAT.ylermi.push('amiraali','kaappari');
+VIH.partio={h:3.4,d:16,x:4,v:.85};HY_LAJI.b='partio';
+rannat.kaappari=[
+ ['Sumuvartio','Älä jää tykin tähtäyslinjalle.',['..d.d..','...b...','i..t..i','.s...s.','..dad..','.k...k.']],
+ ['Tuulensilmä','Sivutuuli kiertää jäiden lomassa.',['i.t.t.i','.b...d.','..k.k..','s..a..s','..d.b..','i..t..i']],
+ ['Murtovesi','Väistä railoja ja vartioaluksia.',['..i.i..','k..b..k','.t...t.','..dad..','s..i..s','.k...k.']],
+ ['Musta köli','Kaappari tähtää laivan nykyiseen paikkaan.',['.j...j.','..tit..','s..a..s','..k.k..','.i...i.','d..b..d']]
+];
+rannat.amiraali=[
+ ['Huurreportti','Kahden suunnan tykkituli.',['.b...b.','..i.i..','d..t..d','.k.a.k.','..s.s..','i..d..i']],
+ ['Valkoinen yö','Kallojen valo paljastaa saarron.',['i..t..i','..k.k..','d..b..d','.t...t.','..iai..','s.....s']],
+ ['Jäänmurtaja','Riko panssari ja väistä railot.',['i..p..i','.t.a.t.','...b...','.k.i.k.','s..t..s','..p.p..']],
+ ['Verisarvi','Lippulaivan kaksi tykkiä ja murtuva jää.',['.i...i.','k..b..k','.t.a.t.','..p.p..','d..t..d','.j...j.']]
+];
