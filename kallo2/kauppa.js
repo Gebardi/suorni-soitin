@@ -2,7 +2,7 @@
    Verkkoversiossa (julkaise.py asettaa KALLO_NETTI) mitään näistä ei näy. Ostos on omassa avaimessaan, joten "Aloita alusta" ei poista sitä. */
 'use strict';
 const KAUPPA=(()=>{
- const OA='kallo-testi2-ostos',HINTA='3,99 €',PAALLA=!window.KALLO_NETTI,EKA=6,VALI=3,TAUKO=180e3,ARV=120*864e5;let viim=0;
+ const OA=window.SILTA?'kallo-ostos':'kallo-testi2-ostos',HINTA='3,99 €',PAALLA=!window.KALLO_NETTI,EKA=6,VALI=3,TAUKO=180e3,ARV=120*864e5;let viim=0;
  const oma=()=>{try{return localStorage.getItem(OA)==='1'}catch{return false}},aseta=x=>{try{x?localStorage.setItem(OA,'1'):localStorage.removeItem(OA)}catch{}};
  const levy=document.createElement('div');levy.id='mainos';levy.hidden=true;document.body.append(levy);
  const nayta=(h,f)=>{levy.innerHTML=`<div>${h}</div>`;levy.hidden=false;levy.onclick=e=>{const a=e.target.closest('[data-m]')?.dataset.m;if(a)f(a)}},pois=()=>{levy.hidden=true;levy.innerHTML='';levy.onclick=null};

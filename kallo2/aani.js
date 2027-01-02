@@ -2,7 +2,7 @@
 'use strict';
 const AANI=(()=>{
  let ac,mg,fx,koh,fan,odota=0,nyt='';const rad={};
- let as={m:1,t:1,h:1};try{as={...as,...JSON.parse(localStorage.getItem('kallo-testi2-asetukset')||'{}')}}catch{}
+ const AS=window.SILTA?'kallo-asetukset':'kallo-testi2-asetukset';let as={m:1,t:1,h:1};try{as={...as,...JSON.parse(localStorage.getItem(AS)||'{}')}}catch{}
  const naytteet={},tasot={pedot:1,telakka:1,tykki:.68,salama:.64,railo:.95,tyrsky:.82};
  const lataaTehosteet=()=>Object.keys(tasot).forEach(async k=>{
   try{
@@ -76,6 +76,6 @@ const AANI=(()=>{
    soitin.connect(mg);soitin.start();return
   }
   let r=rad[k];if(!r){const a=new Audio(k+'.mp3');a.loop=true;const g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(a).connect(g);g.connect(mg);r=rad[k]={a,g,k}}if(as.m)r.a.play().catch(()=>{});r.g.gain.setTargetAtTime(1,ac.currentTime+.1,.8)};
- const aseta=(k,v)=>{as[k]=v;try{localStorage.setItem('kallo-testi2-asetukset',JSON.stringify(as))}catch{}if(!ac)return;mg.gain.value=.5*as.m;fx.gain.value=.55*as.t;const r=rad[nyt];if(k==='m'&&r)v?r.a.play().catch(()=>{}):r.a.pause()};
+ const aseta=(k,v)=>{as[k]=v;try{localStorage.setItem(AS,JSON.stringify(as))}catch{}if(!ac)return;mg.gain.value=.5*as.m;fx.gain.value=.55*as.t;const r=rad[nyt];if(k==='m'&&r)v?r.a.play().catch(()=>{}):r.a.pause()};
  document.addEventListener('visibilitychange',()=>{if(!ac)return;const r=rad[nyt];if(document.hidden){r?.a.pause();ac.suspend()}else{ac.resume();if(as.m)r?.a.play().catch(()=>{})}});
  return{valmistele,huuda,heraa,fanfaari,hiljaa,soi,musiikki,aseta,as}})();

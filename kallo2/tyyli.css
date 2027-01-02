@@ -285,3 +285,10 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .mitta{position:relative;height:16px;margin-top:4px;background:#0b0604;border:1px solid #735438;border-radius:8px;overflow:hidden}.mitta i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e9a23b,#a85a17)}.mitta b{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;color:#fff;text-shadow:0 1px 2px #000}
 @media(max-height:620px){.taulu:has(.paivat){padding-block:12px;gap:5px}.paivat{gap:5px}.kierto i,.kierto li:last-child i{height:28px}.kierto i{width:28px}.tehtava{padding-block:3px}}
 .paivat button{display:flex;align-items:center;justify-content:center;gap:8px}.paivat .kolikko{display:inline-flex;align-items:center}
+#meri{position:fixed;inset:0;margin:auto;overflow:hidden;pointer-events:none}#meri img{position:absolute;left:0;top:0;max-width:none;display:block;will-change:transform}#meri img[hidden]{display:none}
+.taistelukuva{display:grid;gap:3px;justify-items:center;padding:12px 10px 9px;border-radius:9px;background-size:cover;background-position:center;box-shadow:inset 0 0 0 2px #b9823f}
+.taistelukuva b{font:600 29px/1 "Grenze Gotisch",serif;color:var(--sun);text-shadow:0 2px 3px #000}.taistelukuva span,.taistelukuva small{color:#fff0d3;line-height:1.1;text-shadow:0 1px 2px #000}
+.kilpailu .taistelukuva .pk{--k:40px;width:40px;height:40px}
+.sijat>div{grid-template-columns:30px 34px 1fr auto}
+.tuloslista ul{list-style:none;margin:0;padding:6px 10px;background:#140e0ad9;border-radius:8px}.tuloslista li{display:flex;justify-content:space-between;padding:3px 0}.tuloslista li b,.tuloslista .palo{color:#ffd473}
+.tuloslista .pisteet{font:600 52px/1 "Grenze Gotisch",serif;color:var(--sun)}.pisteet small{display:block;font:600 16px/1.3 "Alegreya Sans",sans-serif;color:#ebd5b9}

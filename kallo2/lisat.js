@@ -2,20 +2,9 @@
 const paiva=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Helsinki'}).format(new Date());
 function tulokset(b){
  const pisteet=G.kulta-b.alku;
- let palkinto=0,viikko=0;
- if(b.kisa){
-  if(S.paiva!==b.paiva){S.paiva=b.paiva;S.parasKulta=0;S.palkittu=false}
-  S.parasKulta=Math.max(pisteet,S.parasKulta);
-  if(!S.palkittu&&pisteet>=15){S.palkittu=true;palkinto=30;S.raha+=palkinto}
-  viikko=viikkoPisteet(b.paiva,pisteet);paivanKirjaus('koetus',pisteet,1);tallenna();
- }
- ikkuna('<div class="saaliskuva '+(b.osumat?'pamaus':'')+'"></div><h2>'+(b.kisa?'Odinin koetus':'Kultasade')+'</h2><p class="kes">Keräsit '+pisteet+' kultaa'+(b.osumat?' · Pommi päätti kierroksen!':' · Aika loppui')+'</p>'+
- (b.kisa?'<p class="kes">Päivän paras '+S.parasKulta+'<br>'+(palkinto?'Palkinto +30 kultaa':S.palkittu?'Päiväpalkinto saatu':'Kerää 15 kultaa ja saat 30 lisää')+'</p>':'')+
- (b.kisa?(viikko?'<p class="kes">Viikkopalkinto +100 kultaa</p>':'')+'<button data-lista>Tulostaulukot'+(julkaistava?' · julkaise tulos':'')+'</button>'+(!b.lippu?'<p class="kes">Paikallinen kierros · ei verkkovarmennusta</p>':''):'')+
- '<button class="go" data-u>Uudestaan</button><button data-k>Kotirantaan</button>',e=>{
+ ikkuna('<div class="saaliskuva '+(b.osumat?'pamaus':'')+'"></div><h2>Kultasade</h2><p class="kes">Keräsit '+pisteet+' kultaa'+(b.osumat?' · Pommi päätti kierroksen!':' · Aika loppui')+'</p><button class="go" data-u>Uudestaan</button><button data-k>Kotirantaan</button>',e=>{
   if(!e.target.closest('button'))return;
-  if(e.target.closest('[data-lista]'))return kisaTaulu();
-  sulje();if(e.target.closest('[data-u]'))harjoittele(b.kisa);else koti();
+  sulje();if(e.target.closest('[data-u]'))harjoittele();else koti();
  });
 }
 function saalis(o,t){
@@ -175,6 +164,7 @@ function hyokkaa(v){
 
 // Vaihtelu alkaa vasta toisen maailman toisella kartalla.
 function olosuhde(i){
+ if(PT)return PT.saanto.saa||'';
  if(i===48)return 'Kaamos';if(i===45)return 'Sivutuuli';if(i>=44)return '';
  if(sotaretki(KAR(i).L.p))return i%4===1?(KAR(i).L.p==='amiraali'?'Kaamos':'Sivutuuli'):'';
  if(KAR(i).L.p==='routa')return i%4===1?'Sivutuuli':'';
@@ -265,7 +255,7 @@ function satamaan(nayta){
 const reitit=['Aallokko','Saaripari','Siksak'];
 let harjoitusN=0;
 function kolikkorata(b){
- const n=b.n,t=b.kisa?Number(b.paiva.slice(-2)):0;
+ const n=b.n,t=0;
  if(b.rata===1)return (Math.floor((n+t)/6)%2?290:110)+32*Math.sin(n);
  if(b.rata===2)return 46+308*Math.abs((n+t)%16-8)/8;
  return 200+158*Math.sin(n*.39+t);
@@ -609,12 +599,14 @@ const HINNAT=[0,1800,1200,1500,2400,3200];
 const koeTasot=[1,1,1,1,1,1];
 let koeAlus=0,koeAlue=location.hash==='#finaali'?11:9;
 function alusTaso(i){
+ if(PT)return 1;
  return Math.max(S.laivat?.[i]||0,i===0?1:i===1&&tal('muuri')>=9?1:0)
 }
 function alus(){
+ if(PT)return PT.laiva;
  return Number.isInteger(S.alus)&&LAIVAT[S.alus]&&alusTaso(S.alus)?S.alus:alusTaso(1)?1:0
 }
-function alusEtu(i,perus,lisa){return G?.sade?.kisa?0:alus()===i?perus+(alusTaso(i)-1)*lisa:0}
+function alusEtu(i,perus,lisa){return PT?0:alus()===i?perus+(alusTaso(i)-1)*lisa:0}
 function alusOhje(i,l){
  return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Ammusvahinko −'+l,'Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
 }
@@ -796,7 +788,7 @@ document.addEventListener('visibilitychange',vaihdaValo);
 
 // Kilpailussa jaetaan vain valittu tunnus ja tulos. Laitteen avain ei näy listalla.
 // Palvelin ei ohjaa /wp-json-osoitteita WordPressille, siksi rest_route.
-const KISA='/?rest_route=/kallo2/v2/kisa';
+const KISA='/?rest_route=/kallo2/v3/kisa';
 function kisaNimi(n){
  return ['Meri','Yö','Kulta','Huurre','Usva','Myrsky','Jää','Tuli'][n>>3]+['karhu','haukka','susi','kettu','korppi','peikko','ilves','kotka'][n%8]
 }
@@ -805,15 +797,21 @@ function kisaViikko(pv){
  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
  return d.toISOString().slice(0,10)
 }
+// Kolme taistelupäivää samalla viikolla palkitaan kerran.
 function viikkoPisteet(pv,pisteet){
  const alku=kisaViikko(pv);
  if(S.viikko?.alku!==alku)S.viikko={alku,paivat:{}};
  const v=S.viikko;
  v.paivat[pv]=Math.max(v.paivat[pv]||0,pisteet);
- if(!v.saatu&&Object.values(v.paivat).filter(n=>n>=15).length>=3){
-  v.saatu=true;S.raha+=100;return 100
+ if(!v.saatu&&Object.keys(v.paivat).length>=3){
+  const n=palkka(1);v.saatu=true;S.raha+=n;return n
  }
  return 0
+}
+// Sovelluksessa pyyntö kulkee puhelimen omaa tietä, koska peli ei ole samassa osoitteessa kuin palvelin.
+function kisaPosti(body,signal){
+ if(window.SILTA?.posti)return SILTA.posti('https://suorni.fi'+KISA,body);
+ return fetch(KISA,{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify(body),signal})
 }
 function kisaAvain(){
  const kentta='kallo2-odinin-avain';
@@ -824,22 +822,107 @@ function kisaAvain(){
  }
  return a
 }
+// ---------- Odinin koetus: päivän taistelu ----------
+// Kartta, miehistö, laiva, rivit ja vahvistukset tulevat päivästä, joten ne ovat kaikille samat. Omat tasot ja ostot eivät vaikuta.
+// PT on käynnissä oleva taistelu, arpa siihen kuuluva toistuva satunnaisluku.
+let PT=null,arpa=null;
+const KISA_AIKA=150,YRITYKSIA=3;
+const SAANNOT=[
+ {n:'Myötätuuli',t:'Viikingit lentävät paljon nopeammin.',vauhti:1.45},
+ {n:'Räjähtävä meri',t:'Tynnyreitä on joka puolella.',lisa:'tynnyri'},
+ {n:'Yksi sankari',t:'Sama viikinki neljänä, muita ei tule.',yksin:4},
+ {n:'Yön taistelu',t:'Vain lyhdyt valaisevat merta.',saa:'Kaamos'},
+ {n:'Kultakuume',t:'Aarrearkkuja on tavallista enemmän.',lisa:'arkku'},
+ {n:'Pyörre',t:'Keskellä merta virta vie viikinkejä.',saa:'Pyörre'},
+ {n:'Kilpien päivä',t:'Nappauksista saa tuplapisteet.',napp:2},
+ {n:'Suuri miehistö',t:'Viisi viikinkiä heti alusta.',vaki:5},
+ {n:'Peilimeri',t:'Laidan yli lentävä palaa toiselta puolelta.',saa:'Peilimeri'}
+];
+// Mulberry32: sama siemen antaa aina saman sarjan.
+function siemen(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function paivanTaistelu(pv=paiva()){
+ const d=Math.floor(Date.parse(pv)/864e5),r=siemen(d*7919),saanto=SAANNOT[d%SAANNOT.length],l=[...VJ];
+ for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+ const vaki=l.slice(0,saanto.yksin?1:5);
+ return{pv,d,saanto,i:3+4*(d*5%12),vaki,alku:saanto.yksin?Array(saanto.yksin).fill(vaki[0]):vaki.slice(0,saanto.vaki||2),laiva:Math.floor(r()*LAIVAT.length),taso:10,talo:3,napp:0}
+}
+function paivanKartta(i){return{...KAR(i),a:60,h:KISA_KESTO[Math.floor(i/4)]}}
+// Hirviöiden kestävyys maailmoittain. Mitattu testibotilla: tavallinen pelaaja voittaa noin 70 prosenttia taisteluista.
+const KISA_KESTO=[5,7.5,7.5,7.5,4,7,3.5,7,5.2,7,3.2,6.5];
+function paivanRivi(y){
+ arpa=siemen(PT.d*1009+G.riv);
+ try{
+  const ennen=new Set(G.vih);perusrivi(y);rannikkorivi(y);
+  if(PT.saanto.lisa)for(const v of G.vih.filter(v=>!ennen.has(v)&&!v.pomo&&!v.suoja&&v.r<RU*.5&&v.k!==PT.saanto.lisa))
+   if(R()<(PT.saanto.lisa==='arkku'?.16:.34)){G.vih.splice(G.vih.indexOf(v),1);uusiV(PT.saanto.lisa,v.x,v.y)}
+ }finally{arpa=null}
+}
+function paivanNappaus(){PT.napp+=Math.min(10,G.putki)*(PT.saanto.napp||1)}
+const paivanOsat=pomo=>[G.kaadot,G.arkut||0,PT.napp,G.kulta,pomo?1:0,Math.min(KISA_AIKA,Math.ceil(G.vii||0)),pomo?raja(Math.round(G.hp/G.max*100),0,100):0];
+// Sama kaava on palvelimella (kallo2-kisa.php ja kisa.py).
+const kisaPisteet=([kaadot,arkut,napp,kulta,pomo,aika,runko])=>10*kaadot+20*arkut+napp+2*kulta+(pomo?500+10*(KISA_AIKA-aika)+3*runko:0);
+const paivanPisteet=()=>kisaPisteet(paivanOsat(0));
+// Pisteet lukitaan, kun päävastus kaatuu. Sen jälkeinen kultasade on kultabonus, joka ei muuta tulosta.
+function paivanVoitto(){if(!PT.tulos)lukitse(1)}
+function lukitse(pomo){const osat=paivanOsat(pomo);PT.tulos={osat,pisteet:kisaPisteet(osat),pomo};PT.alkuKulta=G.kulta}
+function kisaTila(){
+ const pv=paiva();
+ if(S.koetus?.pv!==pv)S.koetus={pv,n:0,paras:0,voitto:0,julk:null,lahetetty:0};
+ return S.koetus
+}
+function kisaRivi(){const k=S.koetus?.pv===paiva()?S.koetus:null;return k?.paras?'Päivän paras '+k.paras:paivanTaistelu().saanto.n}
+function taistele(){
+ const t=paivanTaistelu(),k=kisaTila();
+ t.harjoitus=k.n>=YRITYKSIA;
+ if(!t.harjoitus){k.n++;tallenna();kierroslippu(t)}
+ lahde(t.i,t)
+}
+function paivanLoppu(){
+ if(PT.valmis)return;PT.valmis=1;G.loppu=1;
+ if(!PT.tulos)lukitse(0);
+ const t=PT.tulos,o=t.osat,k=kisaTila(),sade=t.pomo&&G.sade?G.kulta-PT.alkuKulta:0,rivit=[];
+ let ennatys=false;
+ if(!PT.harjoitus&&k.pv===PT.pv){
+  const ps=palkka(t.pomo&&!k.voitto?1:.25);
+  // Ensimmäinen taistelu ja ensimmäinen voitto palkitaan kerran päivässä.
+  if(!k.palkittu||t.pomo&&!k.voitto){S.raha+=ps;rivit.push((t.pomo?'Voittopalkinto':'Päivän palkinto')+' +'+ps+' kultaa')}
+  k.palkittu=1;if(t.pomo)k.voitto=1;
+  if(sade){S.raha+=sade;rivit.push('Kultasade +'+sade+' kultaa')}
+  ennatys=t.pisteet>k.paras;
+  if(ennatys)k.paras=t.pisteet;
+  if(ennatys&&PT.lippu)k.julk={lippu:PT.lippu,pv:PT.pv,pisteet:t.pisteet,osat:o};
+  const v=viikkoPisteet(PT.pv,t.pisteet);if(v)rivit.push('Viikkopalkinto +'+v+' kultaa');
+  paivanKirjaus('koetus',99,1);tallenna()
+ }
+ AANI.soi(t.pomo?'legenda':'torvi');
+ const jaljella=Math.max(0,YRITYKSIA-k.n),rivi=(n,p)=>p?`<li><span>${n}</span><b>+${p}</b></li>`:'';
+ ikkuna(`<h2>${t.pomo?PMO[G.L.p]+' kaatui!':G.hp<=0?'Laiva upposi':'Aika loppui'}</h2><section class="kilpailu tuloslista"><p class="pisteet">${t.pisteet}<small>${PT.harjoitus?'harjoitus':ennatys?'päivän ennätyksesi':'pistettä · paras '+k.paras}</small></p>
+ <ul>${rivi(`Kaadot ${o[0]}`,10*o[0])}${rivi(`Arkut ${o[1]}`,20*o[1])}${rivi('Nappausputket',o[2])}${rivi(`Kulta ${o[3]}`,2*o[3])}${t.pomo?rivi('Päävastus',500)+rivi(`Aikaa jäi ${KISA_AIKA-o[5]} s`,10*(KISA_AIKA-o[5]))+rivi(`Laiva ehjä ${o[6]} %`,3*o[6]):''}</ul>
+ ${rivit.map(r=>`<p class="palo">${r}</p>`).join('')}</section>
+ <button class="go iso" data-lista>${k.julk&&!k.julk.ok?'Julkaise ja katso sijoitus':'Tulostaulu'}</button><button data-u>${jaljella?'Uusi yritys · '+jaljella+' jäljellä':'Harjoittele lisää'}</button><button data-k>Kotisatamaan</button>`,e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-lista')){sulje();koti();kisaTaulu('paiva',!!k.julk&&!k.julk.ok);return}
+  sulje();if(b.hasAttribute('data-u'))taistele();else koti()
+ })
+}
 function kisaTaulu(jakso='paiva',laheta=false,poista=false){
- const pv=paiva(),kierros=julkaistava?.pv===pv?julkaistava:null,tulos=S.paiva===pv?S.parasKulta:0;
- const viikonSaalis=S.viikko?.alku===kisaViikko(pv)?Object.values(S.viikko.paivat).filter(n=>n>=15).length:0;
+ const t=paivanTaistelu(),k=kisaTila(),kierros=k.julk&&!k.julk.ok?k.julk:null,jaljella=Math.max(0,YRITYKSIA-k.n);
+ const viikko=S.viikko?.alku===kisaViikko(t.pv)?S.viikko:null,paivia=viikko?Object.keys(viikko.paivat).length:0;
+ const L=KAR(t.i).L,meri='vesi'+(t.saanto.saa==='Kaamos'?'':loppumeri(L.p)?(L.p==='sakset'?6:7):Math.min(8,RET.indexOf(L)));
  S.kisanimi??=Math.floor(Math.random()*64);S.kisakuva??=0;
- const valinnat={paiva:'Tänään',viikko:'Viikko',kaikki:'Kaikkien aikojen'};
+ const valinnat={paiva:'Tänään',viikko:'Viikko',kaikki:'Kaikki ajat'};
  ikkuna(`<h2>Odinin koetus</h2><section class="kilpailu">
- <div class="jaksot">${Object.entries(valinnat).map(([k,n])=>`<button data-jakso="${k}" aria-pressed="${k===jakso}">${n}</button>`).join('')}</div>
- <p>${jakso==='viikko'?'Päiväennätysten summa · ma–su':'Paras kierros'} · 30 parasta</p>
+ <div class="taistelukuva" style="background-image:linear-gradient(#0a101a40,#0a101ad9),url(${t.saanto.saa==='Kaamos'?'kaamos':meri}.webp)"><b>${t.saanto.n}</b><span>${t.saanto.t}</span><span class="paat">${t.vaki.map(v=>pk(v)).join('')}</span><small>${L.n} · ${PMO[L.p]}</small></div>
+ <button class="go iso" data-pelaa>${jaljella?'Taisteluun':'Harjoittele'}</button>
+ <p>${jaljella?(jaljella>1?jaljella+' yritystä':'1 yritys')+' jäljellä. Sama taistelu kaikille, omat tasot eivät vaikuta.':'Päivän yritykset on käytetty. Harjoittelu ei kerrytä pisteitä.'}</p>
+ <div class="jaksot">${Object.entries(valinnat).map(([a,n])=>`<button data-jakso="${a}" aria-pressed="${a===jakso}">${n}</button>`).join('')}</div>
  <div class="sijat" aria-live="polite">Haetaan tuloksia…</div>
+ ${kierros?'<button data-jaa>Julkaise tulos · '+kierros.pisteet+'</button>':''}
  <div class="jaksot"><button data-kuva aria-label="Vaihda muotokuva">${pk(VJ[S.kisakuva])}</button><button data-nimi>${kisaNimi(S.kisanimi)} ↻</button></div>
- <p>Oma päiväennätys ${tulos} · ${viikonSaalis>=3?'Viikkopalkinto saatu':'15 kultaa kolmena päivänä → +100 kultaa ('+viikonSaalis+'/3)'}</p>
- ${kierros?'<button data-jaa>Julkaise kierros · '+kierros.pisteet+'</button><p>Palvelin tarkistaa laivan liikkeet. Nimi, kuva ja pisteet näkyvät muille.</p>':julkaistava?'<p>Päivä vaihtui. Pelaa uusi kierros tämän päivän listalle.</p>':''}
- <button class="go" data-pelaa>Pelaa · 15 sekuntia</button>
+ <p>${k.paras?'Oma paras tänään '+k.paras+' · ':''}${viikko?.saatu?'Viikkopalkinto saatu':'Taistele kolmena päivänä viikossa: +'+palkka(1)+' kultaa ('+paivia+'/3)'}</p>
  <button data-koti>Kotisatamaan</button><button data-poista hidden>Poista tulokseni listoilta</button></section>`,e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-pelaa')){AANI.heraa();sulje();harjoittele(true);return}
+  if(b.hasAttribute('data-pelaa')){AANI.heraa();sulje();taistele();return}
   if(b.hasAttribute('data-koti')){sulje();koti();return}
   if(b.hasAttribute('data-poista')){if(b.dataset.varma)kisaTaulu(jakso,false,true);else{b.dataset.varma='1';b.textContent='Poistetaanko varmasti?'}return}
   if(b.hasAttribute('data-nimi'))S.kisanimi=(S.kisanimi+1)%64;
@@ -856,73 +939,41 @@ function kisaTaulu(jakso='paiva',laheta=false,poista=false){
   const ohjain=new AbortController(),aika=setTimeout(()=>ohjain.abort(),8000);
   try{
    const body={jakso,avain:kisaAvain()};
-   if(laheta&&kierros)Object.assign(body,{...kierros,nimi:S.kisanimi,kuva:S.kisakuva});
+   if(laheta&&kierros)Object.assign(body,{lippu:kierros.lippu,pv:kierros.pv,pisteet:kierros.pisteet,osat:kierros.osat,nimi:S.kisanimi,kuva:S.kisakuva});
    if(poista)body.poista=true;
-   const r=await fetch(KISA,{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify(body),signal:ohjain.signal});
-   // Jos vastaus katosi matkalla, tulos voi jo olla listalla. Haetaan silloin vain lista.
-   if(r.status===400&&body.lippu&&kierros.yritetty){if(julkaistava===kierros)julkaistava=null;kisaTaulu(jakso);return}
-   if(r.status===400){lista.textContent='Kierrosta ei voitu vahvistaa. Pelaa uusi kierros.';return}
+   const r=await kisaPosti(body,ohjain.signal);
+   if(r.status===400&&body.lippu){
+    // Jos vastaus katosi matkalla, tulos voi jo olla listalla. Haetaan silloin vain lista.
+    const yritetty=kierros.yritetty;kierros.ok=1;tallenna();
+    if(yritetty)kisaTaulu(jakso);else{jaa?.remove();lista.textContent='Tulosta ei voitu vahvistaa.'}
+    return
+   }
    if(!r.ok)throw Error();
    const rivit=await r.json();if(!Array.isArray(rivit))throw Error();
    lista.replaceChildren();
-   if(!rivit.length)lista.textContent='Ei vielä julkaistuja tuloksia.';
-   for(const [sija,p,n,k,oma] of rivit){
-    if(![sija,p,n,k].every(Number.isInteger)||!VJ[k]||n<0||n>63)continue;
+   if(!rivit.length)lista.textContent='Ei vielä tuloksia. Ole ensimmäinen!';
+   for(const [sija,p,n,ku,oma] of rivit){
+    if(![sija,p,n,ku].every(Number.isInteger)||!VJ[ku]||n<0||n>63)continue;
     const div=document.createElement('div');div.className=oma?'minun':'';
-    div.innerHTML=`<b>${sija}.</b>${pk(VJ[k])}<span>${kisaNimi(n)}${oma?' · sinä':''}</span><b>${p}</b>`;
+    div.innerHTML=`<b>${sija}.</b>${pk(VJ[ku])}<span>${kisaNimi(n)}${oma?' · sinä':''}</span><b>${p}</b>`;
     lista.append(div)
    }
    const pois=$('.kilpailu [data-poista]');if(pois)pois.hidden=!rivit.some(x=>x[4]);
-   if(laheta&&jaa){if(julkaistava===kierros)julkaistava=null;jaa.textContent='Julkaistu ✓';jaa.dataset.valmis='1'}
-  }catch{if(laheta&&kierros)kierros.yritetty=true;lista.textContent='Tulospalvelu ei ole käytettävissä. Oma ennätys säilyy laitteella.'}
+   if(body.lippu){kierros.ok=1;tallenna();if(jaa){jaa.textContent='Julkaistu ✓';jaa.dataset.valmis='1'}}
+  }catch{if(laheta&&kierros)kierros.yritetty=1;lista.textContent='Tulostaulu ei vastaa juuri nyt. Oma tuloksesi säilyy.'}
   finally{clearTimeout(aika);if(jaa&&!jaa.dataset.valmis)jaa.disabled=false}
  })()
 }
-async function kierroslippu(b){
- const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),5000);
+// Lupa haetaan taistelun alkaessa taustalla. Ilman sitä voi pelata, mutta tulosta ei voi julkaista.
+async function kierroslippu(t){
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),8000);
  try{
-  const r=await fetch(KISA,{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify({avain:kisaAvain(),jakso:'paiva',aloita:true}),signal:stop.signal});
+  const r=await kisaPosti({avain:kisaAvain(),jakso:'paiva',aloita:true},stop.signal);
   if(!r.ok)return;
   const data=await r.json();
-  if(data.pv===b.paiva&&data.lippu)b.lippu=data.lippu
- }catch{}finally{clearTimeout(timer);b.odottaa=false}
+  if(data.pv===t.pv&&data.lippu)t.lippu=data.lippu
+ }catch{}finally{clearTimeout(timer)}
 }
-// 30 askelta sekunnissa, 400 × 700 pelialue kaikilla näytöillä.
-function kilpailuAskel(b,dt){
- if(!G.liik||b.odottaa)return;
- b.aikaYli+=dt;
- while(b.aikaYli>=1/30&&!G.loppu){
-  b.aikaYli-=1/30;
-  const f=b.liikkeet.length,edellinen=b.y;
-  G.x+=raja(Math.round(G.tx)-G.x,-24,24);
-  b.y+=raja(raja(Math.round(G.ty*700/H),183,612)-b.y,-24,24);
-  G.y=b.y*H/700;
-  b.liikkeet.push(G.x*1000+b.y);
-  b.aika=(449-f)/30;
-  if(f<390&&20*f>=147*b.n){
-   let x=Math.round(kolikkorata(b));
-   if(++b.n%8===6){
-    G.kiv.push({x,pommi:true,t:0,h:58});AANI.soi('varoitus');
-    x=x<200?350:50
-   }
-   G.kiv.push({x,g:1,t:0,h:58})
-  }
-  for(const o of G.kiv){
-   o.t+=1/30;o.h+=12;o.y=o.h*H/700;
-   if(o.h>=b.y-16-Math.abs(edellinen-b.y)&&o.h<b.y+36&&Math.abs(G.x-o.x)<64){
-    if(o.pommi){b.osumat++;b.aika=0;G.kiv=[];AANI.soi('pamaus');break}
-    o.ok=true;purkaus(o.x,o.y-18,3,44,.32);G.kulta++;G.kei=.09;AANI.soi('kilahdus',G.kulta-b.alku)
-   }
-  }
-  G.kiv=G.kiv.filter(o=>!o.ok&&o.h<730);
-  if(!b.aika){
-   G.loppu=1;if(!b.osumat)AANI.soi('aarre');
-   julkaistava=b.lippu&&G.kulta>b.alku?{lippu:b.lippu,liikkeet:b.liikkeet,pv:b.paiva,pisteet:G.kulta-b.alku}:null;
-   tulokset(b)
-  }
- }
-}
-let julkaistava=null;
 
 // ---------- Päivän tehtävät ja seitsemän päivän palkinnot ----------
 // Palkinnot kasvavat kampanjan mukana: yksi yksikkö on noin yhden kartan saalis.
@@ -937,7 +988,7 @@ const TEHT={
  legenda:{n:()=>1,t:()=>'Yhdistä kaksi viikinkiä legendaksi'},
  pomo:{n:()=>1,t:()=>'Voita jokin päävastus'},
  kulta:{n:()=>palkka(2),t:n=>`Tuo satamaan ${n} kultaa`},
- koetus:{n:()=>15,t:n=>`Kerää ${n} kultaa Odinin koetuksessa`},
+ koetus:{n:()=>1,t:()=>'Taistele Odinin koetuksessa'},
  tasot:{n:()=>4,t:n=>`Nosta viikinkien tai kylän tasoja ${n}`}
 };
 const paivatAuki=()=>S.voitot>=2&&!DEMO&&!harjoitusRannikko;
