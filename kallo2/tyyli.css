@@ -197,3 +197,25 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky.kuuntelu:before{display:none}
 #hylky.kuuntelu label{display:grid;gap:3px;color:#ffefcf;text-shadow:0 1px 3px #000}
 @media(max-height:650px){.taulu:has(.atlas){padding:12px}.atlas h2{margin:0}.atlas p{margin:2px}.karttakuva{min-width:min(100%,225px)}.numerot button{padding:3px 1px}.alukset small{font-size:12px}}
+/* Sataman työkalut ja retken tunnukset */
+.tunnus,.pari.sinetti{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background:url(tunnukset.png) 0 0/300% 200% no-repeat;box-shadow:0 1px 3px #160c08;vertical-align:middle;pointer-events:none}
+.tunnus.kompassi{background-position:50% 0}
+.tunnus.lyyra{background-position:0 100%}
+.tunnus.torvi{background-position:50% 100%}
+.tunnus.kypara{background-position:100% 100%}
+.pari.sinetti{background-position:100% 0;width:42px;height:42px;margin:6px auto;opacity:.82}
+.laivavalikko button:has(.tunnus),.taulu button:has(.tunnus){display:flex;align-items:center;justify-content:center;gap:7px;padding-block:6px}
+.taulu button:has(.tunnus){justify-content:start;padding-left:9%;font-size:clamp(16px,4.8vw,20px)}
+.taulu:has(.tunnus),.taulu:has(.loppu),.taulu:has(.vihopas){overflow-y:auto;overscroll-behavior:contain}
+.meripeto{display:inline-block;flex:none;width:58px;aspect-ratio:1;background:url(syvyys.png) 0 0/200% 100% no-repeat}
+.meripeto.turso{background-position:100% 0}
+.polku .meripeto{width:28px;height:28px}
+.numerot:has(>button:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+.loppu{color:#ffdc91;font-weight:700}
+.karttakuva .merialus{z-index:2}
+@media(max-width:390px){
+ .vk{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start}
+ .vk .pk{width:46px;height:46px}
+ .vk .nap{grid-column:1/-1;display:flex;flex-direction:row;gap:6px}
+ .vk .nap button{flex:1}
+}

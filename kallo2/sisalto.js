@@ -43,7 +43,7 @@ const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikko
 /* Kotiranta: pysyvät parannukset. h hinta alussa, kuvat k0-k3 vaihtuvat joka kolmas taso */
 const TAL={kasarmi:{n:'Harjoitustupa',h:30,t:l=>`Voima +${l*8} %`},muuri:{n:'Veistämö',k:'saha',h:25,t:l=>`Laivan kesto +${l*12}`},paja:{n:'Kypäräpaja',h:35,t:l=>`Nappaus +${l*7} %`},tori:{n:'Tori',h:40,t:l=>`Kulta +${l*10} %`},koulu:{n:'Riimukoulu',h:40,t:l=>`Riimut +${l*5} %`},talo:{n:'Juhlasali',h:120,t:l=>`Alkuapuja ${1+Math.floor(l/3)}`}};
 /* Kartta i: maailma, osa 0-3, a pituus sekunteina, h hirviöiden kestävyys */
-const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:m===9||m===10?[60,65,68,74][o]:L.p==='routa'?[62,66,70,76][o]:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
+const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3||i===KARTTOJA-1;return{L,m,o,pv,a:m>=11?[61,68,71,74][o]:m===9||m===10?[60,65,68,74][o]:L.p==='routa'?[62,66,70,76][o]:L.p==='meri'?[62,66,72,76][o]:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
 const TMAX=12,THIN=(k,l)=>Math.round(TAL[k].h*Math.pow(1.48,l)/5)*5;
 /* Hahmojen pysyvät tasot. Tasolla 10 ja 20 hahmo tulee retkelle jo valmiiksi vahvempana. */
 const HMAX=50,HHIN=l=>Math.round(18*Math.pow(1.17,l-1)/2)*2;
@@ -126,3 +126,23 @@ rannat.amiraali=[
  ['Jäänmurtaja','Riko panssari ja väistä railot.',['i..p..i','.t.a.t.','...b...','.k.i.k.','s..t..s','..p.p..']],
  ['Verisarvi','Lippulaivan kaksi tykkiä ja murtuva jää.',['.i...i.','k..b..k','.t.a.t.','..p.p..','d..t..d','.j...j.']]
 ];
+
+// Viimeinen alue on kaksiosainen. Sama raja koskee reittiä ja harjoittelua.
+RET.push({n:'Saksiriutta',p:'sakset',c:RET[6].c,a:4,v:RET[6].v},{n:'Syvänne',p:'turso',c:RET[7].c,a:5,v:RET[7].v});
+Object.assign(PMO,{sakset:'Rautasaksi',turso:'Iku-Turso'});
+PARVET.push(['rapu','rosvo','korppi','rapu'],['haamu','mursu','huurre','haamu']);
+VAHVAT.pekka.push('sakset');VAHVAT.manu.push('sakset');
+VAHVAT.taisto.push('turso');VAHVAT.irma.push('turso');
+rannat.sakset=[
+ ['Hylkyväylä','Murskaa suojakilvet ja väistä tykinkuulat.',['k..a..k','..t.t..','...b...','d..s..d','.k.p.k.','.j...j.']],
+ ['Vastavirta','Sivutuuli vie heiton pois linjalta.',['.t...t.','d..b..d','..kak..','.s...s.','p..t..p','..d.d..']],
+ ['Kidan reuna','Väistä pyörteen silmää.',['..p.p..','d..t..d','.k.a.k.','s.....s','..j.j..','.t.k.t.']],
+ ['Saksikuningas','Rautasaksi sulkee laivan kahden kiviryöpyn väliin.',['k..p..k','..tat..','.j...j.','d..s..d','.p.k.p.','..t.t..']]
+];
+rannat.turso=[
+ ['Viimeinen lyhty','Kaamoksessa vain kallot ja laiva valaisevat.',['..d.d..','k..a..k','.t...t.','..s.s..','i..p..i','d.....d']],
+ ['Iku-Turso','Etsi väylä aaltoihin. Väistä tulta ja vesipalloja.',['d..b..d','.k...k.','..tat..','s..i..s','.j.p.j.','k..d..k']]
+];
+const KARTTOJA=(RET.length-1)*4+rannat.turso.length;
+const alueOsat=j=>[0,1,2,3].filter(o=>4*j+o<KARTTOJA);
+const loppumeri=k=>k==='sakset'||k==='turso';
