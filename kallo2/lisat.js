@@ -88,7 +88,7 @@ function piirraLahjat(){
 function hyokkaa(v){
  const vaihe=v.hp/v.max<.3?3:v.hp/v.max<.65?2:1;
  v.am=3.1-vaihe*.38;v.vuoro=(v.vuoro||0)+1;
- const ammu=(vx,vy,k=1,x=v.x,y=v.y+40)=>G.nuo.push({x,y,vx,vy,k,d:8+vaihe});
+ const ammu=(vx,vy,k=1,x=v.x,y=v.y+40)=>G.nuo.push({x,y,vx,vy,k,pomo:v.k,d:8+vaihe});
  const tahti=(G.x-v.x)*.42;
  switch(v.k){
  case 'sakset':
@@ -125,9 +125,9 @@ function hyokkaa(v){
   break;
  case 'jaarli':jaarlinIsku(v,vaihe,ammu);break;
  case 'jatti':for(let i=-1;i<=1;i++)ammu(i*62,145+vaihe*8);break;
- case 'fenrir':uusiV('susi',raja(G.x,32,W-32),v.y+30,{va:2.5});if(vaihe>1)ammu(tahti,190,0);break;
+ case 'fenrir':uusiV('susi',raja(G.x,32,W-32),v.y+30,{va:2.5});ammu(tahti,190,0);break;
  case 'kaarme':for(let i=-1;i<=1;i+=2)ammu(tahti+i*40,160,2);break;
- case 'peikkoemo':for(let i of [-1,1])uusiV('draugr',raja(v.x+i*55,30,W-30),v.y+20,{lapsi:true});
+ case 'peikkoemo':if(v.vuoro%2)ammu(tahti,150);for(let i of [-1,1])uusiV('draugr',raja(v.x+i*55,30,W-30),v.y+20,{lapsi:true});
  if(G.vih.filter(u=>u.lapsi&&u.hp>0).length>3)v.hp=Math.min(v.max,v.hp+.02*v.max);break;
  case 'tulijatti':for(let i=0;i<2+vaihe;i++)ammu(0,185,3,28+((i*79+v.vuoro*43)%344),YL);break;
  case 'hel':uusiV('jousi',W-v.x,YL+20);G.pimea=1.6;ammu(tahti,155,0);break;
@@ -231,25 +231,19 @@ function kolikkorata(b){
  if(b.rata===2)return 46+308*Math.abs((n+t)%16-8)/8;
  return 200+158*Math.sin(n*.39+t);
 }
-function jouset(dt){
- if(G.voitto)return;
- G.jousi-=dt;
- if(G.jousi<=0&&G.vih.some(v=>v.hp>0&&v.y<G.y&&Math.abs(v.x-G.x)<v.r+4)){
-  G.omanuolet.push({x:G.x,y:G.y-16});G.jousi=(tal("muuri")>=6?1.4:1.65)*(1-alusEtu(1,.14,.05));AANI.soi('jousi');
- }
- for(const a of G.omanuolet){
-  a.y-=dt*470;
-  const v=G.vih.find(v=>v.hp>0&&Math.hypot(v.x-a.x,v.y-a.y)<v.r+4);
-  if(v){osu(v,hpK()*.38,'#a2e8fb');hiuk(a.x,a.y,4,'#c7e9ef',75);a.y=-50}
- }
- G.omanuolet=G.omanuolet.filter(a=>a.y>YL);
+// Kuvajärjestys tiedostossa ammukset.png
+const AMMUKSET=['jatti','fenrir','kaarme','peikkoemo','tulijatti','hel','jaarli','meri','routa','kaappari','amiraali','sakset','turso'];
+function piirraAmmus(o,t){
+ const im=lataaK('ammukset'),q=im.naturalWidth/4,i=AMMUKSET.indexOf(o.pomo);
+ if(!q||i<0)return false;
+ const koko=i===5?36:30;
+ if(i===4)liekki(0,-5,19);
+ c.rotate([0,3,6,7,10].includes(i)?t*(i===6?8:3):-Math.atan2(o.vx,o.vy));
+ c.drawImage(im,i%4*q,Math.floor(i/4)*q,q,q,-koko/2,-koko/2,koko,koko);
+ return true
 }
 function piirraNuolet(){
- c.save();c.lineWidth=3;c.strokeStyle='#c1f7ff';
- for(const {x,y} of G.omanuolet){
-  c.save();c.translate(x,y+12);c.rotate(Math.PI);
-  c.shadowBlur=4;c.shadowColor='#9aefff';osa('esineet',9,2,0,0,32,32);c.restore()
- }
+ c.save();
  for(const v of G.vih)if(v.k!=='partio'&&v.ampuja&&v.am<.85&&v.y>20&&v.y<H*.62&&!G.voitto){
   pyo(v.x,v.y,v.r+3,null,'#ff9349',3);c.fillStyle='#ffcb6b';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('!',v.x,v.y-v.r-6);
  }
@@ -433,7 +427,7 @@ function piirraAalto(t){
 
 // Veistämön varusteet seuraavat myös aiempia tallennuksia.
 function varusteet(l){
- return ['Taso 3 · Leveä runko +8 %','Taso 6 · Jousen lataus 1,4 s','Taso 9 · Korppilaivan rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
+ return ['Taso 3 · Leveä runko +8 %','Taso 6 · Runkovahvistus +12 kestoa','Taso 9 · Korppilaivan rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
 }
 function satamaElo(){
  const savu=Array.from({length:6},(_,j)=>'<i class="savu" style="left:51%;animation-delay:-'+j*.69+'s"></i>').join('');
@@ -583,13 +577,14 @@ function alus(){
 }
 function alusEtu(i,perus,lisa){return alus()===i?perus+(alusTaso(i)-1)*lisa:0}
 function alusOhje(i,l){
- return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Jousen latausaika −'+(9+l*5)+' %','Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
+ return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Ammusvahinko −'+l,'Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
 }
 function sotaretki(k){return k==='kaappari'||k==='amiraali'}
 function retkiMusiikki(i){
  const k=KAR(i);
- if(loppumeri(k.L.p))return k.pv?'merisota':i===48?'jaaretki':'taistelu2';
- return sotaretki(k.L.p)?(k.pv||k.o===2?'merisota':'jaaretki'):k.L.p==='routa'&&!k.pv?'jaaretki':k.pv?'pomo':i%2?'taistelu2':'taistelu'
+ if(k.pv)return "pomo-"+k.L.p;
+ if(loppumeri(k.L.p))return i===48?'jaaretki':'taistelu2';
+ return sotaretki(k.L.p)?(k.o===2?'merisota':'jaaretki'):k.L.p==='routa'?'jaaretki':i%2?'taistelu2':'taistelu'
 }
 function tykkiVaroitus(v,y){
  if(v.am>.9||v.jaa>0||G.voitto||v.y<20||(!v.pomo&&v.y>=H*.62))return;
@@ -607,8 +602,8 @@ function tykita(v,n,vaihe=1){
  for(const d of n===1?[0]:[-1,1]){
   const x=v.x+d*52;
   const vx=(G.x+d*38-x)*vy/Math.max(170,LY()-y);
-  G.nuo.push({x,y,vx,vy,k:5,d:10+vaihe});
-  if(v.pomo&&vaihe>=2)G.nuo.push({x,y,vx:vx+(d||((v.vuoro%2)?1:-1))*55,vy:vy*.91,k:5,d:9});
+  G.nuo.push({x,y,vx,vy,k:5,pomo:v.pomo?v.k:null,d:10+vaihe});
+  if(v.pomo&&vaihe>=2)G.nuo.push({x,y,vx:vx+(d||((v.vuoro%2)?1:-1))*55,vy:vy*.91,k:5,pomo:v.pomo?v.k:null,d:9});
   hiuk(x,y,6,'#ffd177',65)
  }
  AANI.soi('tykki')

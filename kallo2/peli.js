@@ -21,13 +21,14 @@ const LA=()=>H-raja(H*.235,140,195),LY=()=>G?G.y:LA(),AR=()=>H-88,YR=()=>YL+(G?.
 const rii=k=>G.rii[k]||0,lev=()=>(1+alusEtu(0,0,.05))*(tal("muuri")>=3?112:104)*(G.edut[1]?1.35:1)*(1+.17*rii('kilvet'));
 function aloita(i){
  const K=KAR(i),L=K.L;
+ if(K.pv)lataaK('ammukset');
  lataaK('myrskyt');
  if(L.p==='routa')lataaK('jaarailo');
  if(L.p==='meri'||L.p==='turso')lataaK('tyrsky');
  if(alus()===1)lataaK('korppilaiva');
  if(alus()>1||sotaretki(L.p)||loppumeri(L.p))lataaK('laivasto');
  lataaK(olosuhde(i)==='Kaamos'?'kaamos':'vesi'+(loppumeri(L.p)?(L.p==='sakset'?6:7):Math.min(8,RET.indexOf(L))));lataaK(loppumeri(L.p)?'syvyys':sotaretki(L.p)?'laivasto':rannat[L.p]?L.p:'pomot');
- G={omanuolet:[],jousi:1.4,pudotus:R()<.55?15:Infinity,etuja:0,saa:olosuhde(i),edut:{},lahjat:[],kirves:0,aallot:[],i,L,nou:{},K,kes:[25,32,40][i]??K.a,kh:K.h,t:0,hp:0,max:100+12*tal('muuri')+alusEtu(2,30,10),xp:0,tar:5,lvl:1,kulta:0,mie:[],vih:[],kiv:[],nuo:[],vaa:[],hiu:[],num:[],sal:[],rii:{},x:W/2,tx:W/2,y:LA(),ty:LA(),riv:0,valinnat:0,putki:0,paras:0,kaadot:0,tara:0,hid:0,osu:0,vai:0,poik:0,loppu:0,op:S.opit?9:0,hei:0};
+ G={pudotus:R()<.55?15:Infinity,etuja:0,saa:olosuhde(i),edut:{},lahjat:[],kirves:0,aallot:[],i,L,nou:{},K,kes:[25,32,40][i]??K.a,kh:K.h,t:0,hp:0,max:100+12*tal('muuri')+(tal('muuri')>=6?12:0)+alusEtu(2,30,10),xp:0,tar:5,lvl:1,kulta:0,mie:[],vih:[],kiv:[],nuo:[],vaa:[],hiu:[],num:[],sal:[],rii:{},x:W/2,tx:W/2,y:LA(),ty:LA(),riv:0,valinnat:0,putki:0,paras:0,kaadot:0,tara:0,hid:0,osu:0,vai:0,poik:0,loppu:0,op:S.opit?9:0,hei:0};
  if(rannat[L.p])sano(rannat[L.p][K.o][0]);else if(G.saa)sano(G.saa);G.hp=G.max;liity([auki().includes(S.aloittaja)?S.aloittaja:auki()[0]]);
  for(let k=0;k<3;k++)rivi(YL+RU*.6+k*RU);
  G.valinnat=1+Math.floor(tal('talo')/3)-(S.opit?0:1);
@@ -130,7 +131,7 @@ function vahinko(d){
 // Bonus jatkuu saman retken tulokseen. Harjoittelu ei muuta etenemistä.
 function kultasade(harjoitus,kisa=false){
  clearTimeout(sanoT);
- Object.assign(G,{aalto:null,omanuolet:[],saa:'',edut:{},lahjat:[],pimea:0,sade:{rata:(kisa?Math.floor(Date.parse(paiva())/86400000):harjoitus?harjoitusN++:Math.floor(G.i/4))%3,kisa,paiva:paiva(),osumat:0,n:0,aika:15,seuraava:0,alku:G.kulta,harjoitus},mie:[],vih:[],kiv:[],nuo:[],vaa:[],num:[],sal:[],hiu:[],op:9,uiO:0,ilmo:null,san:'',ranta:0,voitto:0});
+ Object.assign(G,{aalto:null,saa:'',edut:{},lahjat:[],pimea:0,sade:{rata:(kisa?Math.floor(Date.parse(paiva())/86400000):harjoitus?harjoitusN++:Math.floor(G.i/4))%3,kisa,paiva:paiva(),osumat:0,n:0,aika:15,seuraava:0,alku:G.kulta,harjoitus},mie:[],vih:[],kiv:[],nuo:[],vaa:[],num:[],sal:[],hiu:[],op:9,uiO:0,ilmo:null,san:'',ranta:0,voitto:0});
  AANI.soi('aarre');
 }
 function keraaKulta(dt){
@@ -178,7 +179,7 @@ function askel(dt){
  const oliTauko=tauolla;lahjatAskel(dt);if(!oliTauko&&tauolla)return;
  if(G.L.p==='routa'||sotaretki(G.L.p)){jaakentta(dt);if(G.loppu)return}
  if(G.L.p==='meri'||G.L.p==='turso'){salmi(dt);if(G.loppu)return}
- jouset(dt);
+
  /* Viholliset */
  const n=nopeus();
  if(!G.vih.length&&!G.pomo&&!G.voitto&&!G.ranta&&G.t<G.kes){
@@ -206,7 +207,7 @@ function askel(dt){
   {const os=v.y+v.r*.7>LY()&&v.y-v.r*.6<LY()+24&&Math.abs(v.x-G.x)<lev()/2+v.r*.8;if(!v.iso&&(os||v.y>H-68)){if(v.k!=='arkku'){vahinko(v.d);hiuk(v.x,v.y,10,'#e2573a',180)}v.hp=0;v.meni=1;if(v.pomo&&!v.iso)G.pomo=null;if(G.loppu)return}}
  }
  G.vih=G.vih.filter(v=>v.hp>0);
- for(const o of G.nuo){if(o.k===2)o.vx+=Math.cos(o.y/36)*dt*300;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>LY()-6&&o.y<LY()+34&&Math.abs(o.x-G.x)<lev()/2+4){o.y=1e4;vahinko(o.d);if(G.loppu)return}}G.nuo=G.nuo.filter(o=>o.y<H+20);
+ for(const o of G.nuo){if(o.k===2)o.vx+=Math.cos(o.y/36)*dt*300;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>LY()-6&&o.y<LY()+34&&Math.abs(o.x-G.x)<lev()/2+4){o.y=1e4;vahinko(Math.max(1,o.d-alusEtu(1,1,1)));if(G.loppu)return}}G.nuo=G.nuo.filter(o=>o.y<H+20);
  for(const a of G.vaa){a.t-=dt;if(a.vaahto){a.q=(a.q||0)+dt;if(a.q>.45){a.q=0;for(const v of[...G.vih])if(Math.hypot(v.x-a.x,v.y-a.y)<a.r+v.r*.5)osu(v,a.vaahto,'#fff2c4')}}}G.vaa=G.vaa.filter(a=>a.t>0);
  /* Miehistö */
  G.hei-=dt;
@@ -308,7 +309,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,()=>vetop=null);
 const nap={};addEventListener('keydown',e=>{nap[e.key]=1;if(e.key==='Escape')$('#tauko').click()});addEventListener('keyup',e=>nap[e.key]=0);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- Piirto ---------- */
-const KU={};function lataaK(n){if(!KU[n]){KU[n]=new Image();KU[n].src=n+(['jaarailo','myrskyt','syvyys','laivasto','tyrsky','routa','vesi8','kaamos','korppilaiva','vesi7','meri','vesi6','jaarli','roihu','rannikon-vaki'].includes(n)?'.png':'.webp')}return KU[n]}for(const n of['roihu','rannikon-vaki','paat','hirviot','vartalot','esineet','laiva2','riimut'])lataaK(n);const paat=KU.paat;
+const KU={};function lataaK(n){if(!KU[n]){KU[n]=new Image();KU[n].src=n+(['ammukset','jaarailo','myrskyt','syvyys','laivasto','tyrsky','routa','vesi8','kaamos','korppilaiva','vesi7','meri','vesi6','jaarli','roihu','rannikon-vaki'].includes(n)?'.png':'.webp')}return KU[n]}for(const n of['roihu','rannikon-vaki','paat','hirviot','vartalot','esineet','laiva2','riimut'])lataaK(n);const paat=KU.paat;
 /* Kuva numero i kuvasarjasta, jossa on n kuvaa rinnakkain. Keskipiste x, y ja koko w, h. */
 function osa(n,m,i,x,y,w,h){const k=lataaK(n);if(!k.naturalWidth)return;const q=k.naturalWidth/m;c.drawImage(k,q*i,0,q,k.naturalHeight,x-w/2,y-h/2,w,h)}
 const HIR=['draugr','kova','susi','kilpi','jousi','peikko','jaa','tynnyri','arkku'];
@@ -371,7 +372,7 @@ function piirra(){
   if(v.hp<v.max&&!v.pomo){if(v.hp<v.max*.7&&['kilpi','kova','jaa','tynnyri'].includes(v.k))halkeama(v,yy,r);c.fillStyle='#1d120b';c.fillRect(v.x-r*.7,yy+r*.86,r*1.4,6);c.fillStyle='#e2573a';c.fillRect(v.x-r*.7+1,yy+r*.86+1,(r*1.4-2)*raja(v.hp/v.max,0,1),4)}}
  if(G.vih.some(v=>v.k!=='arkku'&&v.y>LY()+10&&v.y>H-190)){c.globalAlpha=.55+.3*Math.sin(t*9);c.strokeStyle='#ff5a3a';c.lineWidth=3;c.setLineDash([12,9]);c.beginPath();c.moveTo(0,H-50);c.lineTo(W,H-50);c.stroke();c.setLineDash([]);c.globalAlpha=1}
  for(const s of G.sal)piirraSalama(s);
- for(const o of G.nuo){c.save();c.translate(o.x,o.y);c.rotate(o.k===3?0:o.k?t*3:-Math.atan2(o.vx,o.vy));if(o.k===5)osa('esineet',9,1,0,0,25,25);else if(o.k===4)osa('hirviot',9,6,0,0,27,27);else if(o.k===3){pyo(0,0,10,'#ff912a','#7f3015',2);liekki(0,7,23)}else if(o.k===2)pyo(0,0,11,'#327e94','#b4f1ff',3);else if(o.k)osa('esineet',9,1,0,0,30,30);else osa('esineet',9,2,0,-12,46,46);c.restore()}
+ for(const o of G.nuo){c.save();c.translate(o.x,o.y);if(o.pomo&&piirraAmmus(o,t)){c.restore();continue}c.rotate(o.k===3?0:o.k?t*3:-Math.atan2(o.vx,o.vy));if(o.k===5)osa('esineet',9,1,0,0,25,25);else if(o.k===4)osa('hirviot',9,6,0,0,27,27);else if(o.k===3){pyo(0,0,10,'#ff912a','#7f3015',2);liekki(0,7,23)}else if(o.k===2)pyo(0,0,11,'#327e94','#b4f1ff',3);else if(o.k)osa('esineet',9,1,0,0,30,30);else osa('esineet',9,2,0,-12,46,46);c.restore()}
  for(const o of G.kiv){if(o.pommi)pommi(o,t);else if(o.g)osa('i_g',1,0,o.x,o.y,4+20*Math.abs(Math.cos(o.t*5)),24);else{osa('esineet',9,3,o.x,o.y,21,21)}}
  for(const m of G.mie)if(m.til==='lento')lentaja(m);
  if(G.pimea>0){
