@@ -91,8 +91,14 @@ function hyokkaa(v){
  const tahti=(G.x-v.x)*.42;
  switch(v.k){
  case 'routa':
-  if(v.vuoro%2)avaaRailo(1.85-.15*vaihe);
-  else for(let j=-vaihe;j<=vaihe;j+=2)ammu(tahti+j*36,166+vaihe*12,4);
+  v.am=2.35-.22*vaihe;
+  if(v.vuoro%2)avaaRailo(1.8-.15*vaihe);
+  else{
+   // Tähtää laivan nykyiseen paikkaan. Lentorata lukittuu laukaisussa.
+   const vauhti=178+12*vaihe;
+   const suunta=(G.x-v.x)*vauhti/Math.max(180,LY()-v.y-40);
+   for(let j=-vaihe;j<=vaihe;j++)ammu(suunta+j*46,vauhti,4);
+  }
   break;
  case 'meri':
   if(v.vuoro%2===1){nostaAalto(vaihe);v.am=2.7}
@@ -170,7 +176,7 @@ function opeta(i){
 function maisema(){
  const paikat=['koulu','talo','kasarmi','tori','paja','muuri'];
  const aste=Math.min(3,Math.floor(paikat.reduce((a,k)=>a+tal(k),0)/12));
- return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.jaaviiri?'<div class="viiri routa" aria-label="Routakruunu">❄</div>':'')+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
+ return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+(S.jaaviiri?'<div class="viiri routa" aria-label="Routakruunu">❄</div>':'')+(S.meriviiri?'<div class="viiri meri" aria-label="Myrskysalmen viiri">≋</div>':'')+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
  }).join('')+satamaElo()+'<img class="vene v'+Math.min(3,Math.floor(tal("muuri")/3))+'" src="'+(tal("muuri")>=9?"korppilaiva.png":"laiva2.webp")+'" alt="Oma laiva laiturissa"></div>';
@@ -213,21 +219,13 @@ function jouset(dt){
 function piirraNuolet(){
  c.save();c.lineWidth=3;c.strokeStyle='#c1f7ff';
  for(const {x,y} of G.omanuolet){
-  c.beginPath();c.moveTo(x,y+21);c.lineTo(x,y);c.lineTo(x-5,y+7);c.moveTo(x,y);c.lineTo(x+5,y+7);c.stroke()
+  c.save();c.translate(x,y+12);c.rotate(Math.PI);
+  c.shadowBlur=4;c.shadowColor='#9aefff';osa('esineet',9,2,0,0,32,32);c.restore()
  }
  for(const v of G.vih)if(v.ampuja&&v.am<.85&&v.y>20&&v.y<H*.62&&!G.voitto){
   pyo(v.x,v.y,v.r+3,null,'#ff9349',3);c.fillStyle='#ffcb6b';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('!',v.x,v.y-v.r-6);
  }
  c.restore()
-}
-function kylatyot(v){
- if(!v)return '';
- const laituri=(x,y,n)=>'<g transform="translate('+x+' '+y+')" stroke="#452613" stroke-width="1">'+Array.from({length:n},(_,i)=>'<rect y="'+i*3+'" width="25" height="3" fill="'+(i%2?'#96613b':'#b98755')+'"/>').join('')+'<circle cx="2" cy="2" r="2" fill="#dbba7f"/><circle cx="23" cy="2" r="2" fill="#dbba7f"/></g>';
- const lyhty=(x,y)=>'<g transform="translate('+x+' '+y+')"><path d="M0 0v-19" stroke="#482719" stroke-width="3"/><circle cy="-20" r="13" fill="#ffb53544"/><path d="M-4 -24h8v9h-8z" fill="#ffdf72" stroke="#522d10"/></g>';
- return '<svg preserveAspectRatio="none" viewBox="0 0 400 400">'+
- '<path d="M45 98 Q112 67 200 116 T355 94 M200 116L200 249 M68 202Q210 167 330 202" fill="none" stroke="#d3af79" opacity=".58" stroke-width="9" stroke-linecap="round"/>'+
- laituri(46,233,17)+(v>=2?laituri(323,235,20)+lyhty(166,293)+lyhty(235,293)+lyhty(110,131)+lyhty(294,131):'')+
- (v>=3?laituri(20,274,6)+laituri(349,279,6)+[42,351].map(x=>'<g transform="translate('+x+' 243)"><path d="M0 0v-58" stroke="#432919" stroke-width="4"/><path d="M0-57l30 9-30 12Z" fill="#ac301b" stroke="#f7c071" stroke-width="2"/></g>').join(''):'')+'</svg>';
 }
 function taloKuva(k,l){
  const x=['muuri','tori','paja','kasarmi'].indexOf(k),y=Math.min(3,Math.floor(l/3));
@@ -369,7 +367,9 @@ function piirraAalto(t){
  const l=a.x-a.r,r=a.x+a.r;
  c.save();
  if(!a.ohi){
-  c.fillStyle='#78efc51c';c.fillRect(l,a.y,r-l,H-a.y);
+  const valo=c.createLinearGradient(l,0,r,0);
+  valo.addColorStop(0,'#78efc538');valo.addColorStop(.5,'#78efc500');valo.addColorStop(1,'#78efc538');
+  c.fillStyle=valo;c.fillRect(l,a.y,r-l,H-a.y);
   c.strokeStyle='#aff9cfaa';c.lineWidth=1.5;c.setLineDash([6,7]);
   for(const x of [l,r]){c.beginPath();c.moveTo(x,a.y);c.lineTo(x,H);c.stroke()}
   c.setLineDash([]);c.fillStyle='#072539ec';c.fillRect(a.x-49,H-62,98,25);
@@ -377,14 +377,23 @@ function piirraAalto(t){
  }
  c.globalAlpha=a.ohi?.42:1;
  for(const [x0,x1]of [[0,l],[r,W]]){
-  const y=a.y+14;
-  for(let j=0;j<3;j++){
-   c.beginPath();for(let x=x0;x<=x1;x+=2)c.lineTo(x,y-7*j+4*Math.sin(x*.087+t*4+j)+2*Math.cos(x*.29-t*3));
-   c.strokeStyle=['#cff9ff','#48bce2','#116599'][j];c.lineWidth=8-j;c.stroke();
+  const kuva=lataaK('tyrsky');
+  c.save();
+  const puoli=x0===0?1:-1,reuna=puoli===1?x1:x0,ulko=puoli===1?0:W;
+  c.beginPath();c.moveTo(ulko,a.y-86);
+  for(let j=0;j<=24;j++)c.lineTo(reuna-puoli*(4+4*Math.sin(j*1.6+t*3)),a.y-86+5*j);
+  c.lineTo(ulko,a.y+34);c.closePath();c.clip();
+  if(kuva.naturalWidth){
+   const h=88+5*Math.sin(t*3);
+   c.drawImage(kuva,-18+14*Math.sin(t*1.9),a.y-h*.77,W+36,h);
+  }else{
+   c.fillStyle='#aadcd9';c.fillRect(x0,a.y-7,x1-x0,12)
   }
-  c.fillStyle='#f6ffff';for(let i=0;i<32;i++){
-   const x=x0+(x1-x0)*((i*.618+t*.06)%1);c.fillRect(x,y+5*Math.sin(i+t*4),2,2);
+  for(let i=0;i<55;i++){
+   const x=x0+(x1-x0)*((i*.618+t*.035)%1),u=(i*.39+t*1.4)%1;
+   pyo(x,a.y+6*Math.sin(x*.076+t)+u*19,1.8*(1-u),'#ecffffda')
   }
+  c.restore();
  }
  c.restore()
 }
@@ -394,10 +403,8 @@ function varusteet(l){
  return ['Taso 3 · Leveä runko +8 %','Taso 6 · Jousen lataus 1,4 s','Taso 9 · Korppilaivan rautaköli torjuu 1 vahingon iskusta'].map((s,i)=>'<p class="kes" style="color:'+(l>=3*i+3?'#ffe09c':'#bcb6ab')+'">'+(l>=3*i+3?'✓ ':'')+s+'</p>').join('');
 }
 function satamaElo(){
- const savu=[17,50,82].map((x,i)=>'<i class="savu" style="left:'+x+'%;animation-delay:-'+i*1.3+'s"></i>').join('');
- return '<div class="elo">'+savu+'<div class="lokit"><i></i><i></i><i></i></div>'+
- [0,1,2].map(i=>'<div class="kulkija k'+i+'"><i></i></div>').join('')+
- '<div class="soutu"><img src="laiva2.webp" alt=""></div><div class="lohi"><i></i></div><div class="valke"></div></div>';
+ const savu=Array.from({length:6},(_,j)=>'<i class="savu" style="left:51%;animation-delay:-'+j*.69+'s"></i>').join('');
+ return '<div class="elo" aria-hidden="true">'+savu+'<i class="lyhtyvalo"></i><i class="heijaste"></i></div>';
 }
 function kita(dt){
  if(![13,22,26,28].includes(G.i))return;
@@ -472,14 +479,15 @@ function avaaRailo(aika){
 }
 function jaakentta(dt){
  if(G.voitto){G.railo=null;return}
- if(G.K.o===2&&!G.ranta&&!G.pomo&&G.t>=(G.seurRailo??9)){
-  avaaRailo(2);G.seurRailo=G.t+12
+ const kruunu=G.K.pv;
+ if((G.K.o===2||kruunu)&&!G.ranta&&!G.pomo&&G.t>=(G.seurRailo??9)){
+  avaaRailo(kruunu?1.7:2);G.seurRailo=G.t+(kruunu?10:12)
  }
  const a=G.railo;if(!a)return;
  a.aika-=dt;
  if(a.aika<=0&&!a.osui){
   a.osui=true;hiuk(a.x,G.y,18,'#bdf6ff',160);
-  if(Math.abs(G.x-a.x)<43)vahinko(14);
+  if(Math.abs(G.x-a.x)<43)vahinko(kruunu?20:14);
   else AANI.soi('riimu')
  }
  if(a.aika<-.35)G.railo=null
@@ -497,17 +505,62 @@ function piirraRouta(t){
  const a=G.railo;
  if(a){
   const alku=G.pomo?Math.max(YL,G.pomo.y+98):YL;
-  c.translate(a.x,0);c.beginPath();c.rect(-46,alku,92,H);c.clip();c.fillStyle=a.osui?'#bbfaffaa':'#da59333d';c.fillRect(-43,YL,86,H);
-  c.strokeStyle=a.osui?'#fff':'#ffb268';c.lineWidth=2;
-  for(const x of [-43,43]){c.beginPath();c.moveTo(x,YL);c.lineTo(x,H);c.stroke()}
-  c.strokeStyle='#c8f9ff';c.lineWidth=a.osui?8:2;c.beginPath();c.moveTo(0,YL);
-  for(let y=YL+12;y<H;y+=12+Math.floor(10*Math.abs(Math.sin(y)))){
-   const x=12*Math.sin(y*.049)+8*Math.cos(y*7);
-   c.lineTo(x,y);
-   if(Math.cos(y)>.56){c.lineTo(x+12,y+4);c.lineTo(x+17,y+14);c.moveTo(x,y)}
-  }
-  c.stroke();c.fillStyle='#092033';c.fillRect(-39,G.y-81,78,23);
-  c.fillStyle='#fff';c.textAlign='center';c.font='bold 14px sans-serif';c.fillText(a.osui?'Isku!':'Railo '+Math.ceil(a.aika),0,G.y-65)
+  piirraRailo(a,alku);
  }
  c.restore()
+}
+function piirraRailo(a,alku){
+ const q=raja(1-a.aika/a.kesto,0,1),leveys=a.osui?28:3+q*12;
+ c.save();c.translate(a.x,alku);
+ const h=H-alku;
+ c.beginPath();c.rect(-43,0,86,h);c.clip();
+ const g=c.createLinearGradient(-43,0,43,0);
+ for(const [p,v] of [[0,'#ffb451e6'],[.04,'#ff9b3533'],[.17,'#70c6e144'],[.5,'#16476fdd'],[.83,'#70c6e144'],[.96,'#ff9b3533'],[1,'#ffb451e6']])g.addColorStop(p,v);
+ c.fillStyle=g;c.fillRect(-43,0,86,h);
+ const reuna=[];
+ for(let i=0,y=0;y<h+28;i++,y+=15+9*Math.sin(i*12.98))reuna.push([11*Math.sin(i*2.9+a.x)+5*Math.sin(i*1.7),y]);
+ for(const d of [-1,1]){
+  const sarma=reuna.map(([x,y],i)=>[x+d*leveys*(.65+.35*Math.sin(7*i+d)),y]);
+  for(let i=1;i<sarma.length;i++){
+   const [x,y]=sarma[i-1],[u,v]=sarma[i];
+   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineTo(d*(28+10*Math.sin(i*3.7)),y-6);c.closePath();
+   c.fillStyle=['#aee8fb88','#59abc66e','#defaff66','#317bad99'][i%4];c.fill();
+  }
+  c.beginPath();for(const p of sarma)c.lineTo(...p);
+  c.lineWidth=3;c.strokeStyle='#529cbc';c.stroke();c.lineWidth=1.4;c.strokeStyle='#e7ffff';c.stroke();
+  c.lineTo(0,h+30);c.lineTo(0,0);c.fillStyle='#03192cef';c.fill()
+ }
+ const y=G.y-alku-72;
+ c.fillStyle='#061d2ee6';c.beginPath();c.roundRect(-37,y-13,74,25,12);c.fill();
+ c.fillStyle='#ffe2a1';c.textAlign='center';c.font='bold 14px sans-serif';c.fillText(a.osui?'Isku!':'Railo '+Math.ceil(a.aika),0,y+5);
+ c.restore()
+}
+
+function piirraSalama(s){
+ const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],pituus=Math.hypot(dx,dy);
+ if(!pituus)return;
+ c.save();c.translate(...s.a);c.rotate(Math.atan2(dy,dx));
+ c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,s.t*11);
+ const polku=new Path2D();polku.moveTo(0,0);
+ const n=Math.max(4,Math.ceil(pituus/10));
+ for(let i=1;i<n;i++){
+  const x=pituus*i/n,y=Math.sin(i*42.3+s.a[0])*Math.min(7,pituus*.11)*Math.sin(Math.PI*i/n);
+  polku.lineTo(x,y);
+  if(i%5===3){polku.lineTo(x+6,y*2.6);polku.lineTo(x+12,y*2.1);polku.moveTo(x,y)}
+ }
+ polku.lineTo(pituus,0);
+ for(const [w,k] of [[11,'#6643d42b'],[5,'#76adff70'],[1.6,'#fffada']]){
+  c.lineWidth=w;c.strokeStyle=k;c.stroke(polku)
+ }
+ c.restore()
+}
+
+function savukiehkura(x,y,k,t){
+ for(let i=0;i<5;i++){
+  const u=(t*.75+i*.2)%1,r=k*(.21+u*.44),a=x+k*(u*.38+.13*Math.sin(t*4+u*5)),b=y-k*u*1.8;
+  const g=c.createRadialGradient(a,b,0,a,b,r);
+  g.addColorStop(0,'#544844a6');g.addColorStop(1,'#ada79d00');
+  c.globalAlpha=(1-u)*.58;pyo(a,b,r,g)
+ }
+ c.globalAlpha=1
 }

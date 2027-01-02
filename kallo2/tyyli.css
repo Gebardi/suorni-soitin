@@ -81,7 +81,7 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #koti{background:linear-gradient(#173942,#091922 84%);gap:5px}
 #koti .otsa{margin-bottom:0}
 #koti h1{position:absolute;top:max(18px,calc(env(safe-area-inset-top) + 10px));left:20%;right:26%;font-size:clamp(20px,6.3vw,31px);z-index:2;pointer-events:none}
-#koti .kyla,#satama .kyla{display:block;position:relative;width:calc(100% + 20px);margin:-15px -10px 0;height:clamp(245px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);background:url(kotilahti.png) center/100% 100% no-repeat;isolation:isolate}
+#koti .kyla,#satama .kyla{display:block;position:relative;width:calc(100% + 20px);margin:-15px -10px 0;height:clamp(245px,calc(100dvh - 322px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);background:url(kalasatama.png) center/100% 100% no-repeat;isolation:isolate}
 .maisemataso,.maisemataso svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
 .kyla em{position:absolute;top:3%;left:0;right:0;text-align:center;color:#fff4cd;font:600 19px "Grenze Gotisch";text-shadow:0 2px 3px #241205,1px 0 3px #261607}
 .kyla button,.kyla button.saa{display:flex;position:absolute;transform:translate(-50%,-40%);border:0;box-shadow:none;background:none;width:32%;height:27%;padding:0;align-items:center;justify-content:end}
@@ -149,36 +149,12 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .vene.v1,.vene.v2,.vene.v3{width:48%;left:26%}
 .vene.v2,.vene.v3{filter:drop-shadow(0 4px 2px #092125ab) saturate(1.35)}
 .vene.v3{filter:drop-shadow(0 3px 2px #092125ab) saturate(1.3) brightness(1.15)}
-.savu{position:absolute;top:11%;width:10px;height:14px;background:#ffeacb88;border-radius:50%;filter:blur(3px);animation:savua 4s infinite}
-@keyframes savua{to{transform:translate(24px,-46px) scale(2.7);opacity:0}}
-.lokit{position:absolute;top:6%;animation:lento 19s linear infinite}
-.lokit i{position:absolute;width:18px;height:7px;animation:siipi 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 1px 1px #122)}
-.lokit i:before,.lokit i:after{content:"";position:absolute;width:10px;height:6px;border-top:2px solid ivory;border-radius:50%;transform:rotate(25deg)}
-.lokit i:after{left:8px;transform:rotate(-25deg)}
-.lokit i+i{left:22px;top:11px;animation-delay:-.8s}
-.lokit i:last-child{left:41px;top:-4px;animation-delay:-.3s}
-@keyframes siipi{to{transform:scaleY(-.45)}}
-@keyframes lento{from{left:-20%}50%{top:12%}to{left:103%}}
-.kulkija{position:absolute;top:61%;left:15%;animation:polku 13s ease-in-out infinite alternate}
-.kulkija i{display:block;width:8px;height:10px;border-radius:4px 4px 2px 2px;background:#a94221;box-shadow:0 0 0 1px #412514,0 4px 0 -1px #322019,0 6px 3px #24140699;animation:askel .37s infinite alternate}
-.kulkija i:before{content:"";position:absolute;top:-6px;background:#efb177;width:7px;height:5px;border-radius:50%;border-top:3px solid #58341d}
-.kulkija.k1{top:65%;animation-delay:-8s;animation-duration:17s}
-.kulkija.k1 i{background:#236365}
-.kulkija.k2{top:32%;animation-delay:-4s}
-.kulkija.k2 i{background:#c78d36}
-@keyframes polku{to{left:83%}}
-@keyframes askel{to{transform:translateY(-2px) rotate(6deg)}}
-.soutu{position:absolute;top:84%;width:16%;animation:lentoVene 37s linear -9s infinite}
-.soutu img{width:100%;animation:keinu 1.5s infinite alternate}
-@keyframes lentoVene{from{left:-18%}to{left:105%}}
-.valke{position:absolute;left:9%;bottom:8%;width:16px;height:1px;background:#fff9;box-shadow:18px -8px #fff8,224px 2px #fff8,250px -14px #fff9,16px 14px #fff9;animation:kimallus 2.6s alternate infinite}
-@keyframes kimallus{to{transform:translateX(10px);opacity:.1}}
-@media(prefers-reduced-motion:reduce){.elo *{animation:none!important}.soutu,.lokit{display:none}}
-.lohi{position:absolute;left:77%;top:81%;width:17px;height:7px;animation:loikka 7s infinite}
-.lohi i{display:block;width:100%;height:100%;border-radius:65% 45% 45% 65%;background:linear-gradient(#104457,#9cbfba 50%,#ffe8ac)}
-.lohi i:after{content:'';position:absolute;right:-5px;top:-2px;border-right:7px solid #98b3ac;border-block:5px solid transparent}
-@keyframes loikka{0%,80%,100%{opacity:0}81%{opacity:1;transform:rotate(60deg)}87%{transform:translate(-19px,-21px)}93%{opacity:1;transform:translate(-42px,2px) rotate(-60deg)}94%{opacity:0;transform:translate(-44px,5px)}}
-@media(prefers-reduced-motion:reduce){.lohi{display:none}}
+.savu{position:absolute;top:11%;width:13px;height:17px;background:radial-gradient(ellipse,#d8d1c1a8,transparent 71%);animation:savua 4.15s linear infinite}
+@keyframes savua{0%{transform:translate(-5px,0) scale(.5);opacity:0}18%{opacity:.8}44%{transform:translate(-2px,-18px) scale(1.25);opacity:.5}72%{transform:translate(11px,-28px) scale(1.7);opacity:.27}100%{transform:translate(29px,-44px) scale(2.4);opacity:0}}
+.lyhtyvalo,.heijaste{position:absolute;left:86.8%;top:57%;width:13%;height:13%;background:radial-gradient(ellipse,#ffe181a8,#ffa53742 33%,transparent 70%);mix-blend-mode:screen;animation:tuike 2.8s ease-in-out infinite alternate}
+.heijaste{top:85%;height:32%;width:8%;opacity:.42;animation-duration:4s;animation-delay:-1s}
+@keyframes tuike{0%{transform:translate(-50%,-50%) scale(.78);opacity:.38}60%{opacity:.68}100%{transform:translate(-50%,-50%) scale(1.15);opacity:.94}}
+@media(prefers-reduced-motion:reduce){.elo *{animation:none!important}.lyhtyvalo,.heijaste{transform:translate(-50%,-50%)}.savu{display:none}}
 #intro:has(#hylky.yo){background:linear-gradient(#02071633,#06122c77,#02061166),url(kaamos.png) center/cover}
 #hylky.yo:before{background-image:url(korppilaiva.png);width:170px;height:95px;filter:drop-shadow(0 3px 14px #ffa93788)}
 #hylky.yo p{max-width:290px;margin:auto;color:#e3eff4;line-height:1.35}
@@ -186,4 +162,6 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 #hylky.yo{background:linear-gradient(transparent,#030e1bd9 32%,#030e1be6 85%,transparent);text-shadow:0 2px 3px #000}
 #intro:has(#hylky.routa){background:linear-gradient(#07252f66,#07252f88),url(vesi8.png) center/cover}
 #hylky.routa:before{background-image:url(routa.png)}
-.viiri.routa{left:60%;background:#286577;color:white}
+.viiri.routa{left:46%;background:#286577;color:white}
+.kyla em{z-index:3;pointer-events:none;top:3.5%;font-size:clamp(16px,4.7vw,20px);text-shadow:0 1px 3px #160e06,0 0 5px #160e06}
+.kyla button span{background:linear-gradient(#412919f5,#201207f5);border:1px solid #926735;border-radius:6px;box-shadow:0 2px 3px #140b0499}
