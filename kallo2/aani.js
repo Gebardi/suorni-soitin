@@ -45,8 +45,35 @@ const AANI=(()=>{
   const s=ac.createBufferSource(),g=ac.createGain();
   s.buffer=naytteet[k];g.gain.value=tasot[k];s.connect(g);g.connect(fx);s.start();
  };
- const musiikki=k=>{if(!ac)return;if(k===nyt)return;const v=rad[nyt];nyt=k;if(v){v.g.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>nyt!==v.k&&v.a.pause(),1600)}if(!k)return;
+ // Vain viimeisin päävastusteema pidetään valmiina. Toisto käyttää
+ // kosketuksella avattua äänikontekstia myös puhelimella.
+ let teema='',lataus,soitin,pyynto=0;
+ function valmistele(k){
+  if(!ac)return;
+  if(teema!==k){
+   teema=k;
+   lataus=fetch(k+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).catch(()=>{
+    if(teema===k)teema='';
+    return null
+   })
+  }
+  return lataus
+ }
+ const musiikki=async k=>{
+  if(!ac)return;
+  const id=++pyynto;
+  if(k===nyt)return;
+  const p=k.startsWith('pomo-');
+  const buffer=p?await valmistele(k):null;
+  if(id!==pyynto)return;
+  if(p&&!buffer)return;
+  if(soitin){soitin.stop();soitin.disconnect();soitin=null}
+  const v=rad[nyt];nyt=k;if(v){v.g.gain.setTargetAtTime(0,ac.currentTime,.4);setTimeout(()=>nyt!==v.k&&v.a.pause(),1600)}if(!k)return;
+  if(buffer){
+   soitin=ac.createBufferSource();soitin.buffer=buffer;soitin.loop=true;
+   soitin.connect(mg);soitin.start();return
+  }
   let r=rad[k];if(!r){const a=new Audio(k+'.mp3');a.loop=true;const g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(a).connect(g);g.connect(mg);r=rad[k]={a,g,k}}if(as.m)r.a.play().catch(()=>{});r.g.gain.setTargetAtTime(1,ac.currentTime+.1,.8)};
  const aseta=(k,v)=>{as[k]=v;try{localStorage.setItem('kallo-testi2-asetukset',JSON.stringify(as))}catch{}if(!ac)return;mg.gain.value=.5*as.m;fx.gain.value=.55*as.t;const r=rad[nyt];if(k==='m'&&r)v?r.a.play().catch(()=>{}):r.a.pause()};
  document.addEventListener('visibilitychange',()=>{if(!ac)return;const r=rad[nyt];if(document.hidden){r?.a.pause();ac.suspend()}else{ac.resume();if(as.m)r?.a.play().catch(()=>{})}});
- return{huuda,heraa,fanfaari,hiljaa,soi,musiikki,aseta,as}})();
+ return{valmistele,huuda,heraa,fanfaari,hiljaa,soi,musiikki,aseta,as}})();

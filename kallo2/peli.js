@@ -49,7 +49,7 @@ function perusrivi(y){
   if(VIH[k].w===2){if(c>5||G.t<18&&G.i<4){k='draugr'}else{var2=c+1;uusiV(k,(c+1)*RU,y-RU*.5);continue}}
   uusiV(k,(c+.5)*RU,y)}
 }
-function pomo(iso){const k=iso?G.L.p:'vartija',h=hpK()*(iso?26:11),v=uusiV(k,W/2,-90,{pomo:1,iso,r:iso?74:52,hp:h,max:h,d:60,xv:iso?0:24,am:3});G.pomo=v;AANI.soi('torvi');sano((iso?PMO[k]:'Vartija')+'!');if(iso)AANI.huuda('kertoja',1,1);G.tara=.5}
+function pomo(iso){const k=iso?G.L.p:'vartija',h=hpK()*(iso?26:11),v=uusiV(k,W/2,-90,{pomo:1,iso,r:iso?74:52,hp:h,max:h,d:60,xv:iso?0:24,am:3});G.pomo=v;if(iso)AANI.musiikki(retkiMusiikki(G.i,true));AANI.soi('torvi');sano((iso?PMO[k]:'Vartija')+'!');if(iso)AANI.huuda('kertoja',1,1);G.tara=.5}
 const nopeus=()=>((9.5+G.t*.028)*(G.i>=4?1.1:1))*(1-.12*rii('halla'));
 /* Osuma. m on viikinki tai null, kun vahinko tulee vaikutuksesta */
 function osu(v,d,vari='#fff',kr,bonus=false){
@@ -248,7 +248,7 @@ function piirraIlmo(){const o=G.ilmo;c.save();c.globalAlpha=raja(o.t*3,0,1);c.fo
 function palkinnot(){const ota=(l,n)=>l.sort(()=>R()-.5).slice(0,n),v=ota(auki().filter(k=>hl(k)<HMAX),2).map(k=>({k})),t=ota(Object.keys(TAL).filter(t=>tal(t)<TMAX),3-v.length).map(t=>({t}));return[...v,...t]}
 function palkitse(o){if(o.k){S.hah[o.k]=Math.min(HMAX,hl(o.k)+2)}else S.tal[o.t]=tal(o.t)+1;tallenna()}
 /* Kerran retkellä uponneen laivan saa takaisin: puolet kestosta ja kenttä tyhjäksi. Upotuksesta saatu kulta otetaan pois, koska se lasketaan lopussa uudelleen. */
-function jatkaTasta(){S.raha-=G.tulos.kul;S.pelit--;tallenna();G.railo=null;G.kita=null;G.jatko=1;G.loppu=0;G.tulos=null;G.hp=G.max*.6;G.aalto=null;G.nuo=[];G.vih=G.vih.filter(v=>v.pomo);for(const v of G.vih)v.y=Math.min(v.y,YL+RU*2.5);vetop=null;AANI.musiikki(retkiMusiikki(G.i));AANI.soi('torvi');sano('Takaisin pintaan!')}
+function jatkaTasta(){S.raha-=G.tulos.kul;S.pelit--;tallenna();G.railo=null;G.kita=null;G.jatko=1;G.loppu=0;G.tulos=null;G.hp=G.max*.6;G.aalto=null;G.nuo=[];G.vih=G.vih.filter(v=>v.pomo);for(const v of G.vih)v.y=Math.min(v.y,YL+RU*2.5);vetop=null;AANI.musiikki(retkiMusiikki(G.i,G.pomo?.iso));AANI.soi('torvi');sano('Takaisin pintaan!')}
 function lopeta(v,upp=0){
  if(G.tulos)return;
  G.loppu=1;const ek=v&&G.i>=S.voitot,p=G.hp/G.max,t=v?p>.7?3:p>.35?2:1:0;
@@ -265,7 +265,7 @@ let avattu=0,ikK=null;
 function ikkuna(h,f){tauolla=1;avattu=performance.now();ikK=f;$('#ikkuna').hidden=false;$('.taulu').innerHTML=h}
 function sulje(){tauolla=0;ikK=null;$('#ikkuna').hidden=true}
 $('#ikkuna').addEventListener('click',e=>{if(ikK){ikK(e)}});
-function lahde(i){AANI.soi('torvi');AANI.musiikki(retkiMusiikki(i));$('#koti').hidden=true;$('#hud').hidden=false;aloita(i);koko()}
+function lahde(i){AANI.soi('torvi');AANI.musiikki(retkiMusiikki(i));if(KAR(i).pv)AANI.valmistele(retkiMusiikki(i,true));$('#koti').hidden=true;$('#hud').hidden=false;aloita(i);koko()}
 const retN=i=>{const K=KAR(i);if(rannat[K.L.p])return rannat[K.L.p][K.o][0];return K.L.n+(K.m>=RET.length?' '+'II III IV V VI VII VIII IX X'.split(' ')[Math.min(8,Math.floor(K.m/RET.length)-1)]:'')};
 function valitseEka(){ikkuna(`<h2>Valitse ensimmäinen viikinkisi</h2><p class="kes">Muut liittyvät mukaan matkan varrella.</p>${ALKU.map(k=>`<button class="kortti" data-k="${k}">${pk(k)}<div><b>${VII[k].n}</b><p>${VII[k].t}</p></div></button>`).join('')}`,e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;S.omat=[k];S.aloittaja=k;tallenna();AANI.soi('valinta');AANI.huuda(k,1,1);sulje();koti()})}
 function koti(){if(harjoitusRannikko){G=null;$('#hud').hidden=true;hylkyValikko();return}

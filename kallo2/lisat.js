@@ -580,9 +580,9 @@ function alusOhje(i,l){
  return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Ammusvahinko −'+l,'Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
 }
 function sotaretki(k){return k==='kaappari'||k==='amiraali'}
-function retkiMusiikki(i){
+function retkiMusiikki(i,iso=false){
  const k=KAR(i);
- if(k.pv)return "pomo-"+k.L.p;
+ if(iso&&k.pv)return "pomo-"+k.L.p;
  if(loppumeri(k.L.p))return i===48?'jaaretki':'taistelu2';
  return sotaretki(k.L.p)?(k.o===2?'merisota':'jaaretki'):k.L.p==='routa'?'jaaretki':i%2?'taistelu2':'taistelu'
 }
