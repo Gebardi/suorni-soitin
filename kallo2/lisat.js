@@ -156,13 +156,20 @@ function virtaus(m,dt){
   if(Math.abs(vy)>95){m.vx=vx;m.vy=vy}
  }
 }
+function myrskyKuva(i,x,y,w,h){
+ const im=lataaK('myrskyt'),q=im.naturalWidth/2;
+ if(!q)return false;
+ c.drawImage(im,(i%2)*q,Math.floor(i/2)*q,q,q,x,y,w,h);
+ return true
+}
+
 function piirraSaa(t){
  if(!G.saa)return;
  c.save();c.textAlign='center';c.font='bold 15px sans-serif';c.fillStyle='#ffefd5';
  c.fillText(G.saa+(G.saa==='Sivutuuli'?(Math.sin(t*.85)>0?' ←':' →'):''),W/2,H-19);
  if(G.saa==='Pyörre'){
-  c.translate(W/2,H*.44);c.rotate(t*2);c.strokeStyle='#a1e2ed88';c.lineWidth=2;
-  for(let i=0;i<5;i++){c.beginPath();c.arc(0,0,20+i*20,i,i+4);c.stroke()}
+  c.translate(W/2,H*.44);c.rotate(t*.85);c.globalAlpha=.72;
+  myrskyKuva(0,-104,-104,208,208)
  }
  c.restore()
 }
@@ -452,22 +459,11 @@ function piirraKita(){
  const a=G.kita;if(!a||G.sade||G.loppu)return;
  const t=a.t,on=t>=2;
  c.save();c.translate(a.x,a.y);
+ c.globalAlpha=on?1:.6;
+ c.save();c.rotate(t*1.35);myrskyKuva(0,-72,-72,144,144);c.restore();
  if(a.patsas){
-  for(let i=0;i<30;i++){
-   const h=i*5,x=Math.sin(i*.18+t*3)*i*.56,r=9+i*i*.066;
-   c.beginPath();c.ellipse(x,-h,r,r*.23,0,0,Math.PI*2);
-   c.fillStyle='#b9e6ef21';c.fill();
-   c.beginPath();c.ellipse(x,-h,r,r*.23,0,t*6+i*.24,t*6+i*.24+3.4);
-   c.strokeStyle=i%2?'#e1f7f999':'#54879999';c.lineWidth=2;c.stroke();
-  }
- }
- const g=c.createRadialGradient(0,0,2,0,0,70);
- g.addColorStop(0,'#000812');g.addColorStop(.52,'#0a3847');g.addColorStop(1,'#26a9af00');
- c.globalAlpha=on?1:.6;c.fillStyle=g;c.fillRect(-70,-70,140,140);
- for(let j=0;j<21;j++){
-  const r=8+(j*13+60-t*24%60)%60,h=t*3+j*2.4;
-  c.beginPath();c.arc(0,0,r,h,h+.55+r/90);
-  c.lineWidth=1+j%3;c.strokeStyle=['#a6eee4aa','#fffde8aa','#62b4b988'][j%3];c.stroke();
+  const w=148+6*Math.sin(t*4);
+  myrskyKuva(1,-w*.44,-153,w,166)
  }
  c.globalAlpha=1;c.strokeStyle=on?'#fb5f40':'#ffce70';c.lineWidth=2;
  c.setLineDash([5,4]);c.beginPath();c.arc(0,0,38,0,Math.PI*2);c.stroke();c.setLineDash([]);
@@ -544,18 +540,10 @@ function piirraRailo(a,alku){
  const g=c.createLinearGradient(-43,0,43,0);
  for(const [p,v] of [[0,'#ffb451e6'],[.04,'#ff9b3533'],[.17,'#70c6e144'],[.5,'#16476fdd'],[.83,'#70c6e144'],[.96,'#ff9b3533'],[1,'#ffb451e6']])g.addColorStop(p,v);
  c.fillStyle=g;c.fillRect(-43,0,86,h);
- const reuna=[];
- for(let i=0,y=0;y<h+28;i++,y+=15+9*Math.sin(i*12.98))reuna.push([11*Math.sin(i*2.9+a.x)+5*Math.sin(i*1.7),y]);
- for(const d of [-1,1]){
-  const sarma=reuna.map(([x,y],i)=>[x+d*leveys*(.65+.35*Math.sin(7*i+d)),y]);
-  for(let i=1;i<sarma.length;i++){
-   const [x,y]=sarma[i-1],[u,v]=sarma[i];
-   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineTo(d*(28+10*Math.sin(i*3.7)),y-6);c.closePath();
-   c.fillStyle=['#aee8fb88','#59abc66e','#defaff66','#317bad99'][i%4];c.fill();
-  }
-  c.beginPath();for(const p of sarma)c.lineTo(...p);
-  c.lineWidth=3;c.strokeStyle='#529cbc';c.stroke();c.lineWidth=1.4;c.strokeStyle='#e7ffff';c.stroke();
-  c.lineTo(0,h+30);c.lineTo(0,0);c.fillStyle='#03192cef';c.fill()
+ const jaa=lataaK('jaarailo'),w=76+leveys;
+ if(jaa.naturalWidth){
+  c.globalAlpha=a.osui?1:.64+.34*q;
+  c.drawImage(jaa,-w/2,0,w,h);c.globalAlpha=1
  }
  const y=G.y-alku-72;
  c.fillStyle='#061d2ee6';c.beginPath();c.roundRect(-37,y-13,74,25,12);c.fill();
@@ -568,26 +556,16 @@ function piirraSalama(s){
  if(!pituus)return;
  c.save();c.translate(...s.a);c.rotate(Math.atan2(dy,dx));
  c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,s.t*11);
- const polku=new Path2D();polku.moveTo(0,0);
- const n=Math.max(4,Math.ceil(pituus/10));
- for(let i=1;i<n;i++){
-  const x=pituus*i/n,y=Math.sin(i*42.3+s.a[0])*Math.min(7,pituus*.11)*Math.sin(Math.PI*i/n);
-  polku.lineTo(x,y);
-  if(i%5===3){polku.lineTo(x+6,y*2.6);polku.lineTo(x+12,y*2.1);polku.moveTo(x,y)}
- }
- polku.lineTo(pituus,0);
- for(const [w,k] of [[11,'#6643d42b'],[5,'#76adff70'],[1.6,'#fffada']]){
-  c.lineWidth=w;c.strokeStyle=k;c.stroke(polku)
- }
+ const h=Math.min(105,pituus*.62);
+ myrskyKuva(3,0,-h*.5,pituus,h);
  c.restore()
 }
 
 function savukiehkura(x,y,k,t){
- for(let i=0;i<5;i++){
-  const u=(t*.75+i*.2)%1,r=k*(.21+u*.44),a=x+k*(u*.38+.13*Math.sin(t*4+u*5)),b=y-k*u*1.8;
-  const g=c.createRadialGradient(a,b,0,a,b,r);
-  g.addColorStop(0,'#544844a6');g.addColorStop(1,'#ada79d00');
-  c.globalAlpha=(1-u)*.58;pyo(a,b,r,g)
+ for(let i=0;i<2;i++){
+  const u=(t*.65+i*.5)%1,r=k*(1+u*.7);
+  c.globalAlpha=.62*Math.sin(Math.PI*u);
+  myrskyKuva(2,x-r*.31+k*u*.35,y-r-k*u*.75,r,r)
  }
  c.globalAlpha=1
 }

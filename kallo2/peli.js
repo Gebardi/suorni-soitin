@@ -21,6 +21,8 @@ const LA=()=>H-raja(H*.235,140,195),LY=()=>G?G.y:LA(),AR=()=>H-88,YR=()=>YL+(G?.
 const rii=k=>G.rii[k]||0,lev=()=>(1+alusEtu(0,0,.05))*(tal("muuri")>=3?112:104)*(G.edut[1]?1.35:1)*(1+.17*rii('kilvet'));
 function aloita(i){
  const K=KAR(i),L=K.L;
+ lataaK('myrskyt');
+ if(L.p==='routa')lataaK('jaarailo');
  if(L.p==='meri'||L.p==='turso')lataaK('tyrsky');
  if(alus()===1)lataaK('korppilaiva');
  if(alus()>1||sotaretki(L.p)||loppumeri(L.p))lataaK('laivasto');
@@ -306,7 +308,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,()=>vetop=null);
 const nap={};addEventListener('keydown',e=>{nap[e.key]=1;if(e.key==='Escape')$('#tauko').click()});addEventListener('keyup',e=>nap[e.key]=0);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- Piirto ---------- */
-const KU={};function lataaK(n){if(!KU[n]){KU[n]=new Image();KU[n].src=n+(['syvyys','laivasto','tyrsky','routa','vesi8','kaamos','korppilaiva','vesi7','meri','vesi6','jaarli','roihu','rannikon-vaki'].includes(n)?'.png':'.webp')}return KU[n]}for(const n of['roihu','rannikon-vaki','paat','hirviot','vartalot','esineet','laiva2','riimut'])lataaK(n);const paat=KU.paat;
+const KU={};function lataaK(n){if(!KU[n]){KU[n]=new Image();KU[n].src=n+(['jaarailo','myrskyt','syvyys','laivasto','tyrsky','routa','vesi8','kaamos','korppilaiva','vesi7','meri','vesi6','jaarli','roihu','rannikon-vaki'].includes(n)?'.png':'.webp')}return KU[n]}for(const n of['roihu','rannikon-vaki','paat','hirviot','vartalot','esineet','laiva2','riimut'])lataaK(n);const paat=KU.paat;
 /* Kuva numero i kuvasarjasta, jossa on n kuvaa rinnakkain. Keskipiste x, y ja koko w, h. */
 function osa(n,m,i,x,y,w,h){const k=lataaK(n);if(!k.naturalWidth)return;const q=k.naturalWidth/m;c.drawImage(k,q*i,0,q,k.naturalHeight,x-w/2,y-h/2,w,h)}
 const HIR=['draugr','kova','susi','kilpi','jousi','peikko','jaa','tynnyri','arkku'];
