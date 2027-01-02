@@ -104,3 +104,11 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 .kyla .talo{height:94%;width:100%;overflow:hidden;filter:drop-shadow(0 3px 2px #2c1408a3);pointer-events:none}
 .kyla .talo{width:auto;max-width:100%;flex:none}
 @media(min-height:651px){#koti .kyla{height:clamp(245px,calc(100dvh - 345px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px)}}
+#intro:has(#hylky){background:#07252f url(vesi6.png) center/cover;overflow:auto;cursor:auto}
+#hylky{display:grid;gap:12px;width:min(92vw,420px);text-align:center;padding:20px 0}
+#hylky:before{content:'';display:block;margin:auto;width:min(33vw,19vh);aspect-ratio:1;background:url(jaarli.png) center/contain no-repeat}
+#hylky h2{color:#ffd386;font-size:38px}
+#hylky button{font-size:21px;padding:12px}
+#hylky small{display:block;font-size:15px;color:#ffe5bd}
+#hylky a{color:#fbe2b8;padding:10px}
+.viiri{position:absolute;left:62%;top:61%;background:#913822;color:#ffdd88;border-top:3px solid #ffc37a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);padding:3px 6px 12px;font-size:22px}

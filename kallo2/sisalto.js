@@ -33,16 +33,26 @@ const RET=[
  {n:'Jäämeri',c:['#5f9db8','#235a78','#b8d4e0'],a:5,p:'kaarme',v:{draugr:7,jaa:4,kilpi:3,peikko:.8,susi:1.5,arkku:.5}},
  {n:'Peikkosuo',c:['#4c5d33','#232f1c','#2a3018'],a:6,p:'peikkoemo',v:{draugr:4,kova:4,peikko:2.2,jousi:2,tynnyri:2,arkku:.5}},
  {n:'Tulivuoren ranta',c:['#7a3a2a','#2e1614','#1d1210'],a:7,p:'tulijatti',v:{kova:7,susi:3,kilpi:2.5,jousi:2,tynnyri:3,peikko:1.2,arkku:.5}},
- {n:'Helin portti',c:['#4a3568','#1a1230','#120c1e'],a:8,p:'hel',v:{kova:7,kilpi:3,jousi:3,susi:3,peikko:2,jaa:1,tynnyri:1.5,arkku:.6}}
+ {n:'Helin portti',c:['#4a3568','#1a1230','#120c1e'],a:8,p:'hel',v:{kova:7,kilpi:3,jousi:3,susi:3,peikko:2,jaa:1,tynnyri:1.5,arkku:.6}},
+ {n:'Hylkyrannikko',c:['#3b575c','#07252f','#473222'],a:4,p:'jaarli',v:{draugr:4,kilpi:2,tynnyri:2,jousi:1}}
 ];
 /* Päävastusten nimet samassa järjestyksessä kuin kuvassa pomot.webp */
-const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikkoemo:'Peikkoemo',tulijatti:'Tulijätti',hel:'Hel'},PMJ=Object.keys(PMO);
+const PMO={jatti:'Jotunin kuningas',fenrir:'Fenrir',kaarme:'Merikäärme',peikkoemo:'Peikkoemo',tulijatti:'Tulijätti',hel:'Hel',jaarli:'Hylkyjaarli'},PMJ=Object.keys(PMO);
 /* Kotiranta: pysyvät parannukset. h hinta alussa, kuvat k0-k3 vaihtuvat joka kolmas taso */
 const TAL={kasarmi:{n:'Harjoitustupa',h:30,t:l=>`Voima +${l*8} %`},muuri:{n:'Veistämö',k:'saha',h:25,t:l=>`Laivan kesto +${l*12}`},paja:{n:'Kypäräpaja',h:35,t:l=>`Nappaus +${l*7} %`},tori:{n:'Tori',h:40,t:l=>`Kulta +${l*10} %`},koulu:{n:'Riimukoulu',h:40,t:l=>`Riimut +${l*5} %`},talo:{n:'Juhlasali',h:120,t:l=>`Alkuapuja ${1+Math.floor(l/3)}`}};
 /* Kartta i: maailma, osa 0-3, a pituus sekunteina, h hirviöiden kestävyys */
-const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
+const KAR=i=>{const m=Math.floor(i/4),o=i%4,L=RET[m%RET.length],pv=o===3;return{L,m,o,pv,a:L.p==='jaarli'?[62,66,72,78][o]:pv?Math.min(110,60+m*10):Math.min(80,45+m*5+o*4),h:(.62+.42*i+.035*i*i)*(pv?1.15:1),v:i===0?{draugr:12,arkku:.4}:i===1?{draugr:10,tynnyri:1.5,arkku:.4}:L.v}};
 const TMAX=12,THIN=(k,l)=>Math.round(TAL[k].h*Math.pow(1.48,l)/5)*5;
 /* Hahmojen pysyvät tasot. Tasolla 10 ja 20 hahmo tulee retkelle jo valmiiksi vahvempana. */
 const HMAX=50,HHIN=l=>Math.round(18*Math.pow(1.17,l-1)/2)*2;
 /* Huudot tiedostossa huudot.mp3: [alku, kesto] sekunteina. kertoja: legenda, päävastus, voitto, häviö */
 const HUU={pekka:[[0.0,1.093],[1.293,1.933],[3.426,1.35]],tuure:[[4.976,0.943],[6.119,0.963],[7.281,0.873]],taisto:[[8.354,0.883],[9.437,1.343],[10.98,1.503]],lempi:[[12.683,1.083],[13.966,2.403],[16.569,1.381]],nuutti:[[18.15,1.403],[19.753,1.273],[21.226,0.723]],selma:[[22.149,1.753],[24.101,2.003],[26.304,1.17]],eero:[[27.674,1.873],[29.747,1.363],[31.31,2.175]],manu:[[33.685,1.083],[34.968,1.873],[37.041,1.333]],irma:[[38.573,1.583],[40.356,1.093],[41.649,1.003]],ylermi:[[42.852,1.023],[44.075,2.283],[46.558,1.233]],kertoja:[[47.991,1.973],[50.163,1.143],[51.506,1.893],[53.599,0.968]]};
+
+// Hylkyrannikon neljä karttaa, rivit ylhäältä alas.
+const HYLKY=[
+ ['Kilpisaarto','Kierrä kilvet laitojen kautta.',['.d.a.d.','..t.t..','.kk.kk.','d..s..d','.k.d.k.','..tkt..']],
+ ['Ruutisalmi','Sytytä tynnyriketju keskeltä.',['.j...j.','d.tat.d','.tt.tt.','..ktk..','s.....s','.tdtdt.']],
+ ['Kääntöväylä','Tähtää liikkuvan muurin aukkoon.',['..j.j..','.k.k.k.','d..a..d','..ktk..','.s...s.','.kk.kk.']],
+ ['Jaarlin hauta','Riko suojakilvet ennen uutta salvaa.',['.j...d.','..ptp..','k..a..k','.t...t.','d..k..d','..s.s..']]
+];
+const HY_LAJI={d:'draugr',k:'kilpi',s:'susi',a:'arkku',j:'jousi',t:'tynnyri',p:'kova'};

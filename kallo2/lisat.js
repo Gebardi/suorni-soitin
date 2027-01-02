@@ -94,6 +94,7 @@ function hyokkaa(v){
  const ammu=(vx,vy,k=1,x=v.x,y=v.y+40)=>G.nuo.push({x,y,vx,vy,k,d:8+vaihe});
  const tahti=(G.x-v.x)*.42;
  switch(v.k){
+ case 'jaarli':jaarlinIsku(v,vaihe,ammu);break;
  case 'jatti':for(let i=-1;i<=1;i++)ammu(i*62,145+vaihe*8);break;
  case 'fenrir':uusiV('susi',raja(G.x,32,W-32),v.y+30,{va:2.5});if(vaihe>1)ammu(tahti,190,0);break;
  case 'kaarme':for(let i=-1;i<=1;i+=2)ammu(tahti+i*40,160,2);break;
@@ -107,7 +108,7 @@ function hyokkaa(v){
 
 // Vaihtelu alkaa vasta toisen maailman toisella kartalla.
 function olosuhde(i){
- if(i<4||i%4!==1)return '';
+ if(KAR(i).L.p==='jaarli'||i<4||i%4!==1)return '';
  return ['Sivutuuli','Peilimeri','Pyörre','Rautakallo','Kaamos'][(Math.floor(i/4)-1)%5];
 }
 function virtaus(m,dt){
@@ -163,7 +164,7 @@ function opeta(i){
 function maisema(){
  const paikat=['koulu','talo','kasarmi','tori','paja','muuri'];
  const aste=Math.min(3,Math.floor(paikat.reduce((a,k)=>a+tal(k),0)/12));
- return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
+ return '<div class="kyla vaihe'+aste+'"><div class="maisemataso">'+kylatyot(aste)+(S.viiri?'<div class="viiri" aria-label="Hylkyrannikon viiri">⚓</div>':'')+'</div><em>'+['Kotikylä','Kalastajakylä','Kauppasatama','Jaarlin satama'][aste]+'</em>'+paikat.map((k,j)=>{
   const l=tal(k),n=TAL[k],saa=l<TMAX&&S.raha>=THIN(k,l);
   return '<button data-t="'+k+'" style="left:'+([17,50,83,18,50,82][j])+'%;top:'+([20,17,21,47,45,48][j])+'%" class="'+(saa?'saa':'')+'">'+taloKuva(k,l)+'<span>'+n.n+' <b>'+l+(saa?' ↑':'')+'</b></span></button>';
  }).join('')+'<img class="vene" src="laiva2.webp" alt="Oma laiva laiturissa"></div>';
@@ -227,4 +228,42 @@ function taloKuva(k,l){
  if(x<0)return '<img src="k'+y+'_'+k+'.webp" alt="">';
  const alku=[0,295,575,870][y],h=[290,277,290,380][y];
  return '<svg class="talo" style="aspect-ratio:313.5/'+h+'" viewBox="'+(x*313.5)+' '+alku+' 313.5 '+h+'" aria-hidden="true"><image href="rakennukset.png" width="1254" height="1254"/></svg>'
+}
+
+function hylkyrivi(y){
+ const r=G.riv-1,kuvio=HYLKY[G.K.o][2][r%6];
+ for(let i=0;i<7;i++){
+  const k=HY_LAJI[kuvio[i]];
+  if(!k)continue;
+  const x=(i+.5)*RU;
+  const v=uusiV(k,x,y);
+  if(G.K.o===2&&k==='kilpi'){v.keskus=x;v.suunta=r%2?1:-1}
+ }
+}
+function suojaaJaarli(v){
+ if(G.vih.some(u=>u.suoja&&u.hp>0))return;
+ for(let i=-1;i<=1;i++){
+  const h=hpK()*.96;
+  uusiV('kilpi',v.x+i*54,v.y+90,{suoja:true,siirto:i*54,hp:h,max:h,xv:0,d:0});
+ }
+ sano('Murskaa kilvet!');
+}
+function jaarlinIsku(v,vaihe,ammu){
+ if(v.vuoro%3===1)suojaaJaarli(v);
+ const suunta=v.vuoro%2?1:-1;
+ for(let i=0;i<=vaihe;i++)ammu(suunta*(i*56-32*vaihe),150+vaihe*12,1);
+ if(vaihe>=2)ammu(raja((G.x-v.x)*.6,-95,95),195,0);
+}
+function hylkyValikko(){
+ const e=$('#intro');e.className='on alku';
+ e.innerHTML='<section id="hylky"><h2>Hylkyrannikko</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>'+
+ HYLKY.map(([nimi,ohje],o)=>'<button data-kartta="'+o+'">'+(25+o)+' · '+nimi+'<small>'+ohje+'</small></button>').join('')+
+ '<a href="'+location.pathname+'">Takaisin omaan kylään</a></section>';
+ e.onclick=ev=>{
+  const nappi=ev.target.closest('[data-kartta]');if(!nappi)return;
+  AANI.heraa();e.className='';e.innerHTML='';e.onclick=null;
+  S={...UUSI(),opit:1,omat:[...VJ],aloittaja:'pekka',ret:24,voitot:27,
+    hah:Object.fromEntries(VJ.map(k=>[k,28])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,9]))};
+  lahde(24+Number(nappi.dataset.kartta));
+ };
 }
