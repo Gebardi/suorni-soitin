@@ -269,8 +269,8 @@ function hylkyValikko(meri=location.hash==='#myrskysalmi'){
   e.onclick=ev=>{if(ev.target.closest('[data-kartta]'))harjoitusKartalle(21)};
   return;
  }
- if(location.hash==='#kartat'){
-  e.innerHTML=`<section id="hylky" class="kartat"><h2>Kaikki kartat</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>
+ if(['#kartat','#eero'].includes(location.hash)){
+  e.innerHTML=`<section id="hylky" class="kartat"><h2>${location.hash==='#eero'?'Eero · Harjoittelu':'Kaikki kartat'}</h2><p>Harjoittelu · Oma tallennuksesi säilyy.</p>
    ${RET.map((r,j)=>`<div><b>${r.n}</b>${[1,2,3,4].map(o=>`<button data-kartta="${4*j+o-1}">${4*j+o}</button>`).join('')}</div>`).join('')}
    <a href="${location.pathname+location.search}">Takaisin omaan kylään</a></section>`;
   e.scrollTop=0;e.onclick=ev=>{
@@ -291,7 +291,7 @@ function hylkyValikko(meri=location.hash==='#myrskysalmi'){
 function harjoitusKartalle(i){
   const e=$('#intro'),alku=i-i%4;
   AANI.heraa();e.className='';e.innerHTML='';e.onclick=null;
-  S={...UUSI(),opit:1,omat:[...VJ],aloittaja:'pekka',ret:alku,voitot:alku+3,
+  S={...UUSI(),opit:1,omat:[...VJ],aloittaja:location.hash==='#eero'?'eero':'pekka',ret:alku,voitot:alku+3,
     hah:Object.fromEntries(VJ.map(k=>[k,alku+4])),tal:Object.fromEntries(Object.keys(TAL).map(k=>[k,Math.min(9,2+alku/2)]))};
   lahde(i);
 }

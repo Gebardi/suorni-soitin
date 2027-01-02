@@ -9,7 +9,7 @@ const VII={
  lempi:{n:'Lempi',c:'#c58be0',e:'Villainen',s:'Kerä',t:'Osumasta sinkoaa lankakeriä.'},
  nuutti:{n:'Nuutti',c:'#9aa3a0',e:'Viuhuva',s:'Varjo',t:'Lentää vihollisten läpi.'},
  selma:{n:'Selma',c:'#ffe35a',e:'Salamoiva',s:'Ukkonen',t:'Salama hyppää vihollisesta toiseen.'},
- eero:{n:'Eero',c:'#8fdc6a',e:'Laulava',s:'Sävel',t:'Kaartaa itse vihollisia kohti.'},
+ eero:{n:'Eero',c:'#8fdc6a',e:'Laulava',s:'Sävel',t:'Kaartaa hieman edessä olevaa vihollista kohti ensimmäiseen osumaan asti.'},
  manu:{n:'Manu',c:'#f2c14a',e:'Vaahtoava',s:'Kolpakko',t:'Jättää jälkeensä syövyttävää vaahtoa.'},
  irma:{n:'Irma',c:'#ff8fa0',e:'Lempeä',s:'Kauha',t:'Joka viides osuma korjaa laivaa.'},
  ylermi:{n:'Ylermi',c:'#ffd98a',e:'Kultainen',s:'Hurmuri',t:'Tekee usein kolminkertaisen osuman.'}
