@@ -2,17 +2,19 @@
 const paiva=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Helsinki'}).format(new Date());
 function tulokset(b){
  const pisteet=G.kulta-b.alku;
- let palkinto=0;
+ let palkinto=0,viikko=0;
  if(b.kisa){
   if(S.paiva!==b.paiva){S.paiva=b.paiva;S.parasKulta=0;S.palkittu=false}
   S.parasKulta=Math.max(pisteet,S.parasKulta);
   if(!S.palkittu&&pisteet>=15){S.palkittu=true;palkinto=30;S.raha+=palkinto}
-  tallenna();
+  viikko=viikkoPisteet(b.paiva,pisteet);tallenna();
  }
  ikkuna('<div class="saaliskuva '+(b.osumat?'pamaus':'')+'"></div><h2>'+(b.kisa?'Odinin koetus':'Kultasade')+'</h2><p class="kes">Keräsit '+pisteet+' kultaa'+(b.osumat?' · Pommi päätti kierroksen!':' · Aika loppui')+'</p>'+
  (b.kisa?'<p class="kes">Päivän paras '+S.parasKulta+'<br>'+(palkinto?'Palkinto +30 kultaa':S.palkittu?'Päiväpalkinto saatu':'Kerää 15 kultaa ja saat 30 lisää')+'</p>':'')+
+ (b.kisa?(viikko?'<p class="kes">Viikkopalkinto +100 kultaa</p>':'')+'<button data-lista>Tulostaulukot · julkaise tulos</button>':'')+
  '<button class="go" data-u>Uudestaan</button><button data-k>Kotirantaan</button>',e=>{
   if(!e.target.closest('button'))return;
+  if(e.target.closest('[data-lista]'))return kisaTaulu();
   sulje();if(e.target.closest('[data-u]'))harjoittele(b.kisa);else koti();
  });
 }
@@ -612,7 +614,7 @@ function alusTaso(i){
 function alus(){
  return Number.isInteger(S.alus)&&LAIVAT[S.alus]&&alusTaso(S.alus)?S.alus:alusTaso(1)?1:0
 }
-function alusEtu(i,perus,lisa){return alus()===i?perus+(alusTaso(i)-1)*lisa:0}
+function alusEtu(i,perus,lisa){return G?.sade?.kisa?0:alus()===i?perus+(alusTaso(i)-1)*lisa:0}
 function alusOhje(i,l){
  return [l===1?'Tasapainoinen peruslaiva':'Nappausleveys +'+(l-1)*5+' %','Ammusvahinko −'+l,'Laivan kesto +'+(20+10*l),'Ketterämpi ohjaus · '+l+'/3','Retken kulta +'+(8+4*l)+' %','Torjuu iskun '+(22-3*l)+' s välein'][i]
 }
@@ -791,3 +793,80 @@ function vaihdaValo(){
 }
 setInterval(vaihdaValo,60000);
 document.addEventListener('visibilitychange',vaihdaValo);
+
+// Kilpailussa jaetaan vain valittu tunnus ja tulos. Laitteen avain ei näy listalla.
+function kisaNimi(n){
+ return ['Meri','Yö','Kulta','Huurre','Usva','Myrsky','Jää','Tuli'][n>>3]+['karhu','haukka','susi','kettu','korppi','peikko','ilves','kotka'][n%8]
+}
+function kisaViikko(pv){
+ const d=new Date(pv);
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ return d.toISOString().slice(0,10)
+}
+function viikkoPisteet(pv,pisteet){
+ const alku=kisaViikko(pv);
+ if(S.viikko?.alku!==alku)S.viikko={alku,paivat:{}};
+ const v=S.viikko;
+ v.paivat[pv]=Math.max(v.paivat[pv]||0,pisteet);
+ if(!v.saatu&&Object.values(v.paivat).filter(n=>n>=15).length>=3){
+  v.saatu=true;S.raha+=100;return 100
+ }
+ return 0
+}
+function kisaAvain(){
+ const kentta='kallo2-odinin-avain';
+ let a=localStorage.getItem(kentta);
+ if(!a){
+  a=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
+  localStorage.setItem(kentta,a)
+ }
+ return a
+}
+function kisaTaulu(jakso='paiva',laheta=false){
+ const pv=paiva(),tulos=S.paiva===pv?S.parasKulta:0;
+ const viikonSaalis=S.viikko?.alku===kisaViikko(pv)?Object.values(S.viikko.paivat).filter(n=>n>=15).length:0;
+ S.kisanimi??=Math.floor(Math.random()*64);S.kisakuva??=0;
+ const valinnat={paiva:'Tänään',viikko:'Viikko',kaikki:'Kaikkien aikojen'};
+ ikkuna(`<h2>Odinin koetus</h2><section class="kilpailu">
+ <div class="jaksot">${Object.entries(valinnat).map(([k,n])=>`<button data-jakso="${k}" aria-pressed="${k===jakso}">${n}</button>`).join('')}</div>
+ <p>${jakso==='viikko'?'Päiväennätysten summa · ma–su':'Paras kierros'} · 30 parasta</p>
+ <div class="sijat" aria-live="polite">Haetaan tuloksia…</div>
+ <div class="jaksot"><button data-kuva aria-label="Vaihda muotokuva">${pk(VJ[S.kisakuva])}</button><button data-nimi>${kisaNimi(S.kisanimi)} ↻</button></div>
+ <p>Oma päiväennätys ${tulos} · ${viikonSaalis>=3?'Viikkopalkinto saatu':'15 kultaa kolmena päivänä → +100 kultaa ('+viikonSaalis+'/3)'}</p>
+ ${tulos?'<button data-jaa>Julkaise päivän paras</button><p>Nimi, kuva ja pisteet näkyvät muille. Tunnus on selainkohtainen.</p>':''}
+ <button class="go" data-pelaa>Pelaa · 15 sekuntia</button>
+ <button data-koti>Kotisatamaan</button></section>`,e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-pelaa')){AANI.heraa();sulje();harjoittele(true);return}
+  if(b.hasAttribute('data-koti')){sulje();koti();return}
+  if(b.hasAttribute('data-nimi'))S.kisanimi=(S.kisanimi+1)%64;
+  if(b.hasAttribute('data-kuva'))S.kisakuva=(S.kisakuva+1)%VJ.length;
+  if(b.hasAttribute('data-kuva')||b.hasAttribute('data-nimi')){
+   tallenna();$('.kilpailu [data-nimi]').textContent=kisaNimi(S.kisanimi)+' ↻';
+   $('.kilpailu [data-kuva]').innerHTML=pk(VJ[S.kisakuva]);return
+  }
+  if(b.dataset.jakso||b.hasAttribute('data-jaa'))kisaTaulu(b.dataset.jakso||jakso,b.hasAttribute('data-jaa'))
+ });
+ const lista=$('.sijat'),jaa=$('[data-jaa]');
+ if(jaa)jaa.disabled=true;
+ (async()=>{
+  const ohjain=new AbortController(),aika=setTimeout(()=>ohjain.abort(),8000);
+  try{
+   const body={jakso,avain:kisaAvain()};
+   if(laheta&&tulos)Object.assign(body,{pv,pisteet:tulos,nimi:S.kisanimi,kuva:S.kisakuva});
+   const r=await fetch('/wp-json/kallo2/v1/kisa',{method:'POST',headers:{'Content-Type':'application/json','X-Kallo':'2'},body:JSON.stringify(body),signal:ohjain.signal});
+   if(!r.ok)throw Error();
+   const rivit=await r.json();if(!Array.isArray(rivit))throw Error();
+   lista.replaceChildren();
+   if(!rivit.length)lista.textContent='Ei vielä julkaistuja tuloksia.';
+   for(const [sija,p,n,k,oma] of rivit){
+    if(![sija,p,n,k].every(Number.isInteger)||!VJ[k]||n<0||n>63)continue;
+    const div=document.createElement('div');div.className=oma?'minun':'';
+    div.innerHTML=`<b>${sija}.</b>${pk(VJ[k])}<span>${kisaNimi(n)}${oma?' · sinä':''}</span><b>${p}</b>`;
+    lista.append(div)
+   }
+   if(laheta&&jaa)jaa.textContent='Julkaistu ✓';
+  }catch{lista.textContent='Tulospalvelu ei ole käytettävissä. Oma ennätys säilyy laitteella.'}
+  finally{clearTimeout(aika);if(jaa)jaa.disabled=false}
+ })()
+}

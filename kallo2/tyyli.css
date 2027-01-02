@@ -252,3 +252,15 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
 @media(prefers-reduced-motion:reduce){.kyla .asukas,.kyla .vene{animation:none}}
 #lataus{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#041722b8,#06151deb),url(vesi0.webp) center/cover;color:#ffdfa8;text-align:center;padding:20px}
 #lataus button{min-width:190px}
+.taulu:has(.kilpailu){overflow-y:auto;gap:7px}
+.kilpailu{display:grid;gap:7px;text-align:center;font-size:15px}
+.kilpailu p{margin:0;color:#ebd5b9;line-height:1.15}
+.jaksot{display:flex;gap:4px}
+.jaksot button{flex:1;padding:6px;min-height:43px;font-size:16px;line-height:1}
+.jaksot [aria-pressed=true]{color:#ffdc81;box-shadow:inset 0 0 0 2px #eab969}
+.jaksot [data-kuva]{flex:0 0 58px}
+.kilpailu .pk{--k:32px;width:32px;height:32px}
+.sijat{background:#140e0ad9;border-radius:8px;min-height:70px;max-height:26dvh;overflow:auto;touch-action:pan-y;padding:7px}
+.sijat>div{display:grid;grid-template-columns:30px 34px 1fr 30px;align-items:center;padding:4px 0;border-bottom:1px solid #fff2}
+.sijat b,.sijat .minun{color:#ffd473}
+.sijat .minun{background:#654324}

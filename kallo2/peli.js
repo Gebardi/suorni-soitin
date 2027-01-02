@@ -18,7 +18,7 @@ const W=400,RU=W/7,PR=17,YL=58; /* YL: yläpalkin alareuna, josta viikingit kimp
 let H=700,G=null,tauolla=0;
 /* Laiva liikkuu vapaasti myös pystysuunnassa. LA aloituskorkeus (alle jää tilaa sormelle), LY kilpien korkeus nyt, YR ja AR rajat, VY vedenpinta, johon ohi mennyt putoaa. */
 const LA=()=>H-raja(H*.235,140,195),LY=()=>G?G.y:LA(),AR=()=>H-88,YR=()=>YL+(G?.pomo?.iso?255:125),VY=()=>Math.max(LA()+58,LY()+46);
-const rii=k=>G.rii[k]||0,lev=()=>(1+alusEtu(0,0,.05))*(tal("muuri")>=3?112:104)*(G.edut[1]?1.35:1)*(1+.17*rii('kilvet'));
+const rii=k=>G.rii[k]||0,lev=()=>G.sade?.kisa?104:(1+alusEtu(0,0,.05))*(tal("muuri")>=3?112:104)*(G.edut[1]?1.35:1)*(1+.17*rii('kilvet'));
 function aloita(i){
  const K=KAR(i),L=K.L;
  if(K.pv)lataaK('ammukset');
@@ -288,7 +288,7 @@ async function varmistaKuvat(g){
  if(rannat[L.p])nimet.push('rannikon-vaki');
  if(sotaretki(L.p)||loppumeri(L.p))nimet.push('laivasto');
  if(K.pv)nimet.push('ammukset',loppumeri(L.p)?'syvyys':sotaretki(L.p)?'laivasto':rannat[L.p]?L.p:'pomot');
- if(i%4===1)nimet.push('ammukset');
+ if(i%4===1||i===0)nimet.push('ammukset');
  const ruutu=document.createElement('div');
  ruutu.id='lataus';ruutu.innerHTML='<p role="status">Lastataan laivaa…</p><button hidden>Yritä uudelleen</button><button>Takaisin</button>';
  const [uudestaan,takaisin]=ruutu.querySelectorAll('button');
@@ -334,7 +334,7 @@ function koti(){G?.lataus?.remove();if(harjoitusRannikko){G=null;$('#hud').hidde
 $('#koti').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,t=b.dataset.t;
  if(a==='telakka')return telakka();if(a==='kartasto')return merikartta();
  if(t){talo(t);return}
- AANI.soi('nappi');if(a==='vastus')vastusopas();else if(a==='kisa')harjoittele(true);else if(a==='lahde')lahde(S.ret);else if(a==='ed'){S.ret--;koti()}else if(a==='seu'){S.ret++;koti()}else if(a==='kirja')kirja();else if(a==='vii')viikingit();else if(a==='aset')asetukset()});
+ AANI.soi('nappi');if(a==='vastus')vastusopas();else if(a==='kisa')kisaTaulu();else if(a==='lahde')lahde(S.ret);else if(a==='ed'){S.ret--;koti()}else if(a==='seu'){S.ret++;koti()}else if(a==='kirja')kirja();else if(a==='vii')viikingit();else if(a==='aset')asetukset()});
 function demoLoppu(){AANI.soi('legenda');ikkuna(`<h2>Demo läpäisty!</h2><p class="kes">Hienosti kallo edellä! Koko pelissä matka jatkuu:</p><ul class="hyva"><li>${RET.length} maailmaa ja päävastusta</li><li>${VJ.length} viikinkiä ja 45 legendaa</li></ul><button class="go iso" onclick="window.open('https://apps.apple.com/fi/app/kallo-edell%C3%A4/id6852859491')">Lataa App Storesta</button><p class="kes palo">Tulossa myös Google Playhin</p><button data-a="x">Pelaa demoa lisää</button>`,e=>{if(e.target.closest('[data-a]'))sulje()})}
 function viikingit(){
  const y=$('.lista')?.scrollTop||0;
@@ -495,6 +495,7 @@ function alku(){
   const alku=$('#intro');alku.className='on alku';alku.innerHTML='<button class="go iso">Kokeile kultasadetta</button>';
   if(location.hash==='#koetus')alku.firstChild.textContent='Odinin koetus · kerää 15 kultaa';alku.onclick=()=>{AANI.heraa();alku.className='';alku.innerHTML='';alku.onclick=null;harjoittele(location.hash==='#koetus')};return;
  }
+ if(location.hash==='#kilpailu'){$('#intro').className='';koti();kisaTaulu();return}
  if(location.hash==='#satama'||location.hash==='#trofeet'){
   $('#intro').className='';koti();
   if(location.hash==='#trofeet'&&S.omat.length)kokoelma();
