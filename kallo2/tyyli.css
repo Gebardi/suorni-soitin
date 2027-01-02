@@ -219,3 +219,10 @@ button:active:not(:disabled){transform:translateY(1px)}button:focus-visible{outl
  .vk .nap{grid-column:1/-1;display:flex;flex-direction:row;gap:6px}
  .vk .nap button{flex:1}
 }
+.taulu:has(.paluu,.saaliskuva){overflow-y:auto}
+.taulu:has(.paluu,.saaliskuva)>*{flex-shrink:0}
+.paluu{height:clamp(76px,17dvh,165px);background:url(paluu.png) center 12%/cover;border-radius:8px;box-shadow:inset 0 0 9px #251208}
+.haaksirikko{background-position:center 88%}
+.saaliskuva{align-self:center;width:108px;height:108px;background:url(iskut.png) right bottom/200% 200%}
+.saaliskuva.pamaus{background-position:left bottom}
+@media(max-height:680px){.taulu:has(.paluu){gap:6px}.paluu{height:76px}}

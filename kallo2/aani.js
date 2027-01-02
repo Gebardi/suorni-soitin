@@ -3,7 +3,7 @@
 const AANI=(()=>{
  let ac,mg,fx,koh,fan,odota=0,nyt='';const rad={};
  let as={m:1,t:1,h:1};try{as={...as,...JSON.parse(localStorage.getItem('kallo-testi2-asetukset')||'{}')}}catch{}
- const naytteet={},tasot={telakka:1,tykki:.68,salama:.64,railo:.95,tyrsky:.82};
+ const naytteet={},tasot={pedot:1,telakka:1,tykki:.68,salama:.64,railo:.95,tyrsky:.82};
  const lataaTehosteet=()=>Object.keys(tasot).forEach(async k=>{
   try{
    const r=await fetch(k+'.mp3');
@@ -43,7 +43,9 @@ const AANI=(()=>{
    return F[k]?.(n)
   }
   const s=ac.createBufferSource(),g=ac.createGain();
-  s.buffer=naytteet[k];g.gain.value=tasot[k];s.connect(g);g.connect(fx);s.start();
+  s.buffer=naytteet[k];g.gain.value=tasot[k];s.connect(g);g.connect(fx);if(k==="pedot"){// Tasoerojen tasaus kolmen sekunnin näytteissä.
+   g.gain.value=[.52,.7,.85,1,.75,.66,1.35,5,2.8,.8,.8,1.6,1.5][n]||1;
+   s.start(0,n*3,2.7);g.gain.setTargetAtTime(0,t+2.35,.07)}else s.start();
  };
  // Vain viimeisin päävastusteema pidetään valmiina. Toisto käyttää
  // kosketuksella avattua äänikontekstia myös puhelimella.
